@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensee — small good things for everyday life | Marc Dupuis</title>
+<meta name="description" content="Sensee: one small card at a time. A tiny thing to do, notice, thank or learn in under a minute, plus short personal messages from a practitioner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1020;--bg2:#161a33;--ink:#f6f1e7;--mute:#b4b9d6;--gold:#ffd166;--teal:#3ddbb0;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:8px}
+header.hero{position:relative;overflow:hidden}
+.glow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.glow i{position:absolute;border-radius:50%;filter:blur(90px)}
+.glow i:nth-child(1){width:480px;height:480px;background:#3ddbb0;top:-200px;left:-120px;opacity:.22}
+.glow i:nth-child(2){width:460px;height:460px;background:#3d5afe;top:-120px;right:-160px;opacity:.28}
+nav{position:relative;display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.logo{font-family:Fredoka,sans-serif;font-weight:700;font-size:22px;text-decoration:none}
+.logo span{color:var(--gold)}
+nav a.back{color:var(--mute);text-decoration:none;font-weight:500;font-size:15px}
+nav a.back:hover{color:var(--ink)}
+.hero-in{position:relative;text-align:center;padding:48px 0 72px;max-width:760px;margin:0 auto}
+.eyebrow{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);background:rgba(61,219,176,.1);border:1px solid rgba(61,219,176,.35);padding:6px 14px;border-radius:999px}
+h1{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(40px,7vw,80px);line-height:1.04;margin:22px 0 18px;letter-spacing:-.5px}
+h1 em{font-style:normal;background:linear-gradient(90deg,#3ddbb0,#7aa2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(17px,2vw,20px);color:var(--mute);margin:0 auto 32px;max-width:600px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:17px;text-decoration:none;padding:15px 26px;border-radius:14px;transition:transform .15s}
+.btn.primary{background:linear-gradient(135deg,#3ddbb0,#7aa2ff);color:#06201a;box-shadow:0 10px 30px rgba(61,219,176,.3)}
+.btn.primary:hover{transform:translateY(-2px)}
+.btn.ghost{border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.btn.ghost:hover{background:rgba(255,255,255,.1)}
+section{padding:72px 0}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
+h2{font-family:Fredoka,sans-serif;font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 14px}
+.sub{color:var(--mute);max-width:600px;margin:0 0 36px}
+/* demo */
+.demo{--bg:#d9f4e8;--bg2:#c4ecdb;--ink2:#12312b;--muted:#4a6b62;--accent:#ff6b4a;--on:#2a0e07;border-radius:32px;padding:28px;background:radial-gradient(120% 90% at 50% 0%,var(--bg2),var(--bg) 70%);color:var(--ink2);transition:background .4s,color .4s;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.demo[data-deck="movement"]{--bg:#d8eaff;--bg2:#c2dcff;--ink2:#0d2540;--muted:#43607f;--accent:#2f6bff;--on:#fff}
+.demo[data-deck="calm"]{--bg:#e8e2fb;--bg2:#d9d0f7;--ink2:#2a2350;--muted:#5b5486;--accent:#7a5cfa;--on:#fff}
+.demo[data-deck="nourish"]{--bg:#e4f3d9;--bg2:#d3ebc2;--ink2:#1f3a14;--muted:#52703f;--accent:#2a7d2e;--on:#fff}
+.demo[data-deck="sleep"]{--bg:#fbe5d6;--bg2:#f6d4bd;--ink2:#3b2230;--muted:#7a5565;--accent:#b8456a;--on:#fff}
+.demo[data-deck="connect"]{--bg:#fbf0c9;--bg2:#f6e5a8;--ink2:#3a2f0c;--muted:#766620;--accent:#a85f00;--on:#fff}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;padding:6px;background:rgba(0,0,0,.08);border-radius:18px;max-width:640px;margin:0 auto 26px}
+.tab{font:700 16px Fredoka,sans-serif;color:var(--ink2);background:transparent;border:0;border-radius:13px;padding:11px 6px;min-height:44px;cursor:pointer}
+.tab:hover{background:rgba(255,255,255,.45)}
+.tab[aria-pressed="true"]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.stage{position:relative;max-width:460px;margin:0 auto;padding:10px 0}
+.stage::before,.stage::after{content:"";position:absolute;inset:18px 10px 0;border-radius:30px;background:#fff;opacity:.6;z-index:0}
+.stage::before{transform:rotate(-2.2deg)}.stage::after{transform:rotate(1.8deg);opacity:.8}
+.card{position:relative;z-index:1;background:#fff;border-radius:30px;padding:26px 28px 30px;box-shadow:0 12px 32px rgba(0,0,0,.14);min-height:230px;display:flex;flex-direction:column;gap:14px}
+.chip{align-self:flex-start;font:700 15px Fredoka,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--on);background:var(--accent);padding:5px 14px;border-radius:999px}
+.card p{margin:0;font:600 clamp(21px,3.4vw,26px)/1.3 Fredoka,sans-serif;color:var(--ink2)}
+.more{display:block;margin:26px auto 0;font:600 17px Inter,sans-serif;color:var(--on);background:var(--accent);border:0;border-radius:14px;padding:14px 28px;min-height:48px;cursor:pointer}
+.more:hover{filter:brightness(1.08)}
+.count{text-align:center;margin:12px 0 0;font-size:14px;color:var(--muted)}
+.note{color:var(--mute);font-size:14px;margin:18px 0 0;text-align:center}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.box{background:linear-gradient(180deg,var(--bg2),#12152b);border:1px solid var(--line);border-radius:22px;padding:26px}
+.box .n{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(61,219,176,.14);color:var(--teal);font:700 18px Fredoka,sans-serif;margin-bottom:12px}
+.box h3{font-family:Fredoka,sans-serif;font-size:22px;margin:0 0 6px}
+.box p{margin:0;color:var(--mute)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+.msg{background:#fff;color:#12312b;border-radius:24px;padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.msg small{display:block;color:#4a6b62;font-weight:600;margin-bottom:8px}
+.msg p{margin:0 0 14px;font:600 20px/1.35 Fredoka,sans-serif}
+.msg .r{display:flex;gap:8px;flex-wrap:wrap}
+.msg .r span{border:1.5px solid #ff6b4a;border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px}
+ul.tick{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px;color:var(--mute)}
+ul.tick li{padding-left:28px;position:relative}
+ul.tick li::before{content:"";position:absolute;left:0;top:8px;width:14px;height:8px;border-left:3px solid var(--teal);border-bottom:3px solid var(--teal);transform:rotate(-45deg)}
+.final{text-align:center}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media(max-width:820px){.split{grid-template-columns:1fr}.demo{padding:20px 14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.demo,.btn{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="glow" aria-hidden="true"><i></i><i></i></div>
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a class="logo" href="/">Marc<span>.</span>Dupuis</a>
+      <a class="back" href="/#concepts">← All concepts</a>
+    </nav>
+    <div class="hero-in">
+      <span class="eyebrow">Concept · Live at sensee.ca</span>
+      <h1>Sense it. See it. <em>Do it.</em></h1>
+      <p class="lede">Sensee gives you one small card at a time: a tiny thing to do, notice, thank or learn in under a minute. Small good things for everyday life, movement and calm.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://sensee.ca">Open Sensee
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn ghost" href="#try">Try a card here</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="try" style="padding-top:0">
+  <div class="wrap">
+    <p class="kicker">Try it</p>
+    <h2>Pick a deck, draw a card</h2>
+    <p class="sub">Each deck has its own colours and its own kind of small thing. Here is a taste of six of them.</p>
+    <div class="demo" id="demo" data-deck="mind">
+      <div class="tabs" role="group" aria-label="Decks">
+        <button class="tab" data-d="mind" aria-pressed="true">Mind</button>
+        <button class="tab" data-d="movement" aria-pressed="false">Movement</button>
+        <button class="tab" data-d="calm" aria-pressed="false">Calm</button>
+        <button class="tab" data-d="nourish" aria-pressed="false">Nourish</button>
+        <button class="tab" data-d="sleep" aria-pressed="false">Sleep</button>
+        <button class="tab" data-d="connect" aria-pressed="false">Connect</button>
+      </div>
+      <div class="stage">
+        <div class="card" aria-live="polite">
+          <span class="chip" id="chip">Do</span>
+          <p id="txt">Write down three things that went okay today. Okay counts.</p>
+        </div>
+      </div>
+      <button class="more" id="more">Another card</button>
+      <p class="count" id="count"></p>
+    </div>
+    <p class="note">A small sample from the real decks. The full thing, with a fresh card every day, is at <a href="https://sensee.ca">sensee.ca</a>.</p>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="kicker">How it works</p>
+    <h2>Under a minute, no sign-up</h2>
+    <div class="grid3" style="margin-top:28px">
+      <div class="box"><div class="n">1</div><h3>Choose a deck</h3><p>Mind, movement, calm, nourish, sleep or connect. Each one re-tints the whole page.</p></div>
+      <div class="box"><div class="n">2</div><h3>Read one card</h3><p>One idea at a time. Notice something, thank someone, move a little, learn something odd.</p></div>
+      <div class="box"><div class="n">3</div><h3>Do the small thing</h3><p>Nothing to track or score. It is available in English and French, in light and dark.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">For practitioners</p>
+      <h2>A personal message, one tap away</h2>
+      <p class="sub" style="margin-bottom:0">Kinesiologists, physiologists, chiropractors and others can send a client a short personal message that opens right on top of their card.</p>
+      <ul class="tick">
+        <li>Short messages, kept for one day, then gone.</li>
+        <li>Clients reply with one tap. No accounts and no free-text replies.</li>
+        <li>Optional help drafting the wording from a quick note.</li>
+      </ul>
+    </div>
+    <div class="msg" aria-hidden="true">
+      <small>A message from your practitioner</small>
+      <p>Nice work this week. Try the short walk card tomorrow after lunch.</p>
+      <div class="r"><span>Helpful</span><span>I tried it</span><span>I need help</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="final" style="padding-top:0">
+  <div class="wrap">
+    <h2>Ready for one small thing?</h2>
+    <p class="sub" style="margin:0 auto 28px">It takes less than a minute.</p>
+    <a class="btn primary" href="https://sensee.ca">Open Sensee</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr">2026</span> Marc Dupuis</span>
+    <span><a href="mailto:sensitlabs@gmail.com">sensitlabs@gmail.com</a> · <a href="/">Back to concepts</a></span>
+  </div>
+</footer>
+<script>
+document.getElementById('yr').textContent=new Date().getFullYear();
+const CARDS={"mind": [["Do", "Write down three things that went okay today. Okay counts."], ["Notice", "Find something yellow within sight. Look at it for ten full seconds."], ["Notice", "Listen for the farthest sound you can hear, then the closest."], ["Thank", "Thank your past self for one thing they did that you're benefiting from today."], ["Fact", "Sea otters sometimes hold hands while they sleep so they don't drift apart."], ["Fact", "Octopuses have three hearts."]], "movement": [["Move", "Stand up and roll your shoulders back ten times, slowly."], ["Move", "Take a two-minute walk, even if it is just around the room."], ["Mindset", "Five minutes is a real session. Showing up counts."], ["Mindset", "Progress is rarely a straight line. A flat week is still part of the trend."], ["Habit", "Attach one exercise to something you already do every day, like coffee or brushing your teeth."], ["Habit", "Lay out your workout clothes tonight so tomorrow's start is easier."]], "calm": [["Breathe", "Breathe in for four, out for six. Repeat three times."], ["Breathe", "Make your exhale a little slower than your inhale for one minute."], ["Ground", "Name five things you can see, four you can touch and three you can hear."], ["Ground", "Press your feet into the floor and notice the support under you."], ["Soften", "Unclench your jaw, drop your shoulders and let your hands go loose."], ["Soften", "Tell yourself: this moment will pass, and I can take it one breath at a time."]], "nourish": [["Add", "Add one extra vegetable to your next meal, any kind, any way you like it."], ["Add", "Put a piece of fruit where you will see it first today."], ["Sip", "Pour a full glass of water and drink it slowly."], ["Sip", "Keep a glass or bottle of water within reach for the next hour."], ["Savour", "Take your first three bites slowly. Notice the taste, the texture, the temperature."], ["Savour", "Eat your next meal away from screens, even if only for the first five minutes."]], "sleep": [["Unwind", "Put your phone down 30 minutes before bed and do one slow, quiet thing instead."], ["Dim", "Turn off one bright light this evening. Softer light helps the day feel like it is winding down."], ["Room", "Look around your bedroom. Is it dark, cool and quiet enough? Fix one thing."], ["Habit", "Go to bed and get up at the same times today, even if the evening feels different."], ["Notice", "Notice how you feel an hour before bed. Tired, wired, or somewhere between? No judging."], ["Unwind", "Write tomorrow's top three things on paper. Close the notebook and leave them there."]], "connect": [["Reach", "Send a short message to someone you haven't spoken to in a while. \"Thinking of you\" is enough."], ["Ask", "Ask someone how they are, then wait for the real answer."], ["Listen", "In your next conversation, listen without planning what you will say next."], ["Thank", "Tell someone one specific thing they did that you appreciated."], ["Share", "Share a photo or a small moment from your day with someone who would enjoy it."], ["Reach", "Call instead of texting someone today, even for two minutes."]]};
+const demo=document.getElementById('demo'),chip=document.getElementById('chip'),txt=document.getElementById('txt'),count=document.getElementById('count');
+let deck='mind',i=0;
+function show(){const c=CARDS[deck];const k=c[i%c.length];chip.textContent=k[0];txt.textContent=k[1];count.textContent='Card '+((i%c.length)+1)+' of '+c.length+' in this sample';}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{deck=b.dataset.d;i=0;demo.dataset.deck=deck;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));show();}));
+document.getElementById('more').addEventListener('click',()=>{i++;show();});
+show();
+</script>
+</body>
+</html>
