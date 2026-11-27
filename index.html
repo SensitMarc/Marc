@@ -1,125 +1,279 @@
 <!DOCTYPE html>
 <html lang="en">
-
-  <head>
-
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="">
-    <meta name="author" content="">
-
-    <title>marc dupuis</title>
-
-    <!-- Bootstrap core CSS -->
-    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Custom fonts for this template -->
-    <link href="vendor/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css">
-    <link href='https://fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,600italic,700italic,800italic,400,300,600,700,800' rel='stylesheet' type='text/css'>
-    <link href='https://fonts.googleapis.com/css?family=Merriweather:400,300,300italic,400italic,700,700italic,900,900italic' rel='stylesheet' type='text/css'>
-
-    <!-- Plugin CSS -->
-    <link href="vendor/magnific-popup/magnific-popup.css" rel="stylesheet">
-
-    <!-- Custom styles for this template -->
-    <link href="css/creative.min.css" rel="stylesheet">
-    <meta charset="utf8">
-    <title>Space Widget Demo</title>
-    <script src="https://code.s4d.io/widget-space/production/bundle.js"></script>
-    <link rel="stylesheet" href="https://code.s4d.io/widget-space/production/main.css">
-    
-  </head>
-
-  <body id="page-top">
-    
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-light fixed-top" id="mainNav">
-      <div class="container">
-        <a class="navbar-brand js-scroll-trigger" href="#page-top">Marc Dupuis</a>
-        <button class="navbar-toggler navbar-toggler-right" type="button" data-toggle="collapse" data-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarResponsive">
-          <ul class="navbar-nav ml-auto">
-            <li class="nav-item">
-              <a class="nav-link js-scroll-trigger" href="#contact">Contact</a>
-            </li>
-          </ul>
-        </div>
-      </div>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marc Dupuis — Concepts</title>
+<meta name="description" content="A small lab of ideas worth playing with, launched one at a time. Start with Maya's Big Adventure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1020;--bg2:#161a33;--ink:#f6f1e7;--mute:#b4b9d6;--coral:#ff6b81;--gold:#ffd166;--teal:#3ddbb0;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:8px}
+.glow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.glow i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45}
+.glow i:nth-child(1){width:520px;height:520px;background:#ff6b81;top:-180px;right:-120px;opacity:.28}
+.glow i:nth-child(2){width:460px;height:460px;background:#3d5afe;bottom:-200px;left:-140px;opacity:.3}
+.glow i:nth-child(3){width:320px;height:320px;background:#ffd166;top:30%;left:38%;opacity:.12}
+header.hero{position:relative;overflow:hidden}
+nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.logo{font-family:Fredoka,sans-serif;font-weight:700;font-size:22px;text-decoration:none;letter-spacing:.2px}
+.logo span{color:var(--gold)}
+nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0}
+nav ul a{text-decoration:none;color:var(--mute);font-weight:500;font-size:15px}
+nav ul a:hover{color:var(--ink)}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:56px 0 96px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.3);padding:6px 14px;border-radius:999px}
+.eyebrow b{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(61,219,176,.2)}
+h1{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(40px,6.2vw,76px);line-height:1.04;margin:22px 0 18px;letter-spacing:-.5px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--gold),var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(17px,2vw,20px);color:var(--mute);max-width:520px;margin:0 0 32px}
+.cta{display:flex;flex-wrap:wrap;gap:14px}
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:17px;text-decoration:none;padding:15px 26px;border-radius:14px;transition:transform .15s,box-shadow .15s}
+.btn.primary{background:linear-gradient(135deg,#ff6b81,#ff8f5a);color:#1a0b10;box-shadow:0 10px 30px rgba(255,107,129,.35)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(255,107,129,.5)}
+.btn.ghost{border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.04)}
+.btn.ghost:hover{background:rgba(255,255,255,.1)}
+.stage{position:relative;border-radius:28px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.45);background:#8fd3ff;aspect-ratio:5/4}
+.stage canvas{width:100%;height:100%;display:block}
+.stage .tag{position:absolute;left:16px;bottom:16px;background:rgba(14,16,32,.72);backdrop-filter:blur(6px);padding:8px 14px;border-radius:12px;font-size:14px;font-weight:600}
+section{padding:80px 0}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
+h2{font-family:Fredoka,sans-serif;font-size:clamp(30px,4vw,44px);line-height:1.1;margin:0 0 14px}
+.sub{color:var(--mute);max-width:560px;margin:0 0 40px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.card{position:relative;background:linear-gradient(180deg,var(--bg2),#12152b);border:1px solid var(--line);border-radius:24px;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.card .art{height:170px;position:relative;background:linear-gradient(#6fc3ff,#dff4ff)}
+.card .art .hill{position:absolute;bottom:0;border-radius:50% 50% 0 0}
+.card .body{padding:24px 26px 28px;display:flex;flex-direction:column;gap:10px;flex:1}
+.pill{align-self:flex-start;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:999px}
+.pill.live{background:rgba(61,219,176,.14);color:var(--teal);border:1px solid rgba(61,219,176,.4)}
+.pill.soon{background:rgba(255,255,255,.06);color:var(--mute);border:1px solid var(--line)}
+.card h3{font-family:Fredoka,sans-serif;font-size:26px;margin:4px 0 0}
+.card p{margin:0;color:var(--mute)}
+.card .go{margin-top:auto;padding-top:14px;font-weight:600;text-decoration:none;color:var(--gold)}
+.card .go:hover{text-decoration:underline}
+.card.dim{border-style:dashed;background:rgba(255,255,255,.02)}
+.card.dim .art{background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 12px,transparent 12px 24px)}
+.card.dim .art span{position:absolute;inset:0;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:56px;color:rgba(255,255,255,.2)}
+.work{display:flex;flex-wrap:wrap;gap:14px}
+.work a{padding:12px 20px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.03);font-weight:500}
+.work a:hover{background:rgba(255,255,255,.1)}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media(max-width:860px){.hero-grid{grid-template-columns:1fr;gap:36px;padding:32px 0 64px}nav ul{gap:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a class="logo" href="/">Marc<span>.</span>Dupuis</a>
+      <ul>
+        <li><a href="#concepts">Concepts</a></li>
+        <li><a href="#earlier">Earlier work</a></li>
+      </ul>
     </nav>
-
-    <header class="masthead text-center text-white d-flex">
-      <div class="container my-auto">
-        <div class="row">
-          <div class="col-lg-10 mx-auto">
-            <h1 class="text-uppercase">
-              <strong>innovate</strong>
-            </h1>
-            <hr>
-          </div>
-          <div class="col-lg-8 mx-auto">
-            <p class="text-faded mb-5">it's better</p>
-          </div>
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow"><b></b>Concept lab · now open</span>
+        <h1>Ideas worth <em>playing</em> with.</h1>
+        <p class="lede">A small lab where I launch concepts one at a time, built to be tried, not just talked about. First up: a Shih Tzu with a very big heart.</p>
+        <div class="cta">
+          <a class="btn primary" href="maya/">Play Maya's Big Adventure
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn ghost" href="#concepts">See all concepts</a>
         </div>
       </div>
-    </header>
-
-      <section class="bg-primary text-white">
-          <div id="demo">
-      <div class="container text-center">
-        <h2 class="mb-4"></h2>
-        <a class="btn btn-light btn-xl sr-button" href="https://dashboards.keen.io/?id=5f30980a8cabebaf428261f9&projectId=563a13c896773d4a75c3bf93&accessKey=9869D64766C8569EAAB60406DE913658FBCBDAEA9215E41265CE866853B7003C">Internet of Things</a>
-        <h2 class="mb-4"></h2>
-        <a class="btn btn-light btn-xl sr-button" href="https://dashboards.keen.io/?id=606fa7ad6f0bec946265a040&projectId=563a13c896773d4a75c3bf93&accessKey=CECFD02CFA0F7766C19D10644FB0E063C1F7CD5F1ED2706BB6DD5D13E1F1674F">RF Design</a>
+      <div class="stage">
+        <canvas id="hero" width="600" height="480" role="img" aria-label="Maya the Shih Tzu trotting through a sunny backyard"></canvas>
+        <span class="tag">Maya's Big Adventure · World 1-1</span>
       </div>
-      <div id="news">
-        <div class="container text-center">
-          <h2 class="mb-4"></h2>
-          <a class="btn btn-light btn-xl sr-button" href="machinelearning.html">Machine Learning</a>
-          <h2 class="mb-4"></h2>
-          <a class="btn btn-light btn-xl sr-button" href="automation.html">Automation</a>
-          <h2 class="mb-4"></h2>
-          <a class="btn btn-light btn-xl sr-button" href="https://www.credly.com/badges/69ced835-3041-4361-9833-688facfc3bd2/public_url">PMP</a>
-          <a class="btn btn-light btn-xl sr-button" href="https://www.credly.com/badges/7f1a8433-a99b-40b8-8ef6-d07cf2100971/public_url">POPM</a>
-        </div>
-    </section>
-
+    </div>
   </div>
+</header>
 
-    <section id="contact">
-      <div class="container">
-        <div class="row">
-          <div class="col-lg-8 mx-auto text-center">
-            <h2 class="section-heading"></h2>
-            <hr class="my-4">
-            <p class="mb-5"></p>
-          </div>
+<main>
+<section id="concepts">
+  <div class="wrap">
+    <p class="kicker">Concepts</p>
+    <h2>Launching, one at a time</h2>
+    <p class="sub">Each concept gets its own page. Open it, poke at it, tell me what you think.</p>
+    <div class="cards">
+      <article class="card">
+        <div class="art" aria-hidden="true">
+          <div class="hill" style="left:-10%;width:70%;height:90px;background:#a9e29a"></div>
+          <div class="hill" style="right:-10%;width:75%;height:64px;background:#86cf74"></div>
         </div>
-        <div class="row">
-          <div class="col-lg-4 m-auto text-center">
-            <i class="fa fa-envelope-o fa-3x mb-3 sr-contact"></i>
-            <p><a href="mailto:dupuim@nbnet.nb.ca">dupuism@nbnet.nb.ca</a>
-            </p>
-          </div>
-        
+        <div class="body">
+          <span class="pill live">Playable now</span>
+          <h3>Maya's Big Adventure</h3>
+          <p>A side-scrolling platformer starring Maya the Shih Tzu. Hop on squirrels, grab bones and steak, and get home to the doghouse.</p>
+          <a class="go" href="maya/">Play it in your browser →</a>
         </div>
-      </div>
-    </section>
+      </article>
+      <article class="card dim">
+        <div class="art" aria-hidden="true"><span>?</span></div>
+        <div class="body">
+          <span class="pill soon">Coming soon</span>
+          <h3>Next concept</h3>
+          <p>Something new is being built. Check back soon.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
 
-    <!-- Bootstrap core JavaScript -->
-    <script src="vendor/jquery/jquery.min.js"></script>
-    <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<section id="earlier" style="padding-top:0">
+  <div class="wrap">
+    <p class="kicker">Earlier work</p>
+    <h2>Where it started</h2>
+    <p class="sub">Internet of Things, RF design, machine learning and automation.</p>
+    <div class="work">
+      <a href="machinelearning.html">Machine learning</a>
+      <a href="automation.html">Automation</a>
+      <a href="index-archive.html">Previous homepage</a>
+    </div>
+  </div>
+</section>
+</main>
 
-    <!-- Plugin JavaScript -->
-    <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
-    <script src="vendor/scrollreveal/scrollreveal.min.js"></script>
-    <script src="vendor/magnific-popup/jquery.magnific-popup.min.js"></script>
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr">2026</span> Marc Dupuis</span>
+    <span>Made with a lot of help from Maya.</span>
+  </div>
+</footer>
 
-    <!-- Custom scripts for this template -->
-    <script src="js/creative.min.js"></script>
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+const M = {
+  drawMaya(ctx, x, y, face, s, ph, air, mv, blink, wag) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s * face, s);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 1.6; ctx.strokeStyle = '#5b3b20';
+    const cream = '#fff3df', gold = '#d49a4f', ear = '#b97d3a';
+    const bob = (!air && mv) ? Math.abs(Math.sin(ph)) * 1.8 : 0;
+    ctx.translate(0, -bob);
+    const lo = air ? 0 : Math.sin(ph) * 4;
+    const lift = air ? -2 : 0;
 
-  </body>
+    /* tail plume */
+    ctx.save();
+    ctx.translate(-14, -19); ctx.rotate(-0.6 + Math.sin(wag) * 0.3);
+    ctx.fillStyle = cream;
+    ctx.beginPath(); ctx.ellipse(0, -8, 5.5, 10, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = gold;
+    ctx.beginPath(); ctx.ellipse(0, -13, 4, 5, 0, 0, 7); ctx.fill();
+    ctx.restore();
 
+    /* far legs */
+    ctx.fillStyle = '#ead8b8';
+    ctx.beginPath(); ctx.ellipse(-5 - lo, -4 + lift, 3.6, 5, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(12 - lo, -4 + lift, 3.6, 5, 0, 0, 7); ctx.fill(); ctx.stroke();
+
+    /* body */
+    ctx.fillStyle = cream;
+    ctx.beginPath(); ctx.ellipse(-1, -13, 16, 9, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = gold;
+    ctx.beginPath(); ctx.ellipse(-5, -17, 11, 4.5, -0.08, 0, 7); ctx.fill();
+    ctx.fillStyle = cream;
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath(); ctx.arc(-12 + i * 6, -5.5, 3.4, 0, Math.PI); ctx.fill(); ctx.stroke();
+    }
+
+    /* near legs */
+    ctx.fillStyle = cream;
+    ctx.beginPath(); ctx.ellipse(-10 + lo, -4 + lift, 3.8, 5, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(7 + lo, -4 + lift, 3.8, 5, 0, 0, 7); ctx.fill(); ctx.stroke();
+
+    /* head */
+    ctx.fillStyle = cream;
+    ctx.beginPath(); ctx.arc(14, -25, 9.5, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = gold;
+    ctx.beginPath(); ctx.ellipse(15, -31, 4.5, 2.2, 0.2, 0, 7); ctx.fill();
+
+    /* eye */
+    if (blink) {
+      ctx.beginPath(); ctx.moveTo(15, -26); ctx.lineTo(19, -26); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.arc(17, -26, 2.1, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(17.7, -26.8, 0.8, 0, 7); ctx.fill();
+    }
+
+    /* muzzle + nose */
+    ctx.fillStyle = cream;
+    ctx.beginPath(); ctx.ellipse(21, -22, 5.5, 4, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1b1210';
+    ctx.beginPath(); ctx.ellipse(25, -23.2, 2.4, 1.9, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(23, -20.3); ctx.quadraticCurveTo(21, -19, 19, -20.2); ctx.stroke();
+    if (mv || air) {
+      ctx.fillStyle = '#ff8fa3';
+      ctx.beginPath(); ctx.ellipse(21.5, -18, 1.9, 2.8, 0, 0, 7); ctx.fill();
+    }
+
+    /* beard */
+    ctx.fillStyle = cream;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath(); ctx.arc(16.5 + i * 3.2, -17.5, 2.5, 0, Math.PI); ctx.fill(); ctx.stroke();
+    }
+
+    /* near ear */
+    ctx.save();
+    ctx.translate(10, -27); ctx.rotate(0.12 + (air ? -0.35 : 0) + (mv ? Math.sin(ph * 2) * 0.1 : 0));
+    ctx.fillStyle = ear;
+    ctx.beginPath(); ctx.ellipse(0, 7, 4.6, 9.5, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    /* topknot with bow */
+    ctx.fillStyle = cream;
+    ctx.beginPath(); ctx.ellipse(14, -40, 2.8, 4.2, 0.15, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e8465f';
+    ctx.beginPath(); ctx.moveTo(13.5, -35); ctx.lineTo(7, -39); ctx.lineTo(7, -31); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(13.5, -35); ctx.lineTo(20, -39); ctx.lineTo(20, -31); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#c1273f';
+    ctx.beginPath(); ctx.arc(13.5, -35, 2.2, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+};
+(function(){
+  const cv = document.getElementById('hero'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, GY = 370;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function bone(x,y,r){ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.fillStyle='#fffdf6';ctx.strokeStyle='#8a6d3b';ctx.lineWidth=1.5;
+    [[-8,-3],[-8,3],[8,-3],[8,3]].forEach(q=>{ctx.beginPath();ctx.arc(q[0],q[1],3.3,0,7);ctx.fill();ctx.stroke();});
+    ctx.fillRect(-9,-2.5,18,5);ctx.restore();}
+  function cloud(x,y,s){ctx.fillStyle='rgba(255,255,255,.94)';ctx.beginPath();ctx.arc(x,y,20*s,0,7);ctx.arc(x+26*s,y-10*s,26*s,0,7);ctx.arc(x+56*s,y,20*s,0,7);ctx.arc(x+28*s,y+6*s,22*s,0,7);ctx.fill();}
+  function hill(off,period,col,ry,y0){ctx.fillStyle=col;const o=off%period;for(let i=-1;i<Math.ceil(W/period)+2;i++){ctx.beginPath();ctx.ellipse(i*period-o+period/2,y0,period*.62,ry,0,Math.PI,0);ctx.fill();}}
+  function frame(t){
+    const d = reduce ? 0 : t*0.12;
+    const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#6fc3ff');g.addColorStop(.75,'#cdeeff');g.addColorStop(1,'#eaf8ff');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,244,176,.35)';ctx.beginPath();ctx.arc(500,80,52,0,7);ctx.fill();
+    ctx.fillStyle='#fff3a8';ctx.beginPath();ctx.arc(500,80,30,0,7);ctx.fill();
+    for(let i=0;i<3;i++){const cx=((((i*260+40-d*.15)%900)+900)%900)-160;cloud(cx,70+(i%2)*50,1+(i%3)*.2);}
+    hill(d*.25,420,'#a9e29a',120,GY+8);
+    hill(d*.5,300,'#86cf74',72,GY+8);
+    ctx.fillStyle='#b97a45';ctx.fillRect(0,GY,W,H-GY);
+    ctx.fillStyle='#4fb344';ctx.fillRect(0,GY,W,12);ctx.fillStyle='#7be065';ctx.fillRect(0,GY,W,4);
+    ctx.fillStyle='#a2653a';for(let i=0;i<14;i++){const x=((((i*90-d*1.4)%1260)+1260)%1260)-60;ctx.fillRect(x,GY+36+(i%3)*14,12,5);}
+    for(let i=0;i<5;i++){const x=((((i*190+120-d*1.4)%950)+950)%950)-60;bone(x,GY-120-Math.sin(t*.004+i)*10-(i%2)*30,-.6+Math.sin(t*.003+i)*.25);}
+    const ph = reduce ? 0.6 : t*0.016, hop = reduce ? 0 : Math.max(0,Math.sin(t*0.0035))*0;
+    M.drawMaya(ctx, 300, GY+2-hop, 1, 3.1, ph, false, !reduce, (t%3000)<140, reduce?0:t*0.012);
+    if(!reduce) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
 </html>
-
