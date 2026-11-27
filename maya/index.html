@@ -40,6 +40,17 @@ canvas{width:100%;height:auto;aspect-ratio:800/448;display:block;border-radius:1
   <div class="hint">Arrow keys or A/D to move, Space or W to jump (hold for a higher jump). P pauses, M mutes. Hop on squirrels and crows, bump the paw blocks for bones and steak, and get Maya home to her doghouse.</div>
 </div>
 <script>
+/* Speech bubbles. BARKS_URL is the marc-ai Worker (worker/marc-ai). Leave it empty to use only the built-in lines. */
+const BARKS_URL = '';
+const DEFAULT_BARKS = {
+  start: ["Let's go!", "Zoomies time!", "Home is that way!", "Adventure awaits!", "Ears up, paws ready!"],
+  stomp: ["Squirrel? Nope!", "Boing!", "Not today, fuzzy!", "Bounce bounce!", "Sorry, not sorry!"],
+  bone: ["Yum!", "Bone appetit!", "Crunchy!", "Mine now!", "Treat time!"],
+  steak: ["Steak! Yes!", "Fluffy and mighty!", "Best day ever!", "Power snack!", "Now we're talking!"],
+  hurt: ["Oof!", "Ouch! Still going.", "That tickled?", "Shake it off!", "Rude!"],
+  die: ["Oops, again!", "Whoopsie!", "One more try!", "Ruff luck!", "Nap first, then go!"],
+  win: ["Home sweet home!", "I did it!", "Best. Walk. Ever.", "Snack and snooze time!", "Good dog, me!"]
+};
 class DCLogic { constructor(){ this.props={}; } }
 class Component extends DCLogic {
   componentDidMount() { this.boot(); }
@@ -90,6 +101,7 @@ class Component extends DCLogic {
     this.cv = el;
     this.ctx = el.getContext('2d');
     if (!this.g) this.init();
+    this.loadBarks();
     if (!this.raf) {
       this._loop = (t) => this.loop(t);
       this.raf = requestAnimationFrame(this._loop);
@@ -155,11 +167,60 @@ class Component extends DCLogic {
     this.loadLevel();
   }
 
+  /* ---------- speech bubbles ---------- */
+  loadBarks() {
+    if (this._barksTried || !BARKS_URL || typeof fetch !== 'function') return;
+    this._barksTried = true;
+    fetch(BARKS_URL).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (!j || !j.lines) return;
+      const out = {};
+      for (const k in DEFAULT_BARKS) {
+        const a = Array.isArray(j.lines[k]) ? j.lines[k] : [];
+        const ok = a.filter((x) => typeof x === 'string' && x.length >= 3 && x.length <= 40 && !/[<>]|https?:/i.test(x)).slice(0, 8);
+        out[k] = ok.length ? ok : DEFAULT_BARKS[k];
+      }
+      this.barks = out;
+    }).catch(() => {});
+  }
+  bark(kind, chance) {
+    if (chance && Math.random() > chance) return;
+    if (kind === 'bone' && this.bub && this.bub.t < 60) return;
+    const list = (this.barks && this.barks[kind]) || DEFAULT_BARKS[kind];
+    if (!list || !list.length) return;
+    let s = list[Math.floor(Math.random() * list.length)];
+    if (this.bub && this.bub.s === s && list.length > 1) s = list[(list.indexOf(s) + 1) % list.length];
+    this.bub = { s: s, t: 0 };
+  }
+  drawBubble(ctx) {
+    const g = this.g, p = g.p, b = this.bub;
+    const a = Math.min(1, b.t / 6, (110 - b.t) / 12);
+    if (a <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.font = '600 15px Fredoka, "Trebuchet MS", system-ui, sans-serif';
+    const w = ctx.measureText(b.s).width + 24, h = 28, r = 12;
+    const x = p.x + p.w / 2, y = p.y - (p.big ? 56 : 46);
+    const bx = Math.max(g.cam + 6, Math.min(x - w / 2, g.cam + 800 - 6 - w)), by = y - h;
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#5b3b20'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bx + r, by); ctx.arcTo(bx + w, by, bx + w, y, r); ctx.arcTo(bx + w, y, bx, y, r);
+    ctx.arcTo(bx, y, bx, by, r); ctx.arcTo(bx, by, bx + w, by, r); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    const tx = Math.max(bx + 14, Math.min(x, bx + w - 14));
+    ctx.beginPath(); ctx.moveTo(tx - 6, y - 1); ctx.lineTo(tx, y + 8); ctx.lineTo(tx + 6, y - 1); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(tx - 5, y - 3, 10, 4);
+    ctx.fillStyle = '#3b2a1a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(b.s, bx + w / 2, by + h / 2 + 1);
+    ctx.restore();
+  }
+
   newGame() {
     const g = this.g;
     g.score = 0; g.bones = 0; g.lives = 3; g.s0 = 0; g.b0 = 0; g.paused = false;
     this.loadLevel();
     g.mode = 'play';
+    this.bark('start');
     this.jumpBuf = 0;
   }
 
@@ -285,6 +346,7 @@ class Component extends DCLogic {
   update() {
     const g = this.g;
     g.t++;
+    if (this.bub) { this.bub.t++; if (this.bub.t > 110) this.bub = null; }
     if (g.mode === 'play') {
       if (g.paused) return;
       this.updatePlay();
@@ -362,6 +424,7 @@ class Component extends DCLogic {
     const g = this.g;
     g.bones++; g.score += 50;
     if (g.bones >= 100) { g.bones -= 100; g.lives++; this.sfx('life'); }
+    if (g.bones % 8 === 0) this.bark('bone');
   }
 
   kill(e, pts) {
@@ -413,6 +476,7 @@ class Component extends DCLogic {
           p.vy = this.keys.jump ? -11 : -7;
           p.ground = false;
           this.sfx('stomp');
+          this.bark('stomp', 0.6);
         } else if (p.inv <= 0) {
           this.hurt();
           if (g.mode !== 'play') return;
@@ -428,6 +492,7 @@ class Component extends DCLogic {
         g.texts.push({ x: it.x + 12, y: it.y - 6, t: 0, s: '+500' });
         if (!p.big) { p.big = true; p.y -= 9; p.h = 36; p.w = 26; }
         this.sfx('life');
+        this.bark('steak');
       }
     }
     g.items = g.items.filter((i) => !i.got);
@@ -450,6 +515,7 @@ class Component extends DCLogic {
 
     if (p.x + p.w > g.doorX + 30 && p.x < g.doorX + 90 && p.y + p.h > 12 * 32 - 60) {
       g.mode = 'win'; g.wt = 0;
+      this.bark('win');
       g.score += g.lives * 500;
       this.sfx('win');
       return;
@@ -462,7 +528,7 @@ class Component extends DCLogic {
   hurt() {
     const p = this.g.p;
     if (p.big) {
-      p.big = false; p.y += 9; p.h = 27; p.w = 22; p.inv = 110; this.sfx('hurt');
+      p.big = false; p.y += 9; p.h = 27; p.w = 22; p.inv = 110; this.sfx('hurt'); this.bark('hurt');
     } else {
       this.die();
     }
@@ -471,6 +537,7 @@ class Component extends DCLogic {
   die() {
     const g = this.g;
     g.mode = 'dying'; g.dt = 0; g.p.vy = -10; g.p.big = false;
+    this.bark('die');
     this.sfx('die');
   }
 
@@ -521,6 +588,7 @@ class Component extends DCLogic {
     }
     for (const q of g.pops) this.drawBone(ctx, q.x, q.y, q.t * 0.4, 1.1);
     if (g.mode !== 'title' && g.mode !== 'gameover') this.drawPlayer(ctx);
+    if (this.bub && g.mode !== 'title' && g.mode !== 'gameover') this.drawBubble(ctx);
     for (const q of g.texts) this.txt(ctx, q.s, q.x, q.y, 16, 'center', '#fff6c2', '#7a4b00');
     ctx.restore();
 

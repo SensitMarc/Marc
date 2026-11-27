@@ -1,0 +1,7 @@
+name = "marc-ai"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Workers AI binding: the Worker calls env.AI.run(...)
+[ai]
+binding = "AI"
