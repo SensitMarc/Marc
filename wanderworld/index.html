@@ -70,7 +70,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9cc7e6;color:var(--in
 #tbtns .btn{min-width:72px;justify-content:center;min-height:56px}
 #err[hidden]{display:none}
 #err{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:#0f3436;z-index:9}
-@media(max-width:700px){.mapwrap{grid-template-columns:1fr}#compass canvas{width:200px}#where{max-width:40vw}#where b{font-size:16px}#card h2{font-size:23px}#card ul{font-size:14px}#tools .lbl{display:none}#prompt{bottom:calc(180px + env(safe-area-inset-bottom))}#card{bottom:calc(170px + env(safe-area-inset-bottom))}}
+@media(max-width:700px){
+.mapwrap{grid-template-columns:1fr}
+#tools{left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));justify-content:flex-end;gap:6px}
+#tools .btn{min-height:42px;padding:0 12px;font-size:13px}
+#tools .lbl{display:none}
+#where{top:calc(66px + env(safe-area-inset-top));max-width:calc(100vw - 190px);padding:6px 12px}
+#where b{font-size:16px}#where span{font-size:12px}
+#compass{top:calc(66px + env(safe-area-inset-top));left:auto;right:calc(12px + env(safe-area-inset-right));transform:none;height:42px;display:flex;align-items:center}
+#compass canvas{width:160px;height:30px}
+#card h2{font-size:23px}#card ul{font-size:14px}
+#joy{width:150px;height:150px;left:calc(22px + env(safe-area-inset-left));bottom:calc(36px + env(safe-area-inset-bottom))}
+#knob{left:51px;top:51px}
+#tbtns{right:calc(18px + env(safe-area-inset-right));bottom:calc(40px + env(safe-area-inset-bottom));gap:12px}
+#tbtns .btn{min-width:84px;min-height:60px;font-size:16px;border-radius:16px}
+#prompt{bottom:calc(200px + env(safe-area-inset-bottom));font-size:14px;white-space:normal;text-align:center;max-width:calc(100vw - 32px)}
+#card{bottom:calc(200px + env(safe-area-inset-bottom));width:calc(100vw - 24px)}
+}
 @media(prefers-reduced-motion:reduce){#card{transition:none}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -604,11 +620,11 @@ function setTouch(on){touchMode=on;$('#joy').classList.toggle('hide',!on||!start
 cv.addEventListener('pointerdown',e=>{if(!started||overlay)return;
   if(e.pointerType==='mouse'){if(touchMode)setTouch(false);if(!locked)lock();mDrag={x:e.clientX,y:e.clientY};return;}
   if(!touchMode)setTouch(true);e.preventDefault();
-  if(e.clientX<innerWidth*.42&&joyId===null){joyId=e.pointerId;joyO={x:e.clientX,y:e.clientY};const j=$('#joy');j.style.left=(e.clientX-65)+'px';j.style.top=(e.clientY-65)+'px';j.style.bottom='auto';}
+  if(e.clientX<innerWidth*.42&&joyId===null){joyId=e.pointerId;joyO={x:e.clientX,y:e.clientY};const j=$('#joy');const h=j.offsetWidth/2;j.style.left=(e.clientX-h)+'px';j.style.top=(e.clientY-h)+'px';j.style.bottom='auto';}
   else if(lookId===null){lookId=e.pointerId;lookP={x:e.clientX,y:e.clientY};}
   try{cv.setPointerCapture(e.pointerId);}catch(x){}});
 cv.addEventListener('pointermove',e=>{
-  if(e.pointerId===joyId){let dx=e.clientX-joyO.x,dy=e.clientY-joyO.y;const l=Math.hypot(dx,dy),m=55;if(l>m){dx*=m/l;dy*=m/l;}joy.x=dx/m;joy.y=dy/m;$('#knob').style.transform='translate('+dx+'px,'+dy+'px)';}
+  if(e.pointerId===joyId){let dx=e.clientX-joyO.x,dy=e.clientY-joyO.y;const l=Math.hypot(dx,dy),m=$('#joy').offsetWidth*.42;if(l>m){dx*=m/l;dy*=m/l;}joy.x=dx/m;joy.y=dy/m;$('#knob').style.transform='translate('+dx+'px,'+dy+'px)';}
   else if(e.pointerId===lookId){look(e.clientX-lookP.x,e.clientY-lookP.y,.0055);lookP={x:e.clientX,y:e.clientY};}
   else if(e.pointerType==='mouse'&&mDrag&&!locked&&(e.buttons&1)){look(e.clientX-mDrag.x,e.clientY-mDrag.y,.004);mDrag={x:e.clientX,y:e.clientY};}});
 const endP=e=>{if(e.pointerId===joyId){joyId=null;joy.x=joy.y=0;$('#knob').style.transform='';const j=$('#joy');j.style.left='';j.style.top='';j.style.bottom='';}if(e.pointerId===lookId)lookId=null;if(e.pointerType==='mouse')mDrag=null;};
