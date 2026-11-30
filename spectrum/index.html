@@ -3,232 +3,225 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RF Spectrum Analyzer Simulator</title>
+<title>Spectrum analyzer: swept / FFT RF simulator</title>
 <style>
-:root{--bg:#090c11;--panel:#0f141b;--panel2:#151c26;--line:#222d3b;--fg:#cfe0f0;--dim:#7d92a8;
-  --acc:#ffd84a;--ok:#4ade80;--bad:#f87171;--cy:#38d5ff;--mg:#ff5cc8;--or:#ff9f43}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
-  font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-#app{display:grid;grid-template-columns:minmax(0,1fr) 336px;height:100vh;height:100dvh}
-#display{display:flex;flex-direction:column;min-width:0;min-height:0;padding:6px 6px 6px 8px;gap:4px}
-#bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-#stat{margin-left:auto;color:var(--dim);font:11px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
-#readout{min-height:19px;font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--fg);white-space:normal}
-#readout .m1{color:var(--acc)} #readout .md{color:var(--or)} #readout .dd{color:var(--cy)} #readout .hv{color:var(--dim)}
-.cwrap{position:relative;min-height:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#06090d}
-.cwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-#specWrap{flex:5 1 0} #wfWrap{flex:4 1 0}
-#panel{overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:4px 8px 24px}
-details{border-bottom:1px solid var(--line);padding:2px 0}
-summary{cursor:pointer;padding:7px 0;font-weight:600;color:#e6f0fa;user-select:none;list-style:none}
-summary::-webkit-details-marker{display:none}
-summary::before{content:"▸ ";color:var(--dim)} details[open]>summary::before{content:"▾ "}
-label{display:flex;flex-direction:column;gap:2px;color:var(--dim);font-size:11px;min-width:0}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-bottom:6px}
-.row{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px;align-items:center}
-input,select,button{font:inherit;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:4px;
-  padding:5px 6px;min-height:30px;min-width:0}
-input[type=checkbox]{min-height:0;width:15px;height:15px;padding:0;accent-color:var(--acc)}
-input[type=range]{padding:0;min-height:22px;accent-color:var(--acc);width:100%}
-button{cursor:pointer;padding:5px 9px} button:hover{border-color:#3b5069} button:active{background:#1d2a3a}
-button.on{background:#2b3a14;border-color:#7aa32a;color:#e8ffb0}
-button.seg.on{background:#3a2e0b;border-color:var(--acc);color:var(--acc)}
-button.primary{background:#14324a;border-color:#2c6d9c}
-.chk{flex-direction:row;align-items:center;gap:5px;font-size:12px;color:var(--fg)}
-.hint{color:var(--dim);font-size:11px;margin:2px 0 6px}
-.sig{display:grid;grid-template-columns:18px 1fr 52px;gap:2px 6px;align-items:center;padding:3px 0;border-bottom:1px dotted #1b2531}
-.sig .nm{color:var(--fg);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sig .val{text-align:right;color:var(--acc);font:11px ui-monospace,Menlo,Consolas,monospace}
-.sig input[type=range]{grid-column:2 / 4}
-pre#stOut{margin:6px 0 0;padding:6px;background:#080b10;border:1px solid var(--line);border-radius:4px;
-  font:10.5px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;color:var(--dim)}
-.badge{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:700}
-.badge.pass{background:#12351f;color:var(--ok)} .badge.fail{background:#401616;color:var(--bad)}
-#info{font:11px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--dim);margin:2px 0 4px;white-space:pre-wrap}
-@media (max-width:860px){
-  #app{display:block;height:auto}
-  #display{height:auto;padding:6px}
-  #specWrap{flex:none;height:40vh;min-height:240px}
-  #wfWrap{flex:none;height:28vh;min-height:160px}
-  #panel{border-left:0;border-top:1px solid var(--line)}
-  button,input,select{min-height:36px}
-  input[type=checkbox]{min-height:0}
+:root{
+  color-scheme:dark;
+  --bg:#0b0e12; --panel:#12171d; --panel-2:#171d25; --line:#232c37; --line-2:#2f3b49;
+  --text:#d0d8e2; --dim:#7f8b99; --accent:#46b3e6;
+  --trace:#f4c150; --hold:#58b8f0; --min:#b794f4; --m1:#ff6b81; --m2:#6ee7a0;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
 }
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.35 var(--sans);-webkit-text-size-adjust:100%}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 344px;height:100%}
+.scope{display:flex;flex-direction:column;gap:6px;padding:8px 8px 8px 10px;min-width:0;min-height:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.brand{font-weight:600;font-size:15px}
+.brand small{font-weight:400;color:var(--dim);margin-left:6px;font-size:12px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--panel-2);border:1px solid var(--line-2);border-radius:6px;padding:6px 10px;min-height:34px;cursor:pointer}
+button:hover{border-color:#44566a}
+button[aria-pressed="true"]{background:#1b3a4d;border-color:var(--accent)}
+button.primary{background:#16455e;border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mono{font-family:var(--mono);font-size:12px}
+.info{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--text)}
+.info i{font-style:normal;color:var(--dim);margin-right:4px}
+.reads{display:flex;gap:4px 16px;flex-wrap:wrap;min-height:18px}
+#rM1{color:var(--m1)} #rD{color:var(--m2)} #rC{color:var(--dim)}
+.screens{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}
+.pane{position:relative;min-height:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#080a0e}
+.pane.spec{flex:1.25} .pane.wf{flex:1}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:crosshair}
+.panel{background:var(--panel);border-left:1px solid var(--line);overflow:auto;min-height:0}
+.tabs{display:flex;position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;z-index:2}
+.tabs button{border:0;border-radius:0;background:none;padding:10px 12px;color:var(--dim);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+section.tab{display:none;padding:8px 12px 18px}
+section.tab.on{display:block}
+.row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}
+.row>span{color:var(--dim)}
+input[type=number],input[type=text],select{width:100%;background:#0b0f14;border:1px solid var(--line-2);border-radius:6px;padding:6px 8px;min-height:34px;font-size:14px}
+.rng{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;align-items:center}
+.rng output{text-align:right;font-family:var(--mono);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:28px;margin:0}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.sig{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2)}
+.sig .h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}
+.chk{display:flex;align-items:center;gap:8px;min-height:30px}
+.chk input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.stats{font-family:var(--mono);font-size:12px;color:var(--dim);line-height:1.75;margin-top:12px}
+.stats b{color:var(--text);font-weight:500}
+table.t{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px;margin-top:8px}
+table.t th,table.t td{padding:3px 4px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}
+table.t th{color:var(--dim)}
+table.t th:first-child,table.t td:first-child{text-align:left}
+.ok{color:var(--m2)} .bad{color:var(--m1)}
+.hint{color:var(--dim);font-size:12px;margin:8px 0}
+body:not(.is-sweep) .sweeponly{display:none}
+@media (max-width:860px){
+  html,body{height:auto}
+  .app{grid-template-columns:minmax(0,1fr);height:auto}
+  .pane.spec{flex:none;height:310px} .pane.wf{flex:none;height:230px}
+  .panel{border-left:0;border-top:1px solid var(--line)}
+  input[type=number],input[type=text],select{font-size:16px}
+  .row{grid-template-columns:96px minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div id="app">
-  <section id="display">
-    <div id="bar">
-      <button class="btn primary" id="run">❚❚ Pause</button>
-      <button class="btn" id="peak">Peak search</button>
-      <button class="btn seg on" id="mk1" title="Drag on the plot moves marker 1">M1</button>
-      <button class="btn seg" id="mkd" title="Delta marker (also Shift+click)">Δ</button>
-      <button class="btn" id="mkc">Clear Δ</button>
-      <label class="chk"><input type="checkbox" id="track">Track</label>
-      <button class="btn" id="hmax">Max hold</button>
-      <button class="btn" id="hmin">Min hold</button>
-      <button class="btn" id="clr">Clear</button>
-      <span id="stat"></span>
+<div class="app">
+  <main class="scope">
+    <div class="topbar">
+      <div class="brand">Spectrum analyzer<small>simulated I/Q, FFT and swept</small></div>
+      <div class="actions">
+        <button id="bRun" class="primary">Pause</button>
+        <button id="bPeak">Peak search</button>
+        <button id="bDelta" aria-pressed="false">Delta marker</button>
+        <button id="bClear">Clear markers</button>
+      </div>
     </div>
-    <div id="readout"></div>
-    <div class="cwrap" id="specWrap"><canvas id="spec"></canvas></div>
-    <div class="cwrap" id="wfWrap"><canvas id="wf"></canvas></div>
-  </section>
+    <div class="info mono" id="info"></div>
+    <div class="reads mono"><span id="rM1"></span><span id="rD"></span><span id="rC"></span></div>
+    <div class="screens">
+      <div class="pane spec" id="paneSpec"><canvas id="spec"></canvas></div>
+      <div class="pane wf" id="paneWf"><canvas id="wf"></canvas></div>
+    </div>
+  </main>
 
-  <aside id="panel">
-    <details open><summary>Frequency</summary>
-      <div class="grid2">
-        <label>Center (MHz)<input id="fc" inputmode="decimal" autocomplete="off"></label>
-        <label>Span (MHz)<input id="span" inputmode="decimal" autocomplete="off"></label>
-      </div>
-      <div class="row">
-        <button class="btn" id="pFM">FM band</button>
-        <button class="btn" id="pPMR">PMR446</button>
-        <button class="btn" id="pWide">Wide sweep 80–500</button>
-      </div>
-      <div class="row"><button class="btn" id="zin">Span ÷2</button><button class="btn" id="zout">Span ×2</button></div>
-      <div class="hint">Suffixes work: 98.1, 450k, 2.4g. Mouse wheel on a plot zooms about the cursor. Click/drag sets the marker, Shift+click sets Δ.</div>
-    </details>
+  <aside class="panel">
+    <nav class="tabs" id="tabs">
+      <button data-tab="freq" class="on">Frequency</button>
+      <button data-tab="level">Level</button>
+      <button data-tab="trace">Trace</button>
+      <button data-tab="sig">Signals</button>
+      <button data-tab="sys">System</button>
+    </nav>
 
-    <details open><summary>Amplitude</summary>
-      <div class="grid2">
-        <label>Ref level (dBm)<input id="ref" type="number" step="5"></label>
-        <label>Scale (dB/div)<select id="dbdiv"><option>1</option><option>2</option><option>5</option><option>10</option><option>15</option><option>20</option></select></label>
-        <label>Noise figure (dB)<input id="nf" type="number" step="1" min="0" max="40"></label>
+    <section class="tab on" data-pane="freq">
+      <div class="presets">
+        <button data-preset="fm">FM band</button>
+        <button data-preset="pmr">PMR446</button>
+        <button data-preset="wide">Wide sweep 80-500 MHz</button>
       </div>
-    </details>
+      <label class="row"><span>Center (MHz)</span><input id="center" type="number" step="any" inputmode="decimal"></label>
+      <label class="row"><span>Span (MHz)</span><input id="span" type="number" step="any" inputmode="decimal"></label>
+      <label class="row"><span>Mode</span>
+        <select id="mode"><option value="fft">Single FFT</option><option value="sweep">Swept (stitched segments)</option></select></label>
+      <label class="row sweeponly"><span>Segments</span>
+        <select id="segs"><option>4</option><option>8</option><option selected>16</option><option>32</option><option>64</option></select></label>
+      <label class="row sweeponly"><span>Sweep time</span>
+        <select id="sweeptime"><option value="0">Fast (one frame)</option><option value="0.5">0.5 s</option><option value="2">2 s</option><option value="5">5 s</option></select></label>
+      <p class="hint">Click or drag on either plot to place a marker. Delta marker places the second marker on the next click.</p>
+    </section>
 
-    <details open><summary>Acquisition / DSP</summary>
-      <div class="grid2">
-        <label>FFT size<select id="fft"><option>1024</option><option>2048</option><option>4096</option><option>8192</option></select></label>
-        <label>Window<select id="win"><option value="hann">Hann</option><option value="bh">Blackman-Harris</option><option value="flat">Flat-top</option></select></label>
-        <label>Detector<select id="det"><option value="sample">Sample</option><option value="peak">Peak</option><option value="avg">Average (power)</option></select></label>
-        <label>Averaging<select id="avg"><option value="1">Off</option><option>2</option><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option></select></label>
-        <label>Mode<select id="mode"><option value="auto">Auto (FFT / swept)</option><option value="fft">Single FFT</option><option value="sweep">Swept (stitched)</option></select></label>
+    <section class="tab" data-pane="level">
+      <div class="row"><span>Reference</span><div class="rng"><input id="ref" type="range" min="-130" max="20" step="1"><output id="refv"></output></div></div>
+      <label class="row"><span>Scale</span>
+        <select id="div"><option value="1">1 dB/div</option><option value="2">2 dB/div</option><option value="5">5 dB/div</option><option value="10">10 dB/div</option><option value="15" selected>15 dB/div</option><option value="20">20 dB/div</option></select></label>
+      <label class="row"><span>Colormap</span>
+        <select id="cmap"><option value="viridis">Viridis</option><option value="turbo">Turbo</option><option value="grey">Greyscale</option></select></label>
+      <label class="row"><span>Waterfall rate</span>
+        <select id="wfdiv"><option value="1">Every sweep</option><option value="2" selected>Every 2nd sweep</option><option value="4">Every 4th sweep</option><option value="8">Every 8th sweep</option></select></label>
+      <label class="chk"><input id="persist" type="checkbox"><span>Phosphor persistence</span></label>
+    </section>
+
+    <section class="tab" data-pane="trace">
+      <label class="row"><span>FFT size</span>
+        <select id="nfft"><option>1024</option><option selected>2048</option><option>4096</option><option>8192</option></select></label>
+      <label class="row"><span>Window</span>
+        <select id="win"><option value="hann">Hann</option><option value="bh">Blackman-Harris</option><option value="flat">Flat-top</option></select></label>
+      <label class="row"><span>Detector</span>
+        <select id="det"><option value="sample">Sample</option><option value="peak">Peak</option><option value="avg">Average</option></select></label>
+      <div class="row"><span>Averaging</span><div class="rng"><input id="avg" type="range" min="0" max="95" step="5" value="50"><output id="avgv"></output></div></div>
+      <label class="chk"><input id="hmax" type="checkbox"><span>Max hold</span></label>
+      <label class="chk"><input id="hmin" type="checkbox"><span>Min hold</span></label>
+      <div class="presets"><button id="bHold">Clear holds and average</button></div>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="tab" data-pane="sig">
+      <div id="siglist"></div>
+      <div class="sig">
+        <div class="h"><label class="chk"><input id="noiseOn" type="checkbox" checked><span>Thermal noise</span></label><output id="nfv" class="mono"></output></div>
+        <div class="rng"><input id="nf" type="range" min="0" max="30" step="1" value="20"><span class="hint" style="margin:0">noise figure</span></div>
+        <div class="hint" style="margin:4px 0 0">-174 dBm/Hz plus noise figure</div>
       </div>
-      <div id="info"></div>
-    </details>
+    </section>
 
-    <details open><summary>Display</summary>
-      <div class="grid2">
-        <label>Waterfall colormap<select id="cmap"><option value="viridis">Viridis</option><option value="turbo">Turbo</option><option value="grey">Greyscale</option></select></label>
-        <label>Waterfall rate<select id="wfrate"><option value="60">60 rows/s</option><option value="30">30 rows/s</option><option value="15">15 rows/s</option><option value="8">8 rows/s</option><option value="4">4 rows/s</option><option value="2">2 rows/s</option></select></label>
-      </div>
-      <label class="chk"><input type="checkbox" id="persist">Phosphor persistence</label>
-    </details>
-
-    <details open><summary>Signals</summary>
-      <div id="sigs"></div>
-      <div class="hint">Powers are at the analyzer input in dBm. “Cal CW” is a −30 dBm reference tone at 99.000 MHz (off by default).</div>
-    </details>
-
-    <details><summary>Noise seed &amp; self-test</summary>
-      <div class="row">
-        <label class="chk"><input type="checkbox" id="seedOn">Fixed seed</label>
-        <input id="seed" type="number" step="1" style="width:110px">
-        <button class="btn" id="reseed">Reseed / restart</button>
-      </div>
-      <div class="hint">With a fixed seed, noise, PTT timing and simulation time (1/60 s per frame) are fully reproducible.</div>
-      <div class="row"><button class="btn" id="selftest">Run self-test</button><span id="stBadge"></span></div>
-      <pre id="stOut"></pre>
-    </details>
+    <section class="tab" data-pane="sys">
+      <label class="chk"><input id="determ" type="checkbox" checked><span>Deterministic seed</span></label>
+      <label class="row"><span>Seed</span><input id="seed" type="number" step="1" value="1"></label>
+      <div class="presets"><button id="bReseed">Reseed and restart</button></div>
+      <p class="hint">With a fixed seed the noise, PTT bursts and drift repeat exactly.</p>
+      <div class="presets"><button id="bTest">Run calibration check</button></div>
+      <p class="hint">Places a -30 dBm CW on a bin centre and reads it back through the full pipeline for every window, FFT size, single FFT and swept. The half-bin column shows scalloping loss of an off-bin tone.</p>
+      <div id="testout"></div>
+    </section>
   </aside>
 </div>
 
 <script>
-/* ==========================================================================
- *  RF SPECTRUM ANALYZER SIMULATOR  —  single file, no dependencies
- *
- *  Sections
- *    0. Constants & utilities
- *    1. DSP            (FFT, windows, power calibration, trace detectors)
- *    2. Signal sources (complex baseband synthesis of the RF scene)
- *    3. Analyzer engine (acquisition plan, FFT / swept modes, averaging, holds, self-test)
- *    4. Rendering      (spectrum, waterfall, colormaps, markers)
- *    5. UI             (controls, pointer interaction, main loop)
- *
- *  Power convention: complex baseband samples x[n] are in units of sqrt(mW), so a
- *  CW of P dBm has |x|^2 = 10^(P/10) exactly.  The analyzer divides each FFT bin by
- *  (sum of window)^2, which makes a bin-centred CW read its true power for ANY window
- *  and FFT size, and makes noise read  n0 * RBW  with  RBW = ENBW * fs / N.
- * ======================================================================== */
+"use strict";
+//#region core
+/* =====================================================================
+ * 0. UTILITIES
+ * ===================================================================== */
+const TWO_PI = Math.PI * 2;
+const TMAX = 1024;                       // max display points per trace
+const dbm2mw = d => Math.pow(10, d / 10);
+const frac = x => x - Math.floor(x);
+const clamp = (x, a, b) => (x < a ? a : (x > b ? b : x));
+const smooth01 = x => { x = x < 0 ? 0 : (x > 1 ? 1 : x); return x * x * (3 - 2 * x); };
 
-/* @@BEGIN-CORE */
-'use strict';
-
-/* ==========================================================================
- * 0. CONSTANTS & UTILITIES
- * ======================================================================== */
-const TWO_PI = 2 * Math.PI;
-const TP = 1001;                 // trace points (10 divisions x 100 + 1)
-const MAX_N = 8192;
-const FS_MIN = 1.024e6;          // minimum complex sample rate in single-FFT mode (keeps wide signals un-aliased when zoomed)
-const OVERSAMPLE = 1.28;         // fs / usable span (anti-alias guard band, like a real IF filter's skirt)
-const SEG_FS = 10.24e6;          // fixed complex sample rate of one swept segment
-const SEG_W = SEG_FS / OVERSAMPLE; // 8 MHz of usable bandwidth per segment
-const FFT_MAX_SPAN = 20.48e6;    // Auto mode: wider than this -> swept
-const MIN_SPAN = 2e3, MAX_SPAN = 1e9, MAX_FREQ = 3e9;
-const THERMAL_DBM_HZ = -174;     // kTB at ~290 K
-
-const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
-const dBm2mW = d => Math.pow(10, d / 10);
-const mW2dBm = p => 10 * Math.log10(p > 1e-30 ? p : 1e-30);
-
-/** Small, fast, seedable PRNG (mulberry32) returning [0,1). */
+/** Small fast seedable PRNG (mulberry32). Returns floats in [0,1). */
 function mulberry32(a) {
   return function () {
-    let t = (a += 0x6D2B79F5);
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-
-function fmtSpan(hz) {
-  const a = Math.abs(hz);
-  if (a >= 1e6) return +(hz / 1e6).toFixed(3) + ' MHz';
-  if (a >= 1e3) return +(hz / 1e3).toFixed(3) + ' kHz';
-  return +hz.toFixed(1) + ' Hz';
-}
-const fmtDelta = hz => (hz < 0 ? '−' : '+') + fmtSpan(Math.abs(hz));
-const fmtMHz = (hz, d) => (hz / 1e6).toFixed(d) + ' MHz';
-/** Parse "98.1", "450k", "2.4g", "100khz" ... default unit MHz. */
-function parseFreq(str) {
-  const m = String(str).trim().toLowerCase().match(/^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*([kmg])?(hz)?$/);
-  if (!m) return NaN;
-  let mul = 1e6;
-  if (m[2]) mul = { k: 1e3, m: 1e6, g: 1e9 }[m[2]]; else if (m[3]) mul = 1;
-  return parseFloat(m[1]) * mul;
+/** Mix a seed and a stream id into an independent 32-bit seed. */
+function hash32(a, b) {
+  let h = (a ^ Math.imul(b + 1, 0x9E3779B1)) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x85EBCA6B);
+  h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35);
+  return (h ^ (h >>> 16)) >>> 0;
 }
 
-/* ==========================================================================
- * 1. DSP
- * ======================================================================== */
-
-/** Radix-2 decimation-in-time FFT on Float32Arrays, precomputed twiddles + bit reversal. */
+/* =====================================================================
+ * 1. DSP: radix-2 FFT, windows, coherent gain / ENBW
+ * ===================================================================== */
 class FFT {
+  /** In-place forward radix-2 DIT FFT on Float32Arrays, tables precomputed. */
   constructor(n) {
-    const levels = Math.round(Math.log2(n));
-    if ((1 << levels) !== n) throw new Error('FFT size must be a power of two');
+    const bits = Math.round(Math.log2(n));
+    if ((1 << bits) !== n) throw new Error("FFT size must be a power of two");
     this.n = n;
     this.cos = new Float32Array(n >> 1);
     this.sin = new Float32Array(n >> 1);
-    for (let i = 0; i < (n >> 1); i++) {
-      const a = TWO_PI * i / n;
-      this.cos[i] = Math.cos(a);
-      this.sin[i] = Math.sin(a);
+    for (let i = 0; i < (n >> 1); i++) {        // twiddles e^{-j 2 pi i / n}
+      const a = -TWO_PI * i / n;
+      this.cos[i] = Math.cos(a); this.sin[i] = Math.sin(a);
     }
-    this.rev = new Uint16Array(n);                       // n <= 8192 < 65536
+    this.rev = new Uint16Array(n);               // bit-reversal permutation
     for (let i = 0; i < n; i++) {
       let r = 0, x = i;
-      for (let b = 0; b < levels; b++) { r = (r << 1) | (x & 1); x >>= 1; }
+      for (let b = 0; b < bits; b++) { r = (r << 1) | (x & 1); x >>= 1; }
       this.rev[i] = r;
     }
   }
-  /** In-place forward transform  X[k] = sum x[n] e^{-j 2 pi k n / N}. */
-  forward(re, im) {
+  transform(re, im) {
     const n = this.n, rev = this.rev, cs = this.cos, sn = this.sin;
     for (let i = 0; i < n; i++) {
       const j = rev[i];
@@ -239,915 +232,906 @@ class FFT {
     }
     for (let size = 2; size <= n; size <<= 1) {
       const half = size >> 1, step = n / size;
-      for (let i = 0; i < n; i += size) {
-        for (let j = i, k = 0; j < i + half; j++, k += step) {
-          const l = j + half;
-          const tr = re[l] * cs[k] + im[l] * sn[k];      // (re + j im) * (cos - j sin)
-          const ti = im[l] * cs[k] - re[l] * sn[k];
-          re[l] = re[j] - tr; im[l] = im[j] - ti;
-          re[j] += tr;        im[j] += ti;
+      for (let start = 0; start < n; start += size) {
+        for (let k = 0, w = 0; k < half; k++, w += step) {
+          const i = start + k, j = i + half;
+          const wr = cs[w], wi = sn[w];
+          const xr = re[j] * wr - im[j] * wi;
+          const xi = re[j] * wi + im[j] * wr;
+          re[j] = re[i] - xr; im[j] = im[i] - xi;
+          re[i] += xr;        im[i] += xi;
         }
       }
     }
   }
 }
-const fftCache = new Map();
-const getFFT = n => { let f = fftCache.get(n); if (!f) fftCache.set(n, f = new FFT(n)); return f; };
 
-/**
- * Cosine-sum windows (periodic form, right for spectral analysis).
- * sum  = Σw          -> amplitude calibration: a CW bin reads |X| = a·Σw
- * cg   = Σw / N      -> coherent gain
- * enbw = N·Σw²/(Σw)² -> equivalent noise bandwidth in bins;  RBW = enbw · fs / N
- */
-const WINDOW_COEFFS = {
-  hann: [0.5, 0.5],
-  bh:   [0.35875, 0.48829, 0.14128, 0.01168],
-  flat: [0.21557895, 0.41663158, 0.277263158, 0.083578947, 0.006947368] // ISO 18431-2 flat-top
+/** Cosine-sum windows: w[n] = sum_k (-1)^k a_k cos(2 pi k n / N). Periodic form. */
+const WINDOWS = {
+  hann: { name: "Hann",            a: [0.5, 0.5] },
+  bh:   { name: "Blackman-Harris", a: [0.35875, 0.48829, 0.14128, 0.01168] },
+  flat: { name: "Flat-top",        a: [0.21557895, 0.41663158, 0.277263158, 0.083578947, 0.006947368] }
 };
-const WINDOW_NAMES = { hann: 'Hann', bh: 'Blackman-Harris', flat: 'Flat-top' };
-const winCache = new Map();
+const _winCache = {};
+/** Returns {w, cg, enbw}: cg = mean(w) (coherent gain), enbw in bins = N*sum(w^2)/sum(w)^2. */
 function getWindow(type, N) {
-  const key = type + N;
-  let o = winCache.get(key);
-  if (o) return o;
-  const c = WINDOW_COEFFS[type], w = new Float32Array(N);
+  const key = type + ":" + N;
+  if (_winCache[key]) return _winCache[key];
+  const a = WINDOWS[type].a, w = new Float32Array(N);
+  let s = 0, s2 = 0;
   for (let n = 0; n < N; n++) {
     const x = TWO_PI * n / N;
-    let v = 0, sgn = 1;
-    for (let k = 0; k < c.length; k++) { v += sgn * c[k] * Math.cos(k * x); sgn = -sgn; }
-    w[n] = v;
+    let v = 0, sign = 1;
+    for (let k = 0; k < a.length; k++) { v += sign * a[k] * Math.cos(k * x); sign = -sign; }
+    w[n] = v; s += w[n]; s2 += w[n] * w[n];
   }
-  let s = 0, s2 = 0;
-  for (let n = 0; n < N; n++) { s += w[n]; s2 += w[n] * w[n]; }   // from the float32 values actually applied
-  o = { w, N, sum: s, cg: s / N, enbw: N * s2 / (s * s) };
-  winCache.set(key, o);
-  return o;
+  return (_winCache[key] = { w, cg: s / N, enbw: N * s2 / (s * s) });
+}
+const _fftCache = {};
+function getFFT(N) {
+  return _fftCache[N] || (_fftCache[N] = { fft: new FFT(N), re: new Float32Array(N), im: new Float32Array(N) });
 }
 
-/** Shared scratch buffers (one acquisition at a time). */
-const WORK = {
-  I: new Float32Array(MAX_N), Q: new Float32Array(MAX_N),
-  re: new Float32Array(MAX_N), im: new Float32Array(MAX_N),
-  pw: new Float32Array(MAX_N)
-};
+/* =====================================================================
+ * 2. SIGNAL SOURCES (complex baseband I/Q, relative to the capture centre)
+ *    Sample value |x|^2 is power in mW, so a tone of P dBm has amplitude
+ *    sqrt(10^(P/10)). Every source is a pure function of absolute sim
+ *    time, so each capture block is independent and phases stay coherent.
+ * ===================================================================== */
 
-/**
- * Window -> FFT -> calibrated power (mW), fft-shifted so index N/2 is the centre frequency.
- * P[k] = |X[k]|² / (Σw)²  so that a bin-centred CW of P mW reads exactly P mW.
- */
-function spectrumFromIQ(I, Q, N, wnd, pw) {
-  const re = WORK.re, im = WORK.im, w = wnd.w;
-  for (let n = 0; n < N; n++) { re[n] = I[n] * w[n]; im[n] = Q[n] * w[n]; }
-  getFFT(N).forward(re, im);
-  const inv = 1 / (wnd.sum * wnd.sum), h = N >> 1, mask = N - 1;
-  for (let k = 0; k < N; k++) pw[(k + h) & mask] = (re[k] * re[k] + im[k] * im[k]) * inv;
-}
-
-/**
- * Trace detector. Maps trace points p0..p1-1 (frequency start + p·step) onto FFT bins of a
- * block centred at fcSeg and writes linear power (mW) into out[p].
- *  - fewer than one bin per point  -> nearest bin
- *  - several bins per point        -> sample (centre bin) | peak (max) | average (mean power)
- * Bin intervals are derived from one edge function so consecutive points partition the bins exactly.
- */
-function detectPoints(pw, N, binw, fcSeg, p0, p1, start, step, det, out) {
-  const h = N >> 1, inv = 1 / binw;
-  const base = h + (start - fcSeg) * inv, ps = step * inv;
-  if (ps <= 1) {
-    for (let p = p0; p < p1; p++) {
-      let k = Math.round(base + p * ps);
-      out[p] = pw[k < 0 ? 0 : k >= N ? N - 1 : k];
+/** Lazily generated random on/off bursts [tStart, tEnd, random]. */
+class BurstSchedule {
+  constructor(rng, onMin, onMax, offMin, offMax) {
+    this.rng = rng; this.on = [onMin, onMax]; this.off = [offMin, offMax];
+    this.list = []; this.cursor = 0; this.end = 0;
+  }
+  _extend(tEnd) {
+    const r = this.rng;
+    while (this.end < tEnd) {
+      const gap = this.off[0] + (this.off[1] - this.off[0]) * r();
+      const dur = this.on[0] + (this.on[1] - this.on[0]) * r();
+      const ts = this.end + gap;
+      this.list.push([ts, ts + dur, r()]);
+      this.end = ts + dur;
     }
-    return;
   }
-  let lo = Math.round(base + (p0 - 0.5) * ps);
-  for (let p = p0; p < p1; p++) {
-    const hi = Math.round(base + (p + 0.5) * ps);
-    let a = lo < 0 ? 0 : lo, b = hi > N ? N : hi;
-    if (a >= N) a = N - 1;
-    if (b <= a) b = a + 1;
-    let v;
-    if (det === 'peak') {
-      v = 0;
-      for (let k = a; k < b; k++) if (pw[k] > v) v = pw[k];
-    } else if (det === 'avg') {
-      let s = 0;
-      for (let k = a; k < b; k++) s += pw[k];
-      v = s / (b - a);
-    } else {
-      let k = Math.round(base + p * ps);
-      v = pw[k < 0 ? 0 : k >= N ? N - 1 : k];
-    }
-    out[p] = v;
-    lo = hi;
+  /** index of the first burst whose end >= t */
+  _seek(t) {
+    this._extend(t + 10);
+    const L = this.list; let c = Math.min(this.cursor, L.length - 1);
+    while (c > 0 && L[c - 1][1] >= t) c--;
+    while (c < L.length && L[c][1] < t) c++;
+    if (c > 128) { L.splice(0, c - 2); c = 2; }
+    this.cursor = c; return c;
   }
+  find(t) { const c = this._seek(t); const b = this.list[c]; return (b && b[0] <= t) ? b : null; }
+  anyIn(t0, t1) { const c = this._seek(t0); const b = this.list[c]; return !!b && b[0] <= t1; }
 }
 
-/* ==========================================================================
- * 2. SIGNAL SOURCES  (complex baseband, relative to the current centre frequency)
- * ======================================================================== */
-let rng = mulberry32(1);
-
-/** Thermal noise: complex Gaussian, sigma = std-dev per I/Q component (Box–Muller). */
-function addNoise(I, Q, n, sigma) {
-  for (let i = 0; i < n; i++) {
-    const r = sigma * Math.sqrt(-2 * Math.log(1 - rng()));
-    const a = TWO_PI * rng();
-    I[i] = r * Math.cos(a);
-    Q[i] = r * Math.sin(a);
-  }
+/** Pseudo-speech envelope 0..1 (syllables, words, level drift). */
+function speech(t) {
+  const syl = Math.min(1, 1.2 * Math.max(0, Math.sin(TWO_PI * 3.3 * t)));
+  const word = smooth01((0.5 + 0.5 * Math.sin(TWO_PI * 0.43 * t + 1.3) - 0.25) / 0.2);
+  const lvl = 0.65 + 0.35 * Math.sin(TWO_PI * 1.1 * t + 0.4);
+  return syl * word * lvl;
 }
 
-/** Add a pure complex tone, amp = sqrt(P_mW). Uses a double-precision rotator. */
-function addTone(I, Q, n, fs, fOff, amp, ph0) {
-  const w = TWO_PI * fOff / fs, cd = Math.cos(w), sd = Math.sin(w);
-  let c = Math.cos(ph0), s = Math.sin(ph0);
-  for (let i = 0; i < n; i++) {
-    I[i] += amp * c; Q[i] += amp * s;
-    const c2 = c * cd - s * sd; s = s * cd + c * sd; c = c2;
+/** Common base: label, level, enable flag. */
+class Source {
+  constructor(o) {
+    this.id = o.id; this.label = o.label; this.f = o.f; this.power = o.power;
+    this.pmin = o.pmin !== undefined ? o.pmin : -110; this.pmax = o.pmax !== undefined ? o.pmax : -10;
+    this.enabled = o.enabled !== false; this.sid = 0; this.bw = o.bw || 0;
   }
+  freqAt() { return this.f; }
+  reset() {}
 }
 
 /**
- * Add an FM signal whose modulating signal is a sum of sinusoids  m(t)=Σ c_k sin(2π f_k t + ψ_k).
- * Instantaneous phase has a closed form:  φ(t) = -Σ (dev·c_k / f_k) cos(2π f_k t + ψ_k),
- * so any block can be generated at an absolute time t0 without integrating from t=0.
- * Tone amplitudes are held constant over one block (a block is only N/fs long).
+ * Broadcast FM. Phase = 2 pi df t + sum_k beta_k sin(2 pi f_k t + th_k), with
+ * beta_k = deviation * a_k / f_k (analytic integral of the composite audio).
+ * Composite = multi-tone audio + 19 kHz pilot + 38 kHz DSB-SC stereo sidebands.
+ * Audio tone depths breathe slowly so the spectrum is alive.
  */
-const FMT = {
-  f: new Float64Array(24), c: new Float64Array(24), psi: new Float64Array(24),
-  beta: new Float64Array(24), cs: new Float64Array(24), sn: new Float64Array(24),
-  cd: new Float64Array(24), sd: new Float64Array(24)
-};
-function addFM(I, Q, n, fs, fOff, amp, t0, dev, K) {
-  for (let k = 0; k < K; k++) {
-    FMT.beta[k] = dev * FMT.c[k] / FMT.f[k];
-    const a = TWO_PI * ((FMT.f[k] * t0) % 1) + FMT.psi[k];
-    FMT.cs[k] = Math.cos(a); FMT.sn[k] = Math.sin(a);
-    const w = TWO_PI * FMT.f[k] / fs;
-    FMT.cd[k] = Math.cos(w); FMT.sd[k] = Math.sin(w);
+class FMSource extends Source {
+  constructor(o) {
+    super(o); this.kind = "fm"; this.bw = 200e3; this.dev = 75e3; this.tones = o.tones;
+    const n = this.tones.length;
+    this._s = new Float64Array(n); this._c = new Float64Array(n);
+    this._cd = new Float64Array(n); this._sd = new Float64Array(n); this._b = new Float64Array(n);
+    for (const t of this.tones) { t.th = 0; t.psi = 0; }
   }
-  const wc = TWO_PI * fOff / fs, th0 = TWO_PI * ((fOff * t0) % 1);
-  const { beta, cs, sn, cd, sd } = FMT;
-  for (let i = 0; i < n; i++) {
-    let sum = 0;
-    for (let k = 0; k < K; k++) {
-      const c = cs[k], s = sn[k];
-      sum += beta[k] * c;
-      cs[k] = c * cd[k] - s * sd[k];
-      sn[k] = s * cd[k] + c * sd[k];
+  reset(seed) {
+    const r = mulberry32(hash32(seed, this.sid));
+    for (const t of this.tones) { t.th = TWO_PI * r(); t.psi = TWO_PI * r(); }
+  }
+  render(re, im, N, fs, fc, t0) {
+    const A = Math.sqrt(dbm2mw(this.power)), tn = this.tones, nt = tn.length;
+    const s = this._s, c = this._c, cd = this._cd, sd = this._sd, b = this._b;
+    for (let k = 0; k < nt; k++) {
+      const T = tn[k], w = TWO_PI * T.f / fs, ang = TWO_PI * frac(T.f * t0) + T.th;
+      cd[k] = Math.cos(w); sd[k] = Math.sin(w); s[k] = Math.sin(ang); c[k] = Math.cos(ang);
+      const env = T.r ? 0.62 + 0.38 * Math.sin(TWO_PI * T.r * t0 + T.psi) : 1;
+      b[k] = this.dev * T.a * env / T.f;
     }
-    const th = th0 + wc * i - sum;
-    I[i] += amp * Math.cos(th); Q[i] += amp * Math.sin(th);
+    const off = this.f - fc, wc = TWO_PI * off / fs, cdc = Math.cos(wc), sdc = Math.sin(wc);
+    const a0 = TWO_PI * frac(off * t0);
+    let cr = Math.cos(a0), ci = Math.sin(a0);
+    for (let n = 0; n < N; n++) {
+      let ph = 0;
+      for (let k = 0; k < nt; k++) {              // rotate each tone oscillator one sample
+        ph += b[k] * s[k];
+        const sn = s[k] * cd[k] + c[k] * sd[k];
+        c[k] = c[k] * cd[k] - s[k] * sd[k]; s[k] = sn;
+      }
+      const cm = Math.cos(ph), sm = Math.sin(ph);
+      re[n] += A * (cr * cm - ci * sm);
+      im[n] += A * (cr * sm + ci * cm);
+      const t = cr * cdc - ci * sdc; ci = cr * sdc + ci * cdc; cr = t;
+    }
   }
 }
 
-/** Random on/off scheduler (PTT presses). Query with non-decreasing t. */
-class Burster {
-  constructor(rand, onMin, onMax, offMin, offMax) {
-    this.r = rand; this.onMin = onMin; this.onMax = onMax; this.offMin = offMin; this.offMax = offMax;
-    this.on = false; this.tOn = 0; this.tOff = 0;
-    this.tNext = 0.2 + 0.8 * rand();
+/**
+ * PMR446 narrowband FM with random push-to-talk bursts. Each burst is
+ * carrier-only for ~220 ms, then voice-like modulation (+/-2.5 kHz peak) fades in.
+ * Raised-cosine key-up/key-down ramps avoid splatter.
+ */
+class PMRSource extends Source {
+  constructor(o) {
+    super(o); this.kind = "pmr"; this.bw = 12.5e3; this.dev = 2.5e3; this.ramp = 0.004;
+    this.tones = [{ f: 320, a: 0.45, th: 0 }, { f: 810, a: 0.35, th: 0 }, { f: 1650, a: 0.20, th: 0 }];
+    this._s = new Float64Array(3); this._c = new Float64Array(3);
+    this._cd = new Float64Array(3); this._sd = new Float64Array(3); this._b = new Float64Array(3);
+    this.sched = null;
   }
-  U(a, b) { return a + (b - a) * this.r(); }
-  at(t) {
-    while (t >= this.tNext) {
-      if (!this.on) { this.on = true; this.tOn = this.tNext; this.tOff = this.tOn + this.U(this.onMin, this.onMax); this.tNext = this.tOff; }
-      else { this.on = false; this.tNext = this.tOff + this.U(this.offMin, this.offMax); }
-    }
-    return this;
+  reset(seed) {
+    const r = mulberry32(hash32(seed, this.sid));
+    for (const t of this.tones) t.th = TWO_PI * r();
+    this.sched = new BurstSchedule(mulberry32(hash32(seed, this.sid + 100)), 0.5, 3.0, 0.6, 3.5);
   }
-}
-
-/** Broadcast FM: ±75 kHz deviation, mono audio tones + 19 kHz pilot + 38 kHz DSB stereo sub-carrier. */
-class FMStation {
-  constructor(cfg, seed) {
-    this.cfg = cfg; this.bw = 240e3; this.dev = 75e3;
-    const r = mulberry32(seed), U = (a, b) => a + (b - a) * r();
-    this.mono = [{ f: U(300, 600), c: 0.22 }, { f: U(900, 1500), c: 0.14 }, { f: U(2000, 4500), c: 0.09 }];
-    this.st = [{ f: U(400, 900), c: 0.18 }, { f: U(1200, 3000), c: 0.12 }];
-    for (const m of this.mono.concat(this.st)) { m.rate = U(0.3, 1.6); m.ph = U(0, TWO_PI); m.psi = U(0, TWO_PI); }
-    this.psiP = U(0, TWO_PI);
-  }
-  freqNow() { return this.cfg.f0; }
-  render(I, Q, n, fs, fc, t) {
-    const env = m => 0.55 + 0.45 * Math.sin(TWO_PI * m.rate * t + m.ph);   // syllabic amplitude variation
-    let K = 0;
-    for (const m of this.mono) { FMT.f[K] = m.f; FMT.c[K] = m.c * env(m); FMT.psi[K] = m.psi; K++; }
-    FMT.f[K] = 19000; FMT.c[K] = 0.09; FMT.psi[K] = this.psiP; K++;                 // pilot, 9 % injection
-    for (const m of this.st) {                                                         // sin(ωj t)·sin(2ωp t) -> two sidebands
-      const b = m.c * env(m) * 0.5;
-      FMT.f[K] = 38000 - m.f; FMT.c[K] = b;  FMT.psi[K] = 2 * this.psiP - m.psi + Math.PI / 2; K++;
-      FMT.f[K] = 38000 + m.f; FMT.c[K] = -b; FMT.psi[K] = 2 * this.psiP + m.psi + Math.PI / 2; K++;
-    }
-    addFM(I, Q, n, fs, this.cfg.f0 - fc, Math.sqrt(dBm2mW(this.cfg.pdbm)), t, this.dev, K);
-  }
-}
-
-/** PMR446 NFM walkie-talkie: PTT bursts 0.5–3 s, random gaps, carrier first, then voice (±2.5 kHz). */
-class PMRVoice {
-  constructor(cfg, seed) {
-    this.cfg = cfg; this.bw = 14e3;
-    this.burst = new Burster(mulberry32(seed), 0.5, 3.0, 0.8, 4.0);
-    const r = mulberry32(seed ^ 0x5bd1e995);
-    this.base = [350, 800, 1500, 2400]; this.wt = [0.4, 0.3, 0.2, 0.1];
-    this.rate = this.base.map(() => 0.5 + 2.5 * r()); this.ph = this.base.map(() => TWO_PI * r());
-  }
-  freqNow() { return this.cfg.f0; }
-  render(I, Q, n, fs, fc, t) {
-    const b = this.burst.at(t);
-    if (!b.on) return;
-    const age = t - b.tOn, rem = b.tOff - t;
-    const g = Math.max(0, Math.min(1, age / 0.004, rem / 0.004));                    // 4 ms key-up / key-down ramps
-    let K = 0;
-    if (age > 0.25 && rem > 0.05) {                                                    // carrier-only preamble, then voice
-      const e = clamp((0.5 + 0.5 * Math.sin(TWO_PI * 3.3 * t)) * (0.55 + 0.45 * Math.sin(TWO_PI * 0.7 * t + 1)) + 0.08, 0, 1);
-      for (let k = 0; k < 4; k++) {
-        FMT.f[K] = this.base[k] * (1 + 0.25 * Math.sin(TWO_PI * this.rate[k] * t + k));
-        FMT.c[K] = this.wt[k] * e; FMT.psi[K] = this.ph[k]; K++;
+  render(re, im, N, fs, fc, t0) {
+    const sch = this.sched;
+    if (!sch || !sch.anyIn(t0, t0 + N / fs)) return;       // nothing keyed during this block
+    const A0 = Math.sqrt(dbm2mw(this.power)), tn = this.tones, nt = tn.length;
+    const s = this._s, c = this._c, cd = this._cd, sd = this._sd, b = this._b;
+    for (let k = 0; k < nt; k++) { const w = TWO_PI * tn[k].f / fs; cd[k] = Math.cos(w); sd[k] = Math.sin(w); }
+    const off = this.f - fc, wc = TWO_PI * off / fs, cdc = Math.cos(wc), sdc = Math.sin(wc);
+    const nch = Math.max(1, Math.round(fs * 2e-4));          // envelope updated every 0.2 ms
+    for (let n0 = 0; n0 < N; n0 += nch) {
+      const n1 = Math.min(N, n0 + nch);
+      const tc = t0 + n0 / fs, tm = t0 + 0.5 * (n0 + n1) / fs;
+      const bu = sch.find(tm); if (!bu) continue;
+      const tau = tm - bu[0], tr = bu[1] - tm;
+      const g = smooth01(tau / this.ramp) * smooth01(tr / this.ramp);
+      if (g < 1e-4) continue;
+      const depth = smooth01((tau - 0.22) / 0.06) * smooth01(tr / 0.04) * speech(tm);
+      const amp = A0 * g;
+      for (let k = 0; k < nt; k++) {                         // re-seed oscillators from absolute time
+        const ang = TWO_PI * frac(tn[k].f * tc) + tn[k].th;
+        s[k] = Math.sin(ang); c[k] = Math.cos(ang); b[k] = this.dev * tn[k].a * depth / tn[k].f;
+      }
+      const a0 = TWO_PI * frac(off * tc);
+      let cr = Math.cos(a0), ci = Math.sin(a0);
+      for (let n = n0; n < n1; n++) {
+        let ph = 0;
+        for (let k = 0; k < nt; k++) {
+          ph += b[k] * s[k];
+          const sn = s[k] * cd[k] + c[k] * sd[k];
+          c[k] = c[k] * cd[k] - s[k] * sd[k]; s[k] = sn;
+        }
+        const cm = Math.cos(ph), sm = Math.sin(ph);
+        re[n] += amp * (cr * cm - ci * sm);
+        im[n] += amp * (cr * sm + ci * cm);
+        const t = cr * cdc - ci * sdc; ci = cr * sdc + ci * cdc; cr = t;
       }
     }
-    addFM(I, Q, n, fs, this.cfg.f0 - fc, Math.sqrt(dBm2mW(this.cfg.pdbm)) * g, t, 2500, K);
   }
 }
-
-/** Free-running CW carrier that wanders slowly in frequency. */
-class DriftCW {
-  constructor(cfg) { this.cfg = cfg; this.bw = 1e3; }
-  freqNow(t) { return this.cfg.f0 + 40e3 * Math.sin(TWO_PI * t / 23) + 6e3 * Math.sin(TWO_PI * t / 5.1 + 1); }
-  render(I, Q, n, fs, fc, t) {
-    const fo = this.freqNow(t) - fc;
-    addTone(I, Q, n, fs, fo, Math.sqrt(dBm2mW(this.cfg.pdbm)), TWO_PI * ((fo * t) % 1));
-  }
-}
-
-/** Weak intermittent narrow interferer (short random on-bursts, slight warble). */
-class Interferer {
-  constructor(cfg, seed) { this.cfg = cfg; this.bw = 6e3; this.burst = new Burster(mulberry32(seed), 0.15, 0.9, 0.8, 4.0); }
-  freqNow() { return this.cfg.f0; }
-  render(I, Q, n, fs, fc, t) {
-    const b = this.burst.at(t);
-    if (!b.on) return;
-    const g = Math.max(0, Math.min(1, (t - b.tOn) / 0.001, (b.tOff - t) / 0.001));
-    FMT.f[0] = 700; FMT.c[0] = 1; FMT.psi[0] = 0;
-    addFM(I, Q, n, fs, this.cfg.f0 - fc, Math.sqrt(dBm2mW(this.cfg.pdbm)) * g, t, 1500, 1);
-  }
-}
-
-/** Fixed calibration tone. */
-class CalTone {
-  constructor(cfg) { this.cfg = cfg; this.bw = 200; }
-  freqNow() { return this.cfg.f0; }
-  render(I, Q, n, fs, fc, t) {
-    const fo = this.cfg.f0 - fc;
-    addTone(I, Q, n, fs, fo, Math.sqrt(dBm2mW(this.cfg.pdbm)), TWO_PI * ((fo * t) % 1));
-  }
-}
-
-/** User-editable signal configuration (survives scene rebuilds). */
-const SIGCFG = [
-  { key: 'fm1', cls: FMStation, name: 'FM 98.1 MHz',        f0: 98.1e6,     pdbm: -45,  enabled: true },
-  { key: 'fm2', cls: FMStation, name: 'FM 97.3 MHz',        f0: 97.3e6,     pdbm: -62,  enabled: true },
-  { key: 'fm3', cls: FMStation, name: 'FM 99.5 MHz',        f0: 99.5e6,     pdbm: -55,  enabled: true },
-  { key: 'pmr', cls: PMRVoice,  name: 'PMR446 446.00625',   f0: 446.00625e6, pdbm: -68, enabled: true },
-  { key: 'cw',  cls: DriftCW,   name: 'Drifting CW ~98.8',  f0: 98.8e6,     pdbm: -70,  enabled: true },
-  { key: 'int', cls: Interferer,name: 'Intermittent 446.0375', f0: 446.0375e6, pdbm: -100, enabled: true },
-  { key: 'cal', cls: CalTone,   name: 'Cal CW 99.000 MHz',  f0: 99.0e6,     pdbm: -30,  enabled: false }
-];
-let SIGS = [];
-function buildScene(seed) { SIGS = SIGCFG.map((c, i) => new c.cls(c, (seed + 101 * (i + 1)) >>> 0)); }
 
 /**
- * Fill one I/Q block: noise floor + every enabled signal that overlaps the usable span.
- * `usable` is the bandwidth around fcSeg that will actually be displayed; signals entirely
- * outside it are skipped (no synthesis cost, and no risk of aliasing into the display).
+ * CW carrier, optionally drifting. Instantaneous frequency
+ * f(t) = f0 + sum A_i sin(2 pi t / T_i + p_i) is integrated analytically:
+ * phase = 2 pi (f0-fc) t - sum A_i T_i cos(2 pi t / T_i + p_i).
+ * With no drift it uses a plain rotating oscillator (exact on a bin centre).
  */
-function fillBlock(I, Q, N, fs, fcSeg, usable, t, nf) {
-  const sigma = Math.sqrt(dBm2mW(THERMAL_DBM_HZ + nf) * fs / 2);   // complex variance n0·fs split over I and Q
-  addNoise(I, Q, N, sigma);
-  for (let i = 0; i < SIGS.length; i++) {
-    const s = SIGS[i];
-    if (!s.cfg.enabled) continue;
-    if (Math.abs(s.freqNow(t) - fcSeg) - s.bw / 2 >= usable / 2) continue;
-    s.render(I, Q, N, fs, fcSeg, t);
+class CWSource extends Source {
+  constructor(o) { super(o); this.kind = "cw"; this.drift = o.drift || []; this.isCal = !!o.isCal; }
+  freqAt(t) {
+    let f = this.f;
+    for (const d of this.drift) f += d.A * Math.sin(TWO_PI * t / d.T + d.p);
+    return f;
+  }
+  render(re, im, N, fs, fc, t0) {
+    const A = Math.sqrt(dbm2mw(this.power)), off = this.f - fc, dr = this.drift;
+    if (dr.length === 0) {
+      const w = TWO_PI * off / fs, cd = Math.cos(w), sd = Math.sin(w), a0 = TWO_PI * frac(off * t0);
+      let cr = Math.cos(a0), ci = Math.sin(a0);
+      for (let n = 0; n < N; n++) {
+        re[n] += A * cr; im[n] += A * ci;
+        const t = cr * cd - ci * sd; ci = cr * sd + ci * cd; cr = t;
+      }
+      return;
+    }
+    for (let n = 0; n < N; n++) {
+      const t = t0 + n / fs;
+      let ph = TWO_PI * frac(off * t);
+      for (let i = 0; i < dr.length; i++) ph -= dr[i].A * dr[i].T * Math.cos(TWO_PI * t / dr[i].T + dr[i].p);
+      re[n] += A * Math.cos(ph); im[n] += A * Math.sin(ph);
+    }
   }
 }
 
-/* ==========================================================================
+/** Weak intermittent interferer: short keyed bursts with a small random chirp. */
+class BurstTone extends Source {
+  constructor(o) { super(o); this.kind = "int"; this.sched = null; }
+  reset(seed) { this.sched = new BurstSchedule(mulberry32(hash32(seed, this.sid + 100)), 0.12, 0.5, 0.8, 3.5); }
+  render(re, im, N, fs, fc, t0) {
+    const sch = this.sched;
+    if (!sch || !sch.anyIn(t0, t0 + N / fs)) return;
+    const A0 = Math.sqrt(dbm2mw(this.power)), off = this.f - fc;
+    const nch = Math.max(1, Math.round(fs * 2e-4));
+    for (let n0 = 0; n0 < N; n0 += nch) {
+      const n1 = Math.min(N, n0 + nch), tm = t0 + 0.5 * (n0 + n1) / fs;
+      const bu = sch.find(tm); if (!bu) continue;
+      const g = smooth01((tm - bu[0]) / 0.002) * smooth01((bu[1] - tm) / 0.002);
+      if (g < 1e-4) continue;
+      const amp = A0 * g, rate = (bu[2] - 0.5) * 16000;       // chirp rate, Hz/s
+      for (let n = n0; n < n1; n++) {
+        const t = t0 + n / fs, tau = t - bu[0];
+        const ph = TWO_PI * frac(off * t) + Math.PI * rate * tau * tau;
+        re[n] += amp * Math.cos(ph); im[n] += amp * Math.sin(ph);
+      }
+    }
+  }
+}
+
+/** Build the default RF scene. */
+function makeSources() {
+  const fmTones = (aud, sub) => {
+    const t = aud.map(([f, a, r]) => ({ f, a, r }));
+    t.push({ f: 19000, a: 0.10, r: 0 });                       // stereo pilot
+    t.push({ f: 38000 - sub, a: 0.06, r: 0.13 });              // L-R sidebands around 38 kHz
+    t.push({ f: 38000 + sub, a: 0.06, r: 0.13 });
+    return t;
+  };
+  const S = [
+    new FMSource({ id: "fm981", label: "FM 98.1 MHz", f: 98.1e6, power: -38, pmin: -90, pmax: -10,
+      tones: fmTones([[440, 0.22, 0.31], [1100, 0.18, 0.17], [2750, 0.12, 0.23], [5200, 0.06, 0.41]], 1700) }),
+    new FMSource({ id: "fm973", label: "FM 97.3 MHz", f: 97.3e6, power: -52, pmin: -90, pmax: -10,
+      tones: fmTones([[520, 0.20, 0.27], [1480, 0.16, 0.19], [3300, 0.12, 0.37], [6100, 0.07, 0.29]], 1300) }),
+    new FMSource({ id: "fm995", label: "FM 99.5 MHz", f: 99.5e6, power: -58, pmin: -90, pmax: -10,
+      tones: fmTones([[330, 0.24, 0.21], [960, 0.17, 0.33], [2200, 0.13, 0.15], [4700, 0.05, 0.43]], 2100) }),
+    new PMRSource({ id: "pmr", label: "PMR446 ch.1, 446.00625 MHz", f: 446.00625e6, power: -55, pmin: -110, pmax: -20 }),
+    new CWSource({ id: "cw", label: "Drifting CW near 99.0 MHz", f: 99.0e6, power: -65, pmin: -110, pmax: -20,
+      drift: [{ A: 60e3, T: 23, p: 0.7 }, { A: 8e3, T: 5.3, p: 2.1 }] }),
+    new BurstTone({ id: "int", label: "Intermittent interferer, 446.0375 MHz", f: 446.0375e6, power: -92, pmin: -120, pmax: -60 }),
+    new CWSource({ id: "cal", label: "CAL tone at center frequency", f: 100e6, power: -30, pmin: -90, pmax: -10,
+      enabled: false, isCal: true })
+  ];
+  S.forEach((s, i) => { s.sid = i; });
+  return S;
+}
+
+/* =====================================================================
  * 3. ANALYZER ENGINE
- * ======================================================================== */
-const S = {
-  fc: 98.4e6, span: 3e6, ref: -50, dbdiv: 10,
-  N: 2048, win: 'hann', det: 'peak', avg: 1, mode: 'auto', nf: 15,
-  running: true, maxHold: false, minHold: false, persist: false,
-  cmap: 'viridis', wfRate: 30, seedOn: true, seed: 12345
-};
-const live = new Float32Array(TP), avgP = new Float32Array(TP), disp = new Float32Array(TP);
-const maxP = new Float32Array(TP), minP = new Float32Array(TP), rawBuf = new Float32Array(TP);
-let plan = null, simT = 0, sweepIdx = 0, sweepCount = 0;
+ *    Geometry: sample rate fs = 1.28 x segment span, so 25/32 of the FFT
+ *    bins are displayed (guard bins at both edges, like an anti-alias
+ *    roll-off). Wide spans are covered by M segments whose displayed
+ *    bins tile contiguously (swept / stitched mode).
+ * ===================================================================== */
 
-function clampFreq() {
-  S.span = clamp(S.span, MIN_SPAN, MAX_SPAN);
-  S.fc = clamp(S.fc, S.span / 2, MAX_FREQ - S.span / 2);
-}
-
-/** Decide how the current settings are acquired (single FFT or stitched segments). */
-function makePlan() {
-  const span = S.span, fc = S.fc, N = S.N;
-  const mode = S.mode === 'auto' ? (span > FFT_MAX_SPAN ? 'sweep' : 'fft') : S.mode;
-  let fs, nSeg = 1;
-  if (mode === 'fft') fs = Math.max(span * OVERSAMPLE, FS_MIN);
-  else { fs = SEG_FS; nSeg = Math.max(1, Math.ceil(span / SEG_W - 1e-9)); }
-  const binw = fs / N, wnd = getWindow(S.win, N);
-  return { mode, fc, span, start: fc - span / 2, stop: fc + span / 2, step: span / (TP - 1),
-           fs, N, nSeg, binw, wnd, rbw: binw * wnd.enbw };
-}
-
-function resetTrace() {
-  avgP.fill(-1); disp.fill(0); live.fill(0); maxP.fill(0); minP.fill(1e30);
-  sweepIdx = 0;
-}
-
-/** Fold fresh detector output (linear mW) into the displayed trace: exponential power averaging + holds. */
-function updatePoints(p0, p1, v) {
-  const a = S.avg > 1 ? 1 / S.avg : 1;
-  for (let p = p0; p < p1; p++) {
-    const x = v[p];
-    let m = avgP[p];
-    m = (m < 0 || a >= 1) ? x : m + a * (x - m);       // averaging in the power domain -> true mean noise power
-    live[p] = x; avgP[p] = m; disp[p] = m;
-    if (m > maxP[p]) maxP[p] = m;
-    if (m < minP[p]) minP[p] = m;
+/**
+ * Capture one block of I/Q at centre fc and return calibrated bin power (mW)
+ * for the nd displayed bins into `out`.
+ *   P_bin = |FFT|^2 / (N * CG)^2   -> a tone of P dBm reads P dBm for any window/N
+ *   Noise: PSD * RBW_enbw with RBW_enbw = ENBW_bins * fs/N
+ */
+function captureSegment(out, p) {
+  const N = p.N, nd = p.nd, fs = p.fs, E = getFFT(N), re = E.re, im = E.im;
+  if (p.noiseOn) {                                   // complex Gaussian noise, Box-Muller
+    const sig = Math.sqrt(dbm2mw(-174 + p.nf) * fs * 0.5), rng = p.rng;
+    for (let n = 0; n < N; n++) {
+      const r = sig * Math.sqrt(-2 * Math.log(1 - rng())), a = TWO_PI * rng();
+      re[n] = r * Math.cos(a); im[n] = r * Math.sin(a);
+    }
+  } else { re.fill(0); im.fill(0); }
+  const half = fs * 0.5;
+  for (const s of p.sources) {
+    if (!s.enabled) continue;
+    if (Math.abs(s.freqAt(p.t0) - p.fc) > half) continue;   // only render what is inside the sampled band
+    s.render(re, im, N, fs, p.fc, p.t0);
+  }
+  const w = p.win.w;
+  for (let n = 0; n < N; n++) { re[n] *= w[n]; im[n] *= w[n]; }
+  E.fft.transform(re, im);
+  const norm = 1 / Math.pow(N * p.win.cg, 2), h = nd >> 1;
+  for (let i = 0; i < nd; i++) {                      // fftshift: display bin i <-> offset (i-h)*df
+    const k = (i - h + N) & (N - 1);
+    out[i] = (re[k] * re[k] + im[k] * im[k]) * norm;
   }
 }
 
-/** Advance the simulation by one display frame. Returns true when a complete trace is ready (waterfall row). */
-function stepEngine(realDt) {
-  if (!S.running) return false;
-  simT += S.seedOn ? 1 / 60 : Math.min(0.1, realDt);
-  const W = WORK;
-  if (plan.mode === 'fft') {
-    fillBlock(W.I, W.Q, plan.N, plan.fs, plan.fc, plan.span, simT, S.nf);
-    spectrumFromIQ(W.I, W.Q, plan.N, plan.wnd, W.pw);
-    detectPoints(W.pw, plan.N, plan.binw, plan.fc, 0, TP, plan.start, plan.step, S.det, rawBuf);
-    updatePoints(0, TP, rawBuf);
-    return true;
+const GEOM_KEYS = new Set(["center", "span", "mode", "segs", "N"]);
+const DERIVED_KEYS = new Set(["win", "det", "nf", "noiseOn"]);
+
+class Analyzer {
+  constructor(cfg, sources) {
+    this.cfg = Object.assign({
+      center: 98.4e6, span: 4e6, mode: "fft", segs: 16, N: 2048, win: "hann", det: "sample",
+      avg: 0.5, nf: 20, noiseOn: true, sweepTime: 0, deterministic: true, seed: 1
+    }, cfg || {});
+    this.sources = sources || [];
+    this.onSweep = null; this.geomVersion = 0; this.segAcc = 0;
+    this.reseed(this.cfg.seed);
+    this.configure();
   }
-  // Swept: step through segments, each its own FFT, stitched into one trace. Time-sliced so the UI stays at 60 fps.
-  const t0 = performance.now();
-  for (;;) {
-    const i = sweepIdx;
-    const c = plan.nSeg === 1 ? plan.fc : plan.start + (i + 0.5) * SEG_W;
-    fillBlock(W.I, W.Q, plan.N, SEG_FS, c, SEG_W, simT, S.nf);
-    spectrumFromIQ(W.I, W.Q, plan.N, plan.wnd, W.pw);
-    const p0 = i === 0 ? 0 : Math.min(TP, Math.ceil(i * SEG_W / plan.step - 1e-9));
-    const p1 = i === plan.nSeg - 1 ? TP : Math.min(TP, Math.ceil((i + 1) * SEG_W / plan.step - 1e-9));
-    if (p1 > p0) { detectPoints(W.pw, plan.N, plan.binw, c, p0, p1, plan.start, plan.step, S.det, rawBuf); updatePoints(p0, p1, rawBuf); }
-    sweepIdx++;
-    if (sweepIdx >= plan.nSeg) { sweepIdx = 0; sweepCount++; return true; }
-    if (performance.now() - t0 > 9) return false;
+  reseed(seed) {
+    this.seed = seed >>> 0; this.cfg.seed = this.seed;
+    this.rng = mulberry32(this.seed);
+    this.simTime = 30; this.segAcc = 0;
+    for (const s of this.sources) s.reset(this.seed);
+    if (this.T) { this.segIdx = 0; this.geomVersion++; this.clearTraces(); }
+  }
+  apply(o) {
+    let geom = false, der = false;
+    for (const k in o) {
+      if (this.cfg[k] === o[k]) continue;
+      this.cfg[k] = o[k];
+      if (GEOM_KEYS.has(k)) geom = true; else if (DERIVED_KEYS.has(k)) der = true;
+      else if (k === "sweepTime") this.segAcc = 0;
+    }
+    if (geom) this.configure(); else if (der) this.updateDerived();
+  }
+  configure() {
+    const c = this.cfg, N = c.N;
+    this.nd = (N >> 5) * 25;                                   // displayed bins per segment
+    this.M = c.mode === "sweep" ? c.segs : 1;
+    this.segSpan = c.span / this.M;
+    this.fs = this.segSpan * N / this.nd;                      // = 1.28 x segment span
+    this.df = this.fs / N;                                     // bin spacing
+    this.fStart = c.center - c.span / 2;
+    this.P = this.M * this.nd;
+    this.T = Math.min(this.P, TMAX);
+    this.full = new Float32Array(this.P); this.segPow = new Float32Array(this.nd);
+    this.raw = new Float32Array(this.T); this.avg = new Float32Array(this.T);
+    this.trace = new Float32Array(this.T);
+    this.maxh = new Float32Array(this.T); this.minh = new Float32Array(this.T);
+    this.segIdx = 0; this.sweepCount = 0; this.workMs = 0; this.lastSweepMs = 0;
+    for (const s of this.sources) if (s.isCal) s.f = c.center;  // CAL tone sits exactly on the centre bin
+    this.geomVersion++;
+    this.updateDerived();
+  }
+  updateDerived() {
+    const c = this.cfg;
+    this.win = getWindow(c.win, c.N);
+    this.rbw = this.win.enbw * this.df;                        // noise bandwidth RBW
+    this.floorDbm = -174 + c.nf + 10 * Math.log10(this.rbw);
+    this.clearTraces();
+  }
+  clearTraces() {
+    this.avg.fill(0); this.maxh.fill(-400); this.minh.fill(400); this.trace.fill(-300);
+  }
+  pointFreq(t) { return this.fStart + (t / this.T) * this.cfg.span; }
+  indexOfFreq(f) { return Math.round((f - this.fStart) / this.cfg.span * this.T); }
+
+  /** One simulation tick: advance time and capture the segments due this tick. */
+  tick(dt) {
+    const c = this.cfg;
+    this.simTime += dt;
+    let quota;
+    if (this.M === 1 || c.sweepTime <= 0) quota = this.M;
+    else { this.segAcc += this.M * dt / c.sweepTime; quota = Math.floor(this.segAcc); this.segAcc -= quota; }
+    const t0 = performance.now();
+    while (quota-- > 0) {
+      this.captureNextSegment();
+      if (!c.deterministic && quota > 0 && performance.now() - t0 > 12) break;   // CPU guard (non-deterministic only)
+    }
+  }
+  acquireFullSweep() { for (let m = 0; m < this.M; m++) this.captureNextSegment(); }
+
+  captureNextSegment() {
+    const c = this.cfg, m = this.segIdx, N = c.N, t1 = performance.now();
+    captureSegment(this.segPow, {
+      fc: this.fStart + (m + 0.5) * this.segSpan, fs: this.fs, N, nd: this.nd, win: this.win,
+      t0: this.simTime - N / this.fs,                          // block ends "now"
+      sources: this.sources, noiseOn: c.noiseOn, nf: c.nf, rng: this.rng
+    });
+    this.full.set(this.segPow, m * this.nd);
+    this.updateRange(m);
+    this.workMs += performance.now() - t1;
+    if (++this.segIdx >= this.M) {
+      this.segIdx = 0; this.sweepCount++; this.lastSweepMs = this.workMs; this.workMs = 0;
+      if (this.onSweep) this.onSweep();
+    }
+  }
+
+  /** Detector + exponential averaging + hold for the display points that belong to segment m. */
+  updateRange(m) {
+    const { P, T, nd, full, raw, avg, trace, maxh, minh } = this, c = this.cfg;
+    const tLo = Math.ceil(m * nd * T / P);
+    const tHi = (m === this.M - 1) ? T : Math.ceil((m + 1) * nd * T / P);
+    const det = c.det, al = c.avg;
+    for (let t = tLo; t < tHi; t++) {
+      const a = Math.floor(t * P / T);
+      let b = Math.floor((t + 1) * P / T); if (b <= a) b = a + 1;
+      let v;
+      if (det === "peak") { v = full[a]; for (let i = a + 1; i < b; i++) if (full[i] > v) v = full[i]; }
+      else if (det === "avg") { v = 0; for (let i = a; i < b; i++) v += full[i]; v /= (b - a); }
+      else v = full[a];                                        // sample: first bin of the group
+      raw[t] = v;
+      avg[t] = (al > 0 && avg[t] > 0) ? al * avg[t] + (1 - al) * v : v;   // average in the power domain
+      const db = 10 * Math.log10(Math.max(avg[t], 1e-30));
+      trace[t] = db;
+      if (db > maxh[t]) maxh[t] = db;
+      if (db < minh[t]) minh[t] = db;
+    }
   }
 }
 
-/** Marker helpers shared by UI and tests. */
-function peakIndex() {
-  let best = -1, bi = -1;
-  for (let p = 1; p < TP - 1; p++) if (disp[p] > best) { best = disp[p]; bi = p; }
-  return bi;
+/* =====================================================================
+ * 4. CALIBRATION CHECK (DOM-free): -30 dBm CW through the real pipeline
+ * ===================================================================== */
+function measureTone(o) {
+  const cfg = { center: 100e6, span: o.mode === "sweep" ? 8e6 : 2e6, mode: o.mode, segs: o.segs || 1,
+    N: o.N, win: o.win, det: o.det, avg: 0, noiseOn: false, nf: 0 };
+  const tone = new CWSource({ id: "t", label: "t", f: cfg.center, power: -30 });
+  const an = new Analyzer(cfg, [tone]);
+  if (o.halfBin) tone.f = cfg.center + 0.5 * an.df;            // exactly half-way between two bins
+  an.acquireFullSweep();
+  let best = 0;
+  for (let t = 1; t < an.T; t++) if (an.trace[t] > an.trace[best]) best = t;
+  return { dbm: an.trace[best], f: an.pointFreq(best) };
 }
-
-/* ---------- Self-test: calibration sanity checks -------------------------- */
 function runSelfTest() {
-  const lines = []; let worst = 0, worstPipe = 0, ok = true;
-  const savedRng = rng; rng = mulberry32(99);
-  const I = WORK.I, Q = WORK.Q, pw = WORK.pw, raw = new Float32Array(TP);
-  const fs = 2.56e6, fc = 100e6, amp = Math.sqrt(dBm2mW(-30));
-  lines.push('CW −30 dBm, bin-centred, measured at the FFT peak bin and through the');
-  lines.push('detector→trace path (Peak, span = fs/1.28):');
-  for (const win of ['hann', 'bh', 'flat']) {
-    let row = (WINDOW_NAMES[win] + '          ').slice(0, 16);
-    for (const N of [1024, 2048, 4096, 8192]) {
-      const wnd = getWindow(win, N), m = (N >> 2) + 13;
-      I.fill(0, 0, N); Q.fill(0, 0, N);
-      addTone(I, Q, N, fs, (m - N / 2) * fs / N, amp, 0.7);
-      spectrumFromIQ(I, Q, N, wnd, pw);
-      let pk = 0, kp = -1;
-      for (let k = 0; k < N; k++) if (pw[k] > pk) { pk = pk < pw[k] ? pw[k] : pk; kp = k; }
-      const e = mW2dBm(pk) + 30;
-      const span = fs / OVERSAMPLE;
-      detectPoints(pw, N, fs / N, fc, 0, TP, fc - span / 2, span / (TP - 1), 'peak', raw);
-      let tm = 0; for (let p = 0; p < TP; p++) if (raw[p] > tm) tm = raw[p];
-      const e2 = mW2dBm(tm) + 30;
-      worst = Math.max(worst, Math.abs(e)); worstPipe = Math.max(worstPipe, Math.abs(e2));
-      if (kp !== m) ok = false;
-      row += ' N' + N + ':' + (e >= 0 ? '+' : '') + e.toFixed(4) + '/' + (e2 >= 0 ? '+' : '') + e2.toFixed(4);
-    }
-    lines.push(row);
+  const rows = [];
+  for (const win of ["hann", "bh", "flat"]) for (const N of [1024, 2048, 4096, 8192]) {
+    rows.push({ win, N,
+      fft: measureTone({ mode: "fft", N, win, det: "sample" }),
+      swept: measureTone({ mode: "sweep", segs: 4, N, win, det: "peak" }),
+      half: measureTone({ mode: "fft", N, win, det: "peak", halfBin: true }) });
   }
-  lines.push('worst |error| FFT bin ' + worst.toFixed(5) + ' dB, trace ' + worstPipe.toFixed(5) + ' dB');
-  if (worst > 0.01 || worstPipe > 0.01) ok = false;
-
-  // Scalloping loss with the tone half-way between two bins (what a free-running CW does).
-  let sc = 'Half-bin offset loss (N=4096): ';
-  for (const win of ['hann', 'bh', 'flat']) {
-    const N = 4096, wnd = getWindow(win, N);
-    I.fill(0, 0, N); Q.fill(0, 0, N);
-    addTone(I, Q, N, fs, (N / 4 + 13.5 - N / 2) * fs / N, amp, 0.3);
-    spectrumFromIQ(I, Q, N, wnd, pw);
-    let pk = 0; for (let k = 0; k < N; k++) if (pw[k] > pk) pk = pw[k];
-    sc += WINDOW_NAMES[win] + ' ' + (mW2dBm(pk) + 30).toFixed(2) + ' dB  ';
-  }
-  lines.push(sc);
-
-  // Noise floor must equal -174 + NF + 10log10(RBW) and track the window's ENBW.
-  let nfErr = 0, nline = 'Noise floor (NF 15 dB, 100 blocks avg): ';
-  for (const [win, N] of [['hann', 2048], ['bh', 1024], ['flat', 4096]]) {
-    const wnd = getWindow(win, N), sig = Math.sqrt(dBm2mW(THERMAL_DBM_HZ + 15) * fs / 2);
-    let acc = 0, cnt = 0;
-    for (let b = 0; b < 100; b++) {
-      addNoise(I, Q, N, sig);
-      spectrumFromIQ(I, Q, N, wnd, pw);
-      for (let k = N >> 3; k < N - (N >> 3); k++) { acc += pw[k]; cnt++; }
-    }
-    const rbw = wnd.enbw * fs / N, meas = mW2dBm(acc / cnt), exp = THERMAL_DBM_HZ + 15 + 10 * Math.log10(rbw);
-    nfErr = Math.max(nfErr, Math.abs(meas - exp));
-    nline += '\n  ' + WINDOW_NAMES[win] + ' N=' + N + ' RBW ' + (rbw / 1e3).toFixed(3) + ' kHz: ' + meas.toFixed(2) + ' vs ' + exp.toFixed(2) + ' dBm';
-  }
-  lines.push(nline);
-  if (nfErr > 0.15) ok = false;
-  rng = savedRng;
-  lines.push(ok ? 'RESULT: PASS' : 'RESULT: FAIL');
-  return { ok, worst, worstPipe, nfErr, text: lines.join('\n') };
+  return rows;
 }
-/* @@END-CORE */
+//#endregion core
 
-/* ==========================================================================
- * 4. RENDERING
- * ======================================================================== */
-const PLOT = { ML: 52, MR: 10, MT: 20, MB: 34 };       // spectrum margins (CSS px); waterfall shares ML/MR
-const MONO = '11px ui-monospace, Menlo, Consolas, monospace';
-const SP = { cv: null, ctx: null, w: 0, h: 0, dpr: 1 };
-const WF = { cv: null, ctx: null, w: 0, h: 0, dpr: 1, W: 0, H: 0, img: null, u32: null, rowPx: 1,
-             rows: 0, hist: null, head: 0, count: 0, xi: null, xf: null, lut: new Uint32Array(256), dirty: true, dt: 1 / 30 };
-const PCV = document.createElement('canvas');          // phosphor persistence layer
-const dbTrace = new Float32Array(TP), dbMax = new Float32Array(TP), dbMin = new Float32Array(TP), rowDb = new Float32Array(TP);
+/* =====================================================================
+ * 5. RENDERING (canvas): colormaps, waterfall, spectrum, markers
+ * ===================================================================== */
+const $ = id => document.getElementById(id);
+const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
-/* ---------- colormaps ---------- */
-const VIRIDIS = ['#440154', '#482878', '#3e4a89', '#31688e', '#26828e', '#1f9e89', '#35b779', '#6ece58', '#b5de2b', '#fde725']
-  .map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
-function cmapRGB(name, x) {
-  x = clamp(x, 0, 1);
-  if (name === 'grey') { const v = Math.round(255 * x); return [v, v, v]; }
-  if (name === 'turbo') {                               // polynomial approximation of Google's Turbo
-    const r = 0.13572138 + x * (4.61539260 + x * (-42.66032258 + x * (132.13108234 + x * (-152.94239396 + x * 59.28637943))));
-    const g = 0.09140261 + x * (2.19418839 + x * (4.84296658 + x * (-14.18503333 + x * (4.27729857 + x * 2.82956604))));
-    const b = 0.10667330 + x * (12.64194608 + x * (-60.58204836 + x * (110.36276771 + x * (-89.90310912 + x * 27.34824973))));
-    return [clamp(Math.round(r * 255), 0, 255), clamp(Math.round(g * 255), 0, 255), clamp(Math.round(b * 255), 0, 255)];
-  }
-  const f = x * (VIRIDIS.length - 1), i = Math.min(VIRIDIS.length - 2, Math.floor(f)), u = f - i;
-  const a = VIRIDIS[i], b = VIRIDIS[i + 1];
-  return [Math.round(a[0] + (b[0] - a[0]) * u), Math.round(a[1] + (b[1] - a[1]) * u), Math.round(a[2] + (b[2] - a[2]) * u)];
+function fmtHz(f, dec) {
+  const a = Math.abs(f); let u = "Hz", s = 1;
+  if (a >= 1e9) { u = "GHz"; s = 1e9; } else if (a >= 1e6) { u = "MHz"; s = 1e6; } else if (a >= 1e3) { u = "kHz"; s = 1e3; }
+  return (f / s).toFixed(dec) + " " + u;
 }
-function buildLUT() {
+function fmtAuto(f, res) {
+  const a = Math.abs(f); let s = 1;
+  if (a >= 1e9) s = 1e9; else if (a >= 1e6) s = 1e6; else if (a >= 1e3) s = 1e3;
+  return fmtHz(f, clamp(Math.ceil(-Math.log10(res / s)) + 1, 0, 7));
+}
+function fmtDb(x) { return (x >= 0 ? "+" : "-") + Math.abs(x).toFixed(2); }
+
+/* ---- colormaps ---- */
+const VIRIDIS = [[68,1,84],[72,37,118],[65,68,135],[53,96,141],[42,120,142],[33,144,140],[34,168,132],[67,191,113],[122,209,81],[187,223,39],[253,231,37]];
+function buildLUT(name) {
+  const lut = new Uint32Array(256);
   for (let i = 0; i < 256; i++) {
-    const [r, g, b] = cmapRGB(S.cmap, i / 255);
-    WF.lut[i] = ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;      // little-endian RGBA
-  }
-}
-
-/* ---------- canvas sizing ---------- */
-let needLayout = true;
-function layout() {
-  needLayout = false;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  for (const o of [SP, WF]) {
-    const r = o.cv.getBoundingClientRect();
-    const W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
-    if (o.cv.width !== W || o.cv.height !== H) { o.cv.width = W; o.cv.height = H; }
-    o.w = r.width; o.h = r.height; o.dpr = dpr;
-  }
-  if (PCV.width !== SP.cv.width || PCV.height !== SP.cv.height) { PCV.width = SP.cv.width; PCV.height = SP.cv.height; }
-  wfLayout();
-}
-
-/* ---------- waterfall: ImageData scrolled with copyWithin, history kept to re-colour on scale changes ---------- */
-function wfLayout() {
-  const dpr = WF.dpr, w = WF.w - PLOT.ML - PLOT.MR, h = WF.h - 6;
-  const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
-  if (W === WF.W && H === WF.H) return;
-  WF.W = W; WF.H = H;
-  WF.img = new ImageData(W, H); WF.u32 = new Uint32Array(WF.img.data.buffer);
-  WF.rowPx = Math.max(1, Math.round(dpr));
-  WF.rows = Math.max(1, Math.floor(H / WF.rowPx));
-  WF.hist = new Float32Array(TP * WF.rows); WF.head = 0; WF.count = 0;
-  WF.xi = new Int32Array(W); WF.xf = new Float32Array(W);
-  for (let x = 0; x < W; x++) {
-    const p = x * (TP - 1) / Math.max(1, W - 1), i = Math.min(TP - 2, p | 0);
-    WF.xi[x] = i; WF.xf[x] = p - i;
-  }
-  wfClear();
-}
-function wfClear() { if (!WF.u32) return; WF.u32.fill(WF.lut[0]); WF.count = 0; WF.head = 0; WF.dirty = true; }
-function wfRenderRow(db, yTop) {
-  const W = WF.W, u = WF.u32, lut = WF.lut, xi = WF.xi, xf = WF.xf;
-  const lo = S.ref - 8 * S.dbdiv, sc = 255 / (8 * S.dbdiv), base = yTop * W;
-  for (let x = 0; x < W; x++) {
-    const i = xi[x];
-    const k = ((db[i] + (db[i + 1] - db[i]) * xf[x] - lo) * sc) | 0;
-    u[base + x] = lut[k < 0 ? 0 : k > 255 ? 255 : k];
-  }
-  for (let r = 1; r < WF.rowPx; r++) u.copyWithin(base + r * W, base, base + W);
-}
-function wfPush(db) {
-  if (!WF.u32) return;
-  const W = WF.W, rp = WF.rowPx;
-  WF.hist.set(db, WF.head * TP);
-  WF.head = (WF.head + 1) % WF.rows; WF.count = Math.min(WF.rows, WF.count + 1);
-  WF.u32.copyWithin(W * rp, 0, W * (WF.H - rp));       // scroll everything down one row
-  wfRenderRow(db, 0);
-  WF.dirty = true;
-}
-function wfRebuild() {                                  // after colormap / ref / scale change
-  if (!WF.u32) return;
-  buildLUT();
-  WF.u32.fill(WF.lut[0]);
-  for (let i = 0; i < WF.count; i++) {
-    const idx = (WF.head - 1 - i + WF.rows) % WF.rows;
-    wfRenderRow(WF.hist.subarray(idx * TP, (idx + 1) * TP), i * WF.rowPx);
-  }
-  WF.dirty = true;
-}
-
-/* ---------- spectrum drawing ---------- */
-function xDecimals() {
-  const divMHz = S.span / 10 / 1e6;
-  return clamp(Math.ceil(-Math.log10(divMHz)) + 1, 2, 7);
-}
-function ampAt(f) {                                      // displayed amplitude (dBm) at frequency f, or null
-  if (!plan || f < plan.start - 1e-6 || f > plan.stop + 1e-6) return null;
-  const p = clamp(Math.round((f - plan.start) / plan.step), 0, TP - 1);
-  return disp[p] > 0 ? mW2dBm(disp[p]) : null;
-}
-function drawMarker(ctx, f, label, color, x0, y0, w, h) {
-  if (f < plan.start || f > plan.stop) return;
-  const x = x0 + (f - plan.start) / plan.span * w;
-  const db = ampAt(f);
-  const y = db == null ? y0 + h * 0.5 : clamp(y0 + (S.ref - db) / (8 * S.dbdiv) * h, y0 + 12, y0 + h);
-  ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
-  ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, y0); ctx.lineTo(Math.round(x) + 0.5, y0 + h); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x, y - 1); ctx.lineTo(x - 5, y - 10); ctx.lineTo(x + 5, y - 10); ctx.closePath(); ctx.fill();
-  ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-  ctx.fillText(label, x, y - 11);
-}
-function strokeTrace(ctx, db, x0, y0, w, h, color, lw, fill) {
-  const k = h / (8 * S.dbdiv);
-  ctx.beginPath();
-  for (let p = 0; p < TP; p++) {
-    const x = x0 + p * w / (TP - 1), y = y0 + (S.ref - db[p]) * k;
-    if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  if (fill) {
-    ctx.save(); ctx.lineTo(x0 + w, y0 + h + 4); ctx.lineTo(x0, y0 + h + 4); ctx.closePath();
-    ctx.fillStyle = fill; ctx.fill(); ctx.restore();
-    ctx.beginPath();
-    for (let p = 0; p < TP; p++) {
-      const x = x0 + p * w / (TP - 1), y = y0 + (S.ref - db[p]) * k;
-      if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    const x = i / 255; let r, g, b;
+    if (name === "grey") { r = g = b = x * 255; }
+    else if (name === "turbo") {                       // polynomial approximation of the Turbo map
+      r = 0.13572138 + x * (4.61539260 + x * (-42.66032258 + x * (132.13108234 + x * (-152.94239396 + x * 59.28637943))));
+      g = 0.09140261 + x * (2.19418839 + x * (4.84296658 + x * (-14.18503333 + x * (4.27729857 + x * 2.82956604))));
+      b = 0.10667330 + x * (12.64194608 + x * (-60.58204836 + x * (110.36276771 + x * (-89.90310912 + x * 27.34824973))));
+      r = clamp(r, 0, 1) * 255; g = clamp(g, 0, 1) * 255; b = clamp(b, 0, 1) * 255;
+    } else {
+      const p = x * 10, k = Math.min(9, Math.floor(p)), f = p - k, A = VIRIDIS[k], B = VIRIDIS[k + 1];
+      r = A[0] + (B[0] - A[0]) * f; g = A[1] + (B[1] - A[1]) * f; b = A[2] + (B[2] - A[2]) * f;
     }
+    lut[i] = ((255 << 24) | ((b | 0) << 16) | ((g | 0) << 8) | (r | 0)) >>> 0;   // ABGR, little-endian RGBA bytes
   }
-  ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.stroke();
+  return lut;
 }
-function toDb(src, dst) { for (let p = 0; p < TP; p++) dst[p] = src[p] > 0 && src[p] < 1e29 ? 10 * Math.log10(src[p]) : -300; }
+
+/* ---- waterfall: Uint32 image scrolled with copyWithin, float history for re-mapping ---- */
+class Waterfall {
+  constructor() { this.H = 288; this.W = 0; this.canvas = document.createElement("canvas"); this.ctx = this.canvas.getContext("2d"); this.dirty = false; }
+  resize(W) {
+    const H = this.H; this.W = W;
+    this.hist = new Float32Array(W * H); this.img = new Uint32Array(W * H).fill(0xFF000000);
+    this.rows = 0; this.head = 0; this.canvas.width = W; this.canvas.height = H;
+    this.id = new ImageData(new Uint8ClampedArray(this.img.buffer), W, H); this.dirty = true;
+  }
+  push(trace, top, bot, lut) {
+    const W = this.W, H = this.H, img = this.img, k = 255 / (top - bot);
+    img.copyWithin(W, 0, W * (H - 1));                 // scroll existing rows down one line
+    const base = this.head * W;
+    for (let x = 0; x < W; x++) {
+      const v = trace[x]; this.hist[base + x] = v;
+      const i = ((v - bot) * k) | 0;
+      img[x] = lut[i < 0 ? 0 : (i > 255 ? 255 : i)];
+    }
+    this.head = (this.head + 1) % H; if (this.rows < H) this.rows++;
+    this.dirty = true;
+  }
+  rebuild(top, bot, lut) {                             // re-map history after a range or colormap change
+    const W = this.W, H = this.H, k = 255 / (top - bot);
+    this.img.fill(0xFF000000);
+    for (let r = 0; r < this.rows; r++) {
+      const hr = ((this.head - 1 - r) % H + H) % H;
+      for (let x = 0; x < W; x++) {
+        const i = ((this.hist[hr * W + x] - bot) * k) | 0;
+        this.img[r * W + x] = lut[i < 0 ? 0 : (i > 255 ? 255 : i)];
+      }
+    }
+    this.dirty = true;
+  }
+  flush() { if (this.dirty) { this.ctx.putImageData(this.id, 0, 0); this.dirty = false; } }
+}
+
+/* ---- application state ---- */
+const ui = {
+  running: true, ref: -30, div: 15, cmap: "viridis", persist: false, hMax: false, hMin: false, wfDiv: 2,
+  m1: { on: false, f: 0 }, m2: { on: false, f: 0 }, delta: false, dragTarget: null, cursor: null
+};
+const an = new Analyzer({}, makeSources());
+let lut = buildLUT(ui.cmap);
+const wf = new Waterfall();
+let wfVersion = -1, rowDt = 1 / 30, lastRowTime = 0;
+
+an.onSweep = () => {
+  if (an.sweepCount % ui.wfDiv !== 0) return;
+  ensureWF();
+  const d = an.simTime - lastRowTime; lastRowTime = an.simTime;
+  if (d > 0 && d < 5) rowDt = rowDt * 0.9 + d * 0.1;
+  wf.push(an.trace, ui.ref, ui.ref - 8 * ui.div, lut);
+};
+function ensureWF() {
+  if (wf.W !== an.T || wfVersion !== an.geomVersion) { wf.resize(an.T); wfVersion = an.geomVersion; lastRowTime = an.simTime; }
+}
+function remapWF() { ensureWF(); wf.rebuild(ui.ref, ui.ref - 8 * ui.div, lut); }
+
+/* ---- canvases (HiDPI aware) ---- */
+const specC = $("spec"), wfC = $("wf"), specX = specC.getContext("2d"), wfX = wfC.getContext("2d");
+const persC = document.createElement("canvas"), persX = persC.getContext("2d");
+const G = { L: 54, R: 10, T: 8, B: 38 };
+let dpr = 1, sW = 0, sH = 0, wW = 0, wH = 0;
+function sizeCanvases() {
+  dpr = Math.min(3, window.devicePixelRatio || 1);
+  const a = $("paneSpec").getBoundingClientRect(), b = $("paneWf").getBoundingClientRect();
+  sW = Math.max(10, Math.round(a.width)); sH = Math.max(10, Math.round(a.height));
+  wW = Math.max(10, Math.round(b.width)); wH = Math.max(10, Math.round(b.height));
+  specC.width = persC.width = Math.round(sW * dpr); specC.height = persC.height = Math.round(sH * dpr);
+  wfC.width = Math.round(wW * dpr); wfC.height = Math.round(wH * dpr);
+}
+new ResizeObserver(sizeCanvases).observe($("paneSpec"));
+new ResizeObserver(sizeCanvases).observe($("paneWf"));
+window.addEventListener("resize", sizeCanvases);
+
+function dbTop() { return ui.ref; }
+function dbBot() { return ui.ref - 8 * ui.div; }
+function markerIndex(m) {
+  if (!m.on) return -1;
+  const t = an.indexOfFreq(m.f);
+  return (t >= 0 && t < an.T) ? t : -1;
+}
+
+function strokeTrace(ctx, data, x0, y0, pw, ph) {
+  const T = an.T, top = dbTop(), k = ph / (top - dbBot());
+  ctx.beginPath();
+  for (let t = 0; t < T; t++) {
+    const y = clamp(y0 + (top - data[t]) * k, y0 - 2, y0 + ph + 2), x = x0 + pw * t / T;
+    if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+}
 
 function drawSpectrum() {
-  const ctx = SP.ctx, dpr = SP.dpr, cw = SP.w, ch = SP.h;
+  const ctx = specX, w = sW, h = sH, T = an.T, c = an.cfg;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = '#06090d'; ctx.fillRect(0, 0, cw, ch);
-  const x0 = PLOT.ML, y0 = PLOT.MT, w = cw - PLOT.ML - PLOT.MR, h = ch - PLOT.MT - PLOT.MB;
-  if (w < 40 || h < 40) return;
-
-  // graticule: 10 x 8
+  ctx.fillStyle = "#080a0e"; ctx.fillRect(0, 0, w, h);
+  const x0 = G.L, y0 = G.T, pw = w - G.L - G.R, ph = h - G.T - G.B, top = dbTop(), bot = dbBot();
+  const yOf = db => clamp(y0 + (top - db) / (top - bot) * ph, y0 - 2, y0 + ph + 2);
+  // graticule 10 x 8
   ctx.lineWidth = 1;
   for (let i = 0; i <= 10; i++) {
-    const x = Math.round(x0 + w * i / 10) + 0.5;
-    ctx.strokeStyle = i === 5 ? '#2b3e55' : '#15202c';
-    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + h); ctx.stroke();
+    const x = Math.round(x0 + pw * i / 10) + 0.5;
+    ctx.strokeStyle = i === 5 ? "#33414f" : "#1b232c";
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + ph); ctx.stroke();
   }
   for (let j = 0; j <= 8; j++) {
-    const y = Math.round(y0 + h * j / 8) + 0.5;
-    ctx.strokeStyle = j === 0 ? '#3a5270' : '#15202c';
-    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + w, y); ctx.stroke();
+    const y = Math.round(y0 + ph * j / 8) + 0.5;
+    ctx.strokeStyle = j === 4 ? "#33414f" : "#1b232c";
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + pw, y); ctx.stroke();
   }
-  ctx.strokeStyle = '#2b3e55'; ctx.strokeRect(x0 + 0.5, y0 + 0.5, w, h);
+  ctx.strokeStyle = "#2f3b49"; ctx.strokeRect(x0 + 0.5, y0 + 0.5, pw, ph);
+  // dBm axis
+  ctx.font = "11px " + MONO; ctx.fillStyle = "#8793a1"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (let j = 0; j <= 8; j++) ctx.fillText(String(top - j * ui.div), x0 - 6, y0 + ph * j / 8);
+  ctx.textBaseline = "top"; ctx.textAlign = "left";
+  ctx.fillStyle = "#6f7b89"; ctx.fillText("dBm", 6, y0 + ph + 4);
+  // frequency axis: start / center / stop and span
+  const res = c.span / 10, ay = y0 + ph + 5;
+  ctx.fillStyle = "#aab5c1";
+  ctx.textAlign = "left";   ctx.fillText(fmtAuto(an.fStart, res), x0, ay);
+  ctx.textAlign = "center"; ctx.fillText(fmtAuto(c.center, res), x0 + pw / 2, ay);
+  ctx.textAlign = "right";  ctx.fillText(fmtAuto(an.fStart + c.span, res), x0 + pw, ay);
+  ctx.fillStyle = "#6f7b89"; ctx.textAlign = "center";
+  ctx.fillText("center, span " + fmtHz(c.span, 3) + ", " + fmtHz(c.span / 10, 3) + "/div", x0 + pw / 2, ay + 15);
+  ctx.textAlign = "left"; ctx.fillStyle = "#8793a1";
+  ctx.fillText("Ref " + ui.ref + " dBm   " + ui.div + " dB/div", x0 + 8, y0 + 6);
 
-  // axes labels
-  ctx.font = MONO; ctx.fillStyle = '#8fa6bd'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
-  for (let j = 0; j <= 8; j++) ctx.fillText(String(+(S.ref - j * S.dbdiv).toFixed(1)), x0 - 6, Math.round(y0 + h * j / 8));
-  ctx.save(); ctx.translate(11, y0 + h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillStyle = '#5f758c'; ctx.fillText('dBm', 0, 0); ctx.restore();
-  const d = xDecimals(), wide = w > 520, y1 = y0 + h + 12, y2 = y0 + h + 26;
-  ctx.fillStyle = '#8fa6bd'; ctx.textBaseline = 'middle';
-  const stepI = wide ? 2 : 5;
-  for (let i = 0; i <= 10; i += stepI) {
-    ctx.textAlign = i === 0 ? 'left' : i === 10 ? 'right' : 'center';
-    ctx.fillText((((plan.start + plan.span * i / 10)) / 1e6).toFixed(d), x0 + w * i / 10, y1);
-  }
-  ctx.fillStyle = '#c3d4e6';
-  if (wide) {
-    ctx.textAlign = 'left';   ctx.fillText('Start ' + fmtMHz(plan.start, d), x0, y2);
-    ctx.textAlign = 'center'; ctx.fillText('Center ' + fmtMHz(plan.fc, d) + '   Span ' + fmtSpan(plan.span), x0 + w / 2, y2);
-    ctx.textAlign = 'right';  ctx.fillText('Stop ' + fmtMHz(plan.stop, d), x0 + w, y2);
-  } else {
-    ctx.textAlign = 'center'; ctx.fillText('Span ' + fmtSpan(plan.span) + '  (MHz axis)', x0 + w / 2, y2);
-  }
-  // info line
-  ctx.textBaseline = 'middle'; ctx.fillStyle = '#9fd0ff'; ctx.textAlign = 'left';
-  const left = 'REF ' + S.ref + ' dBm  ' + S.dbdiv + ' dB/div';
-  ctx.fillText(left, x0, 10);
-  const right = 'RBW ' + fmtSpan(plan.rbw) + '  ' + ({ sample: 'Sample', peak: 'Peak', avg: 'Avg' })[S.det] +
-    '  ' + WINDOW_NAMES[S.win] + (S.avg > 1 ? '  AVG ' + S.avg : '') + (plan.mode === 'sweep' ? '  SWEEP ' + plan.nSeg + ' seg' : '');
-  ctx.textAlign = 'right';
-  if (ctx.measureText(left).width + ctx.measureText(right).width + 20 < w) ctx.fillText(right, x0 + w, 10);
-  else ctx.fillText('RBW ' + fmtSpan(plan.rbw), x0 + w, 10);
-
-  // plot area
-  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
-  toDb(disp, dbTrace);
-  if (S.persist) {
-    const pc = PCV.getContext('2d');
-    pc.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (S.running) {
-      pc.globalCompositeOperation = 'destination-out'; pc.fillStyle = 'rgba(0,0,0,0.09)'; pc.fillRect(0, 0, cw, ch);
-      pc.globalCompositeOperation = 'source-over';
-      pc.save(); pc.beginPath(); pc.rect(x0, y0, w, h); pc.clip();
-      strokeTrace(pc, dbTrace, x0, y0, w, h, 'rgba(255,216,74,0.55)', 1.3, null);
-      pc.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, pw, ph); ctx.clip();
+  // phosphor persistence
+  if (ui.persist) {
+    if (ui.running) {
+      persX.setTransform(dpr, 0, 0, dpr, 0, 0);
+      persX.globalCompositeOperation = "destination-out"; persX.fillStyle = "rgba(0,0,0,0.07)";
+      persX.fillRect(0, 0, w, h);
+      persX.globalCompositeOperation = "source-over";
+      persX.strokeStyle = "rgba(244,193,80,0.30)"; persX.lineWidth = 1.5; persX.lineJoin = "round";
+      strokeTrace(persX, an.trace, x0, y0, pw, ph);
     }
-    ctx.drawImage(PCV, 0, 0, cw, ch);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(persC, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  if (S.minHold) { toDb(minP, dbMin); strokeTrace(ctx, dbMin, x0, y0, w, h, '#38d5ff', 1, null); }
-  if (S.maxHold) { toDb(maxP, dbMax); strokeTrace(ctx, dbMax, x0, y0, w, h, '#ff5cc8', 1, null); }
-  strokeTrace(ctx, dbTrace, x0, y0, w, h, '#ffd84a', 1.25, 'rgba(255,216,74,0.07)');
-  if (plan.mode === 'sweep' && S.running) {                // sweep position tick
-    const sx = x0 + clamp(sweepIdx * SEG_W / plan.span, 0, 1) * w;
-    ctx.fillStyle = '#ff6b6b'; ctx.fillRect(sx - 1, y0, 2, 8);
+  ctx.lineJoin = "round"; ctx.lineWidth = 1;
+  if (ui.hMax) { ctx.strokeStyle = "rgba(88,184,240,0.85)"; strokeTrace(ctx, an.maxh, x0, y0, pw, ph); }
+  if (ui.hMin) { ctx.strokeStyle = "rgba(183,148,244,0.85)"; strokeTrace(ctx, an.minh, x0, y0, pw, ph); }
+  ctx.strokeStyle = "#f4c150"; ctx.lineWidth = 1.25; strokeTrace(ctx, an.trace, x0, y0, pw, ph);
+  // sweep position for slow swept mode
+  if (an.M > 1 && c.sweepTime > 0) {
+    const x = x0 + pw * an.segIdx / an.M;
+    ctx.strokeStyle = "rgba(70,179,230,0.7)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + ph); ctx.stroke();
   }
-  if (M.fd != null) drawMarker(ctx, M.fd, 'Δ', '#ff9f43', x0, y0, w, h);
-  drawMarker(ctx, M.f1, '1', '#ffffff', x0, y0, w, h);
-  if (M.hover != null) {
-    const hx = x0 + (M.hover - plan.start) / plan.span * w;
-    ctx.strokeStyle = 'rgba(160,190,220,0.35)'; ctx.beginPath(); ctx.moveTo(Math.round(hx) + 0.5, y0); ctx.lineTo(Math.round(hx) + 0.5, y0 + h); ctx.stroke();
+  // hover cursor
+  if (ui.cursor !== null) {
+    const x = x0 + pw * clamp(ui.cursor, 0, 1);
+    ctx.strokeStyle = "rgba(200,210,222,0.25)"; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + ph); ctx.stroke();
+  }
+  // markers
+  const marks = [[ui.m1, "1", "#ff6b81"], [ui.m2, "\u0394", "#6ee7a0"]];
+  for (const [m, lab, col] of marks) {
+    const t = markerIndex(m); if (t < 0) continue;
+    const x = x0 + pw * t / T, y = yOf(an.trace[t]);
+    ctx.strokeStyle = col; ctx.globalAlpha = 0.55; ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + ph); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y - 2); ctx.lineTo(x - 6, y - 12); ctx.lineTo(x + 6, y - 12); ctx.closePath(); ctx.fill();
+    ctx.font = "bold 11px " + MONO; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillText(lab, x + 8, y - 4);
   }
   ctx.restore();
 }
 
 function drawWaterfall() {
-  const ctx = WF.ctx, dpr = WF.dpr, cw = WF.w, ch = WF.h;
+  const ctx = wfX, w = wW, h = wH;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const x0 = PLOT.ML, y0 = 3, w = cw - PLOT.ML - PLOT.MR, h = ch - 6;
-  if (w < 40 || h < 20 || !WF.img) return;
-  if (WF.dirty) {
-    ctx.fillStyle = '#06090d'; ctx.fillRect(0, 0, cw, ch);
-    ctx.putImageData(WF.img, Math.round(x0 * dpr), Math.round(y0 * dpr));
-    WF.dirty = false;
-    WF.cached = true;
+  ctx.fillStyle = "#080a0e"; ctx.fillRect(0, 0, w, h);
+  const x0 = G.L, pw = w - G.L - G.R, y0 = 3, ph = h - 6;
+  ensureWF(); wf.flush();
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(wf.canvas, 0, 0, wf.W, wf.H, x0, y0, pw, ph);
+  ctx.strokeStyle = "#2f3b49"; ctx.strokeRect(x0 + 0.5, y0 + 0.5, pw, ph);
+  // time axis: newest at top, history scrolls down
+  ctx.font = "11px " + MONO; ctx.fillStyle = "#8793a1"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  const span = wf.H * rowDt * 1;
+  for (let k = 0; k <= 4; k++) {
+    const y = y0 + ph * k / 4, ty = clamp(y, y0 + 7, y0 + ph - 7);
+    ctx.fillText(k === 0 ? "now" : "-" + (span * k / 4).toFixed(span < 10 ? 1 : 0) + " s", x0 - 6, ty);
+    if (k > 0 && k < 4) { ctx.fillStyle = "#33414f"; ctx.fillRect(x0 - 3, Math.round(y), 3, 1); ctx.fillStyle = "#8793a1"; }
   }
-  // overlay is cheap to redraw; for simplicity redraw image each frame only when dirty, otherwise just overlays on top of it
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.strokeStyle = '#2b3e55'; ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, y0 + 0.5, w, h);
-  ctx.font = MONO; ctx.fillStyle = '#8fa6bd'; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-  ctx.fillText('now', x0 - 6, y0 + 1);
-  ctx.textBaseline = 'bottom';
-  const T = WF.rows * WF.dt;
-  ctx.fillText('−' + (T >= 10 ? T.toFixed(0) : T.toFixed(1)) + ' s', x0 - 6, y0 + h);
-  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
-  const lines = [];
-  if (M.fd != null) lines.push([M.fd, '#ff9f43']);
-  lines.push([M.f1, '#ffffff']);
-  for (const [f, col] of lines) {
-    if (f < plan.start || f > plan.stop) continue;
-    const x = Math.round(x0 + (f - plan.start) / plan.span * w) + 0.5;
-    ctx.strokeStyle = col; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + h); ctx.stroke(); ctx.setLineDash([]);
+  for (const [m, col] of [[ui.m1, "#ff6b81"], [ui.m2, "#6ee7a0"]]) {
+    const t = markerIndex(m); if (t < 0) continue;
+    const x = x0 + pw * t / an.T;
+    ctx.strokeStyle = col; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + ph); ctx.stroke(); ctx.globalAlpha = 1;
   }
-  ctx.restore();
+  if (ui.cursor !== null) {
+    const x = x0 + pw * clamp(ui.cursor, 0, 1);
+    ctx.strokeStyle = "rgba(200,210,222,0.3)"; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + ph); ctx.stroke();
+  }
 }
 
-/* ==========================================================================
- * 5. UI, MARKERS & MAIN LOOP
- * ======================================================================== */
-const $ = id => document.getElementById(id);
-const M = { f1: 98.1e6, fd: null, active: 1, track: false, hover: null };
-let wfAcc = 0, lastNow = performance.now(), fps = 60, fpsAcc = 0, fpsN = 0, statTimer = 0, lastReadout = '';
+/* ---- readouts ---- */
+let lastInfo = "", lastStats = "", fps = 60;
+function updateReadouts() {
+  const c = an.cfg, res = c.span / an.T;
+  const info = [
+    ["CF", fmtHz(c.center, 4)], ["Span", fmtHz(c.span, 3)],
+    ["RBW", fmtHz(an.rbw, 2)], ["Floor", an.floorDbm.toFixed(1) + " dBm"],
+    ["Window", WINDOWS[c.win].name], ["FFT", c.N], ["Detector", c.det], ["Avg", Math.round(c.avg * 100) + "%"],
+    [c.mode === "sweep" ? "Segments" : "Mode", c.mode === "sweep" ? an.M + " x " + fmtHz(an.segSpan, 2) : "single FFT"],
+    ["Sweep", an.lastSweepMs.toFixed(1) + " ms"], ["fps", fps.toFixed(0)]
+  ].map(([k, v]) => "<span><i>" + k + "</i>" + v + "</span>").join("");
+  if (info !== lastInfo) { $("info").innerHTML = info; lastInfo = info; }
+  const t1 = markerIndex(ui.m1), t2 = markerIndex(ui.m2);
+  $("rM1").textContent = t1 >= 0 ? "M1 " + fmtAuto(an.pointFreq(t1), res) + "  " + an.trace[t1].toFixed(2) + " dBm" : (ui.m1.on ? "M1 off screen" : "");
+  $("rD").textContent = (t1 >= 0 && t2 >= 0)
+    ? "\u0394 " + (an.pointFreq(t2) - an.pointFreq(t1) >= 0 ? "+" : "-") + fmtHz(Math.abs(an.pointFreq(t2) - an.pointFreq(t1)), 3) + "  " + fmtDb(an.trace[t2] - an.trace[t1]) + " dB"
+    : (t2 >= 0 ? "M2 " + fmtAuto(an.pointFreq(t2), res) + "  " + an.trace[t2].toFixed(2) + " dBm" : "");
+  if (ui.cursor !== null) {
+    const t = clamp(Math.round(ui.cursor * an.T), 0, an.T - 1);
+    $("rC").textContent = "Cursor " + fmtAuto(an.pointFreq(t), res) + "  " + an.trace[t].toFixed(1) + " dBm";
+  } else $("rC").textContent = "";
+  const stats = "Sample rate <b>" + fmtHz(an.fs, 3) + "</b> per segment<br>" +
+    "Bin spacing <b>" + fmtHz(an.df, 2) + "</b> (fs / N)<br>" +
+    "RBW, noise bandwidth <b>" + fmtHz(an.rbw, 2) + "</b><br>" +
+    "Window ENBW <b>" + an.win.enbw.toFixed(3) + " bins</b>, CG <b>" + an.win.cg.toFixed(4) + "</b><br>" +
+    "Expected noise floor <b>" + an.floorDbm.toFixed(1) + " dBm</b><br>" +
+    "Trace points <b>" + an.T + "</b> from <b>" + an.P + "</b> bins";
+  if (stats !== lastStats) { $("stats").innerHTML = stats; lastStats = stats; }
+}
 
-function replan(clearWF) {
-  clampFreq();
-  plan = makePlan();
-  resetTrace();
-  if (clearWF) wfClear();
-  syncUI();
+/* =====================================================================
+ * 6. CONTROLS, MARKERS, MAIN LOOP
+ * ===================================================================== */
+function refillIfPaused() {            // changing a setting while paused re-sweeps once so the screen is not blank
+  if (!ui.running) { an.acquireFullSweep(); }
 }
-function reseed() {
-  const sd = S.seedOn ? (S.seed >>> 0) : (Math.random() * 4294967296) >>> 0;
-  rng = mulberry32(sd);
-  buildScene(sd);
-  simT = 0; sweepCount = 0;
-  resetTrace(); wfClear();
+function setCfg(o) {
+  an.apply(o);
+  document.body.classList.toggle("is-sweep", an.cfg.mode === "sweep");
+  if (o.center !== undefined || o.span !== undefined || o.mode !== undefined || o.segs !== undefined || o.N !== undefined) resetPersistence();
+  refillIfPaused();
 }
-function infoText() {
-  const floor = THERMAL_DBM_HZ + S.nf + 10 * Math.log10(plan.rbw);
-  return 'Acquisition : ' + (plan.mode === 'fft' ? 'single FFT' : 'swept, ' + plan.nSeg + ' x ' + fmtSpan(SEG_W) + ' segments') + '\n' +
-    'Sample rate : ' + (plan.fs / 1e6).toFixed(3) + ' MS/s (complex)\n' +
-    'Bin spacing : ' + fmtSpan(plan.binw) + '   ENBW ' + plan.wnd.enbw.toFixed(3) + ' bins\n' +
-    'RBW         : ' + fmtSpan(plan.rbw) + '  (= ENBW × fs / N)\n' +
-    'Coh. gain   : ' + plan.wnd.cg.toFixed(4) + '  → 1/(ΣW)² applied\n' +
-    'Noise floor : ' + floor.toFixed(1) + ' dBm in RBW (−174 + NF + 10log RBW)';
-}
+function resetPersistence() { persX.setTransform(1, 0, 0, 1, 0, 0); persX.clearRect(0, 0, persC.width, persC.height); }
+
 function syncUI() {
-  const trim = (v, d) => String(+v.toFixed(d));
-  $('fc').value = trim(S.fc / 1e6, 6); $('span').value = trim(S.span / 1e6, 6);
-  $('ref').value = S.ref; $('dbdiv').value = S.dbdiv; $('nf').value = S.nf;
-  $('fft').value = S.N; $('win').value = S.win; $('det').value = S.det; $('avg').value = S.avg; $('mode').value = S.mode;
-  $('cmap').value = S.cmap; $('wfrate').value = S.wfRate; $('persist').checked = S.persist;
-  $('seedOn').checked = S.seedOn; $('seed').value = S.seed;
-  $('run').textContent = S.running ? '❚❚ Pause' : '▶ Run';
-  $('run').classList.toggle('on', !S.running);
-  $('hmax').classList.toggle('on', S.maxHold); $('hmin').classList.toggle('on', S.minHold);
-  $('mk1').classList.toggle('on', M.active === 1); $('mkd').classList.toggle('on', M.active === 2);
-  if (plan) $('info').textContent = infoText();
+  const c = an.cfg;
+  $("center").value = +(c.center / 1e6).toFixed(6); $("span").value = +(c.span / 1e6).toFixed(6);
+  $("mode").value = c.mode; $("segs").value = c.segs; $("sweeptime").value = String(c.sweepTime);
+  $("nfft").value = c.N; $("win").value = c.win; $("det").value = c.det;
+  $("avg").value = Math.round(c.avg * 100); $("avgv").textContent = Math.round(c.avg * 100) + "%";
+  $("ref").value = ui.ref; $("refv").textContent = ui.ref + " dBm"; $("div").value = String(ui.div);
+  $("nf").value = c.nf; $("nfv").textContent = "NF " + c.nf + " dB"; $("noiseOn").checked = c.noiseOn;
+  document.body.classList.toggle("is-sweep", c.mode === "sweep");
 }
 
-function applyPreset(p) {
-  Object.assign(S, p);
-  M.fd = null; if (M.active === 2) M.active = 1;
-  replan(true); wfRebuild();
-  M.f1 = clamp(M.f1, plan.start, plan.stop);
-  if (M.f1 <= plan.start || M.f1 >= plan.stop) M.f1 = plan.fc;
-}
 const PRESETS = {
-  fm:   { fc: 98.4e6,  span: 3e6,   ref: -50, dbdiv: 10, N: 2048, det: 'peak', mode: 'auto' },
-  pmr:  { fc: 446.05e6, span: 200e3, ref: -60, dbdiv: 10, N: 4096, det: 'peak', mode: 'auto' },
-  wide: { fc: 290e6,   span: 420e6, ref: -50, dbdiv: 10, N: 2048, det: 'peak', mode: 'auto' }
+  fm:   { center: 98.4e6,   span: 4e6,   mode: "fft",   N: 2048, ref: -30, div: 15 },
+  pmr:  { center: 446.025e6, span: 100e3, mode: "fft",   N: 2048, ref: -40, div: 15 },
+  wide: { center: 290e6,    span: 420e6, mode: "sweep", N: 2048, segs: 16, ref: -30, div: 15 }
 };
-
-/* ---------- pointer interaction ---------- */
-function pointerFreq(e, cv) {
-  const r = cv.getBoundingClientRect();
-  const frac = clamp((e.clientX - r.left - PLOT.ML) / (r.width - PLOT.ML - PLOT.MR), 0, 1);
-  return plan.start + Math.round(frac * (TP - 1)) * plan.step;           // snap to a trace point
-}
-function setMarker(f, which) {
-  if (which === 2) { M.fd = f; M.active = 2; } else { M.f1 = f; M.active = 1; }
-  syncUI();
-}
-function wirePointer(cv) {
-  let dragging = false;
-  cv.addEventListener('contextmenu', e => e.preventDefault());
-  cv.addEventListener('pointerdown', e => {
-    dragging = true; cv.setPointerCapture(e.pointerId);
-    const which = (e.shiftKey || e.button === 2) ? 2 : M.active;
-    if (which === 2 && M.fd == null) M.fd = M.f1;
-    M.active = which;
-    setMarker(pointerFreq(e, cv), which);
-  });
-  cv.addEventListener('pointermove', e => {
-    M.hover = pointerFreq(e, cv);
-    if (dragging) setMarker(M.hover, M.active);
-  });
-  const end = () => { dragging = false; };
-  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-  cv.addEventListener('pointerleave', () => { M.hover = null; });
-  cv.addEventListener('wheel', e => {                                    // zoom about the cursor
-    e.preventDefault();
-    const r = cv.getBoundingClientRect();
-    const frac = clamp((e.clientX - r.left - PLOT.ML) / (r.width - PLOT.ML - PLOT.MR), 0, 1);
-    const fx = plan.start + frac * plan.span;
-    const ns = clamp(plan.span * (e.deltaY < 0 ? 0.8 : 1.25), MIN_SPAN, MAX_SPAN);
-    S.span = ns; S.fc = fx - (frac - 0.5) * ns;
-    replan(true);
-  }, { passive: false });
+function applyPreset(name) {
+  const p = PRESETS[name];
+  ui.ref = p.ref; ui.div = p.div;
+  const o = { center: p.center, span: p.span, mode: p.mode, N: p.N };
+  if (p.segs) o.segs = p.segs;
+  ui.m1.on = ui.m2.on = false;
+  setCfg(o); syncUI(); remapWF();
 }
 
-function updateReadout() {
-  const d = 6;
-  const a1 = ampAt(M.f1);
-  let h = '<span class="m1">M1 ' + fmtMHz(M.f1, d) + '  <b>' + (a1 == null ? '—' : a1.toFixed(2)) + ' dBm</b></span>';
-  if (M.fd != null) {
-    const a2 = ampAt(M.fd);
-    h += ' &nbsp;<span class="md">Δ ' + fmtMHz(M.fd, d) + '  <b>' + (a2 == null ? '—' : a2.toFixed(2)) + ' dBm</b></span>';
-    h += ' &nbsp;<span class="dd">Δf ' + fmtDelta(M.fd - M.f1) + '  ΔA ' + (a1 == null || a2 == null ? '—' : (a2 - a1 >= 0 ? '+' : '−') + Math.abs(a2 - a1).toFixed(2)) + ' dB</span>';
+// tabs
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tab]"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("on", s.dataset.pane === b.dataset.tab));
+});
+document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
+
+function readFreq() {
+  let span = parseFloat($("span").value) * 1e6, center = parseFloat($("center").value) * 1e6;
+  if (!isFinite(span)) span = an.cfg.span; if (!isFinite(center)) center = an.cfg.center;
+  span = clamp(span, 5e3, 700e6); center = clamp(center, span / 2, 6e9);
+  setCfg({ span, center }); syncUI();
+}
+$("center").addEventListener("change", readFreq); $("span").addEventListener("change", readFreq);
+$("mode").addEventListener("change", e => { setCfg({ mode: e.target.value }); syncUI(); });
+$("segs").addEventListener("change", e => setCfg({ segs: parseInt(e.target.value, 10) }));
+$("sweeptime").addEventListener("change", e => setCfg({ sweepTime: parseFloat(e.target.value) }));
+$("nfft").addEventListener("change", e => setCfg({ N: parseInt(e.target.value, 10) }));
+$("win").addEventListener("change", e => setCfg({ win: e.target.value }));
+$("det").addEventListener("change", e => setCfg({ det: e.target.value }));
+$("avg").addEventListener("input", e => { const v = parseInt(e.target.value, 10) / 100; $("avgv").textContent = Math.round(v * 100) + "%"; an.apply({ avg: v }); });
+$("ref").addEventListener("input", e => { ui.ref = parseInt(e.target.value, 10); $("refv").textContent = ui.ref + " dBm"; resetPersistence(); remapWF(); });
+$("div").addEventListener("change", e => { ui.div = parseInt(e.target.value, 10); resetPersistence(); remapWF(); });
+$("cmap").addEventListener("change", e => { ui.cmap = e.target.value; lut = buildLUT(ui.cmap); remapWF(); });
+$("wfdiv").addEventListener("change", e => { ui.wfDiv = parseInt(e.target.value, 10); });
+$("persist").addEventListener("change", e => { ui.persist = e.target.checked; resetPersistence(); });
+$("hmax").addEventListener("change", e => { ui.hMax = e.target.checked; an.maxh.fill(-400); });
+$("hmin").addEventListener("change", e => { ui.hMin = e.target.checked; an.minh.fill(400); });
+$("bHold").addEventListener("click", () => { an.clearTraces(); resetPersistence(); });
+$("nf").addEventListener("input", e => { const v = parseInt(e.target.value, 10); $("nfv").textContent = "NF " + v + " dB"; setCfg({ nf: v }); });
+$("noiseOn").addEventListener("change", e => setCfg({ noiseOn: e.target.checked }));
+
+// signal list
+(function buildSignals() {
+  const box = $("siglist");
+  for (const s of an.sources) {
+    const d = document.createElement("div"); d.className = "sig";
+    d.innerHTML = '<div class="h"><label class="chk"><input type="checkbox"><span></span></label><output class="mono"></output></div>' +
+      '<input type="range" step="1">';
+    const chk = d.querySelector("input[type=checkbox]"), out = d.querySelector("output"), rng = d.querySelector("input[type=range]");
+    d.querySelector("label span").textContent = s.label;
+    chk.checked = s.enabled; rng.min = s.pmin; rng.max = s.pmax; rng.value = s.power; out.textContent = s.power + " dBm";
+    chk.addEventListener("change", () => { s.enabled = chk.checked; refillIfPaused(); });
+    rng.addEventListener("input", () => { s.power = parseInt(rng.value, 10); out.textContent = s.power + " dBm"; });
+    box.appendChild(d);
   }
-  if (M.hover != null) {
-    const ah = ampAt(M.hover);
-    h += ' &nbsp;<span class="hv">cursor ' + fmtMHz(M.hover, d) + '  ' + (ah == null ? '—' : ah.toFixed(1)) + ' dBm</span>';
-  }
-  if (h !== lastReadout) { $('readout').innerHTML = h; lastReadout = h; }
-}
+})();
 
-/* ---------- controls ---------- */
-function buildSignalList() {
-  const box = $('sigs');
-  SIGCFG.forEach(c => {
-    const row = document.createElement('div'); row.className = 'sig';
-    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = c.enabled;
-    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = c.name;
-    const val = document.createElement('span'); val.className = 'val';
-    const sl = document.createElement('input'); sl.type = 'range'; sl.min = -130; sl.max = -10; sl.step = 1; sl.value = c.pdbm;
-    const upd = () => { val.textContent = c.pdbm + ' dBm'; nm.style.opacity = c.enabled ? 1 : 0.45; };
-    cb.addEventListener('change', () => { c.enabled = cb.checked; upd(); });
-    sl.addEventListener('input', () => { c.pdbm = +sl.value; upd(); });
-    row.append(cb, nm, val, sl); box.appendChild(row); upd();
+// run / pause, markers
+$("bRun").addEventListener("click", () => {
+  ui.running = !ui.running; $("bRun").textContent = ui.running ? "Pause" : "Run";
+  $("bRun").classList.toggle("primary", ui.running);
+});
+$("bPeak").addEventListener("click", () => {
+  let best = 0; for (let t = 1; t < an.T; t++) if (an.trace[t] > an.trace[best]) best = t;
+  ui.m1.on = true; ui.m1.f = an.pointFreq(best);
+});
+$("bDelta").addEventListener("click", () => {
+  ui.delta = !ui.delta; $("bDelta").setAttribute("aria-pressed", String(ui.delta));
+  if (!ui.delta) ui.m2.on = false;
+  else if (!ui.m1.on) { ui.m1.on = true; ui.m1.f = an.pointFreq(Math.round(an.T / 2)); }
+});
+$("bClear").addEventListener("click", () => { ui.m1.on = ui.m2.on = false; ui.delta = false; $("bDelta").setAttribute("aria-pressed", "false"); });
+
+function fracAt(ev, canvas) { const r = canvas.getBoundingClientRect(); return (ev.clientX - r.left - G.L) / (r.width - G.L - G.R); }
+function placeMarker(ev, canvas) {
+  const t = clamp(Math.round(clamp(fracAt(ev, canvas), 0, 1) * an.T), 0, an.T - 1);
+  const m = ui.dragTarget; m.on = true; m.f = an.pointFreq(t);
+}
+for (const cv of [specC, wfC]) {
+  cv.addEventListener("pointerdown", ev => {
+    cv.setPointerCapture(ev.pointerId);
+    ui.dragTarget = (ui.delta && ui.m1.on) ? ui.m2 : ui.m1;
+    placeMarker(ev, cv);
   });
-}
-function showSelfTest() {
-  const r = runSelfTest();
-  $('stOut').textContent = r.text;
-  $('stBadge').innerHTML = '<span class="badge ' + (r.ok ? 'pass' : 'fail') + '">' + (r.ok ? 'PASS' : 'FAIL') + '</span>';
-  console.log('[self-test]\n' + r.text);
-  return r;
-}
-function wireControls() {
-  const on = (id, ev, fn) => $(id).addEventListener(ev, fn);
-  on('fc', 'change', () => { const v = parseFreq($('fc').value); if (isFinite(v)) { S.fc = v; replan(true); } else syncUI(); });
-  on('span', 'change', () => { const v = parseFreq($('span').value); if (isFinite(v)) { S.span = v; replan(true); } else syncUI(); });
-  on('pFM', 'click', () => applyPreset(PRESETS.fm));
-  on('pPMR', 'click', () => applyPreset(PRESETS.pmr));
-  on('pWide', 'click', () => applyPreset(PRESETS.wide));
-  on('zin', 'click', () => { S.span /= 2; replan(true); });
-  on('zout', 'click', () => { S.span *= 2; replan(true); });
-  on('ref', 'change', () => { const v = parseFloat($('ref').value); if (isFinite(v)) S.ref = clamp(v, -150, 40); syncUI(); wfRebuild(); });
-  on('dbdiv', 'change', () => { S.dbdiv = +$('dbdiv').value; wfRebuild(); });
-  on('nf', 'change', () => { const v = parseFloat($('nf').value); if (isFinite(v)) S.nf = clamp(v, 0, 40); resetTrace(); syncUI(); });
-  on('fft', 'change', () => { S.N = +$('fft').value; replan(false); });
-  on('win', 'change', () => { S.win = $('win').value; replan(false); });
-  on('det', 'change', () => { S.det = $('det').value; resetTrace(); });
-  on('avg', 'change', () => { S.avg = +$('avg').value; resetTrace(); });
-  on('mode', 'change', () => { S.mode = $('mode').value; replan(true); });
-  on('cmap', 'change', () => { S.cmap = $('cmap').value; wfRebuild(); });
-  on('wfrate', 'change', () => { S.wfRate = +$('wfrate').value; });
-  on('persist', 'change', () => { S.persist = $('persist').checked; PCV.getContext('2d').clearRect(0, 0, PCV.width, PCV.height); });
-  on('seedOn', 'change', () => { S.seedOn = $('seedOn').checked; });
-  on('seed', 'change', () => { S.seed = parseInt($('seed').value, 10) || 0; });
-  on('reseed', 'click', () => { S.seed = parseInt($('seed').value, 10) || 0; reseed(); });
-  on('selftest', 'click', showSelfTest);
-  on('run', 'click', () => { S.running = !S.running; syncUI(); });
-  on('peak', 'click', () => { const i = peakIndex(); if (i >= 0) setMarker(plan.start + i * plan.step, 1); });
-  on('mk1', 'click', () => { M.active = 1; syncUI(); });
-  on('mkd', 'click', () => { if (M.fd == null) M.fd = clamp(M.f1 + plan.span / 10, plan.start, plan.stop); M.active = 2; syncUI(); });
-  on('mkc', 'click', () => { M.fd = null; M.active = 1; syncUI(); });
-  on('track', 'change', () => { M.track = $('track').checked; });
-  on('hmax', 'click', () => { S.maxHold = !S.maxHold; maxP.fill(0); syncUI(); });
-  on('hmin', 'click', () => { S.minHold = !S.minHold; minP.fill(1e30); syncUI(); });
-  on('clr', 'click', () => { resetTrace(); wfClear(); });
-  wirePointer(SP.cv); wirePointer(WF.cv);
-  new ResizeObserver(() => { needLayout = true; }).observe($('specWrap'));
-  new ResizeObserver(() => { needLayout = true; }).observe($('wfWrap'));
+  cv.addEventListener("pointermove", ev => {
+    ui.cursor = fracAt(ev, cv);
+    if (ui.dragTarget) placeMarker(ev, cv);
+  });
+  const end = () => { ui.dragTarget = null; };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  cv.addEventListener("pointerleave", () => { if (!ui.dragTarget) ui.cursor = null; });
 }
 
-/* ---------- main loop (requestAnimationFrame) ---------- */
+// system: seed + calibration check
+function reseedFromUI() {
+  const det = $("determ").checked;
+  const seed = det ? (parseInt($("seed").value, 10) >>> 0) : ((Math.random() * 4294967296) >>> 0);
+  $("seed").value = seed;
+  an.apply({ deterministic: det }); an.reseed(seed); resetPersistence(); refillIfPaused();
+}
+$("bReseed").addEventListener("click", reseedFromUI);
+$("determ").addEventListener("change", reseedFromUI);
+$("seed").addEventListener("change", reseedFromUI);
+$("bTest").addEventListener("click", () => {
+  const rows = runSelfTest(); let pass = 0, total = 0, worst = 0;
+  const cell = (r, tol) => {
+    const err = r.dbm + 30; total++;
+    if (Math.abs(err) < tol) pass++;
+    worst = Math.max(worst, Math.abs(err));
+    return '<td class="' + (Math.abs(err) < tol ? "ok" : "bad") + '">' + r.dbm.toFixed(3) + "</td>";
+  };
+  let h = '<table class="t"><tr><th>Window, N</th><th>FFT</th><th>Swept</th><th>+1/2 bin</th></tr>';
+  for (const r of rows) {
+    h += "<tr><td>" + WINDOWS[r.win].name.replace("Blackman-Harris", "B-Harris") + " " + r.N + "</td>" + cell(r.fft, 0.01) + cell(r.swept, 0.01) +
+      '<td>' + r.half.dbm.toFixed(3) + "</td></tr>";
+  }
+  h += "</table>";
+  $("testout").innerHTML = '<p class="hint"><span class="' + (pass === total ? "ok" : "bad") + '">' + pass + " of " + total +
+    " bin-centred readings within 0.01 dB of -30 dBm</span> (worst " + worst.toFixed(4) + " dB). The last column is a tone half a bin off-centre, so Hann reads about 1.4 dB low and Blackman-Harris about 0.8 dB low; flat-top stays within 0.02 dB.</p>" + h;
+});
+
+// main loop: fixed 60 Hz acquisition ticks decoupled from display refresh, rendering every frame
+const TICK = 1 / 60;
+let lastNow = performance.now(), acc = 0, frames = 0, fpsT = lastNow;
 function frame(now) {
-  requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
-  fpsAcc += dt; fpsN++;
-  if (fpsAcc >= 0.5) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
-  if (needLayout) layout();
-
-  wfAcc += S.running ? dt : 0;
-  const ready = stepEngine(dt);
-  if (ready) {
-    if (M.track) { const i = peakIndex(); if (i >= 0) M.f1 = plan.start + i * plan.step; }
-    if (wfAcc >= 1 / S.wfRate - 0.002) {
-      WF.dt = WF.dt * 0.8 + wfAcc * 0.2;
-      wfAcc = 0;
-      for (let p = 0; p < TP; p++) rowDb[p] = disp[p] > 0 ? 10 * Math.log10(disp[p]) : -300;
-      wfPush(rowDb);
-    }
+  if (ui.running) {
+    acc += dt; let n = 0;
+    while (acc >= TICK && n < 3) { an.tick(TICK); acc -= TICK; n++; }
+    if (acc > TICK) acc = 0;
   }
-  drawSpectrum();
-  drawWaterfall();
-  updateReadout();
-  statTimer += dt;
-  if (statTimer > 0.4) {
-    statTimer = 0;
-    $('stat').textContent = (S.running ? 'RUN ' : 'HOLD ') + fps.toFixed(0) + ' fps · ' + (plan.mode === 'fft' ? 'FFT' : 'SWEEP ' + sweepCount) +
-      ' · fs ' + (plan.fs / 1e6).toFixed(2) + ' MS/s · RBW ' + fmtSpan(plan.rbw);
-  }
-}
-
-function init() {
-  SP.cv = $('spec'); SP.ctx = SP.cv.getContext('2d');
-  WF.cv = $('wf');   WF.ctx = WF.cv.getContext('2d');
-  buildLUT();
-  buildSignalList();
-  plan = makePlan();
-  reseed();
-  wireControls();
-  syncUI();
-  layout();
-  const r = showSelfTest();
-  window.SA = { S, M, SIGCFG, runSelfTest, selfTestOk: r.ok, get plan() { return plan; }, disp };
+  drawSpectrum(); drawWaterfall(); updateReadouts();
+  frames++;
+  if (now - fpsT >= 500) { fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now; }
   requestAnimationFrame(frame);
 }
-init();
+sizeCanvases(); syncUI(); ensureWF();
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>
