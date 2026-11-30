@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spectrum analyzer: swept / FFT RF simulator</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0b0e12; --panel:#12171d; --panel-2:#171d25; --line:#232c37; --line-2:#2f3b49;
+  --text:#d0d8e2; --dim:#7f8b99; --accent:#46b3e6;
+  --trace:#f4c150; --hold:#58b8f0; --min:#b794f4; --m1:#ff6b81; --m2:#6ee7a0;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.35 var(--sans);-webkit-text-size-adjust:100%}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 344px;height:100%}
+.scope{display:flex;flex-direction:column;gap:6px;padding:8px 8px 8px 10px;min-width:0;min-height:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.brand{font-weight:600;font-size:15px}
+.brand small{font-weight:400;color:var(--dim);margin-left:6px;font-size:12px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--panel-2);border:1px solid var(--line-2);border-radius:6px;padding:6px 10px;min-height:34px;cursor:pointer}
+button:hover{border-color:#44566a}
+button[aria-pressed="true"]{background:#1b3a4d;border-color:var(--accent)}
+button.primary{background:#16455e;border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mono{font-family:var(--mono);font-size:12px}
+.info{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--text)}
+.info i{font-style:normal;color:var(--dim);margin-right:4px}
+.reads{display:flex;gap:4px 16px;flex-wrap:wrap;min-height:18px}
+#rM1{color:var(--m1)} #rD{color:var(--m2)} #rC{color:var(--dim)}
+.screens{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}
+.pane{position:relative;min-height:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#080a0e}
+.pane.spec{flex:1.25} .pane.wf{flex:1}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:crosshair}
+.panel{background:var(--panel);border-left:1px solid var(--line);overflow:auto;min-height:0}
+.tabs{display:flex;position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;z-index:2}
+.tabs button{border:0;border-radius:0;background:none;padding:10px 12px;color:var(--dim);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+section.tab{display:none;padding:8px 12px 18px}
+section.tab.on{display:block}
+.row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}
+.row>span{color:var(--dim)}
+input[type=number],input[type=text],select{width:100%;background:#0b0f14;border:1px solid var(--line-2);border-radius:6px;padding:6px 8px;min-height:34px;font-size:14px}
+.rng{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;align-items:center}
+.rng output{text-align:right;font-family:var(--mono);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:28px;margin:0}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.sig{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2)}
+.sig .h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}
+.chk{display:flex;align-items:center;gap:8px;min-height:30px}
+.chk input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.stats{font-family:var(--mono);font-size:12px;color:var(--dim);line-height:1.75;margin-top:12px}
+.stats b{color:var(--text);font-weight:500}
+table.t{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px;margin-top:8px}
+table.t th,table.t td{padding:3px 4px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}
+table.t th{color:var(--dim)}
+table.t th:first-child,table.t td:first-child{text-align:left}
+.ok{color:var(--m2)} .bad{color:var(--m1)}
+.hint{color:var(--dim);font-size:12px;margin:8px 0}
+body:not(.is-sweep) .sweeponly{display:none}
+@media (max-width:860px){
+  html,body{height:auto}
+  .app{grid-template-columns:minmax(0,1fr);height:auto}
+  .pane.spec{flex:none;height:310px} .pane.wf{flex:none;height:230px}
+  .panel{border-left:0;border-top:1px solid var(--line)}
+  input[type=number],input[type=text],select{font-size:16px}
+  .row{grid-template-columns:96px minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="scope">
+    <div class="topbar">
+      <div class="brand">Spectrum analyzer<small>simulated I/Q, FFT and swept</small></div>
+      <div class="actions">
+        <button id="bRun" class="primary">Pause</button>
+        <button id="bPeak">Peak search</button>
+        <button id="bDelta" aria-pressed="false">Delta marker</button>
+        <button id="bClear">Clear markers</button>
+      </div>
+    </div>
+    <div class="info mono" id="info"></div>
+    <div class="reads mono"><span id="rM1"></span><span id="rD"></span><span id="rC"></span></div>
+    <div class="screens">
+      <div class="pane spec" id="paneSpec"><canvas id="spec"></canvas></div>
+      <div class="pane wf" id="paneWf"><canvas id="wf"></canvas></div>
+    </div>
+  </main>
+
+  <aside class="panel">
+    <nav class="tabs" id="tabs">
+      <button data-tab="freq" class="on">Frequency</button>
+      <button data-tab="level">Level</button>
+      <button data-tab="trace">Trace</button>
+      <button data-tab="sig">Signals</button>
+      <button data-tab="sys">System</button>
+    </nav>
+
+    <section class="tab on" data-pane="freq">
+      <div class="presets">
+        <button data-preset="fm">FM band</button>
+        <button data-preset="pmr">PMR446</button>
+        <button data-preset="wide">Wide sweep 80-500 MHz</button>
+      </div>
+      <label class="row"><span>Center (MHz)</span><input id="center" type="number" step="any" inputmode="decimal"></label>
+      <label class="row"><span>Span (MHz)</span><input id="span" type="number" step="any" inputmode="decimal"></label>
+      <label class="row"><span>Mode</span>
+        <select id="mode"><option value="fft">Single FFT</option><option value="sweep">Swept (stitched segments)</option></select></label>
+      <label class="row sweeponly"><span>Segments</span>
+        <select id="segs"><option>4</option><option>8</option><option selected>16</option><option>32</option><option>64</option></select></label>
+      <label class="row sweeponly"><span>Sweep time</span>
+        <select id="sweeptime"><option value="0">Fast (one frame)</option><option value="0.5">0.5 s</option><option value="2">2 s</option><option value="5">5 s</option></select></label>
+      <p class="hint">Click or drag on either plot to place a marker. Delta marker places the second marker on the next click.</p>
+    </section>
+
+    <section class="tab" data-pane="level">
+      <div class="row"><span>Reference</span><div class="rng"><input id="ref" type="range" min="-130" max="20" step="1"><output id="refv"></output></div></div>
+      <label class="row"><span>Scale</span>
+        <select id="div"><option value="1">1 dB/div</option><option value="2">2 dB/div</option><option value="5">5 dB/div</option><option value="10">10 dB/div</option><option value="15" selected>15 dB/div</option><option value="20">20 dB/div</option></select></label>
+      <label class="row"><span>Colormap</span>
+        <select id="cmap"><option value="viridis">Viridis</option><option value="turbo">Turbo</option><option value="grey">Greyscale</option></select></label>
+      <label class="row"><span>Waterfall rate</span>
+        <select id="wfdiv"><option value="1">Every sweep</option><option value="2" selected>Every 2nd sweep</option><option value="4">Every 4th sweep</option><option value="8">Every 8th sweep</option></select></label>
+      <label class="chk"><input id="persist" type="checkbox"><span>Phosphor persistence</span></label>
+    </section>
+
+    <section class="tab" data-pane="trace">
+      <label class="row"><span>FFT size</span>
+        <select id="nfft"><option>1024</option><option selected>2048</option><option>4096</option><option>8192</option></select></label>
+      <label class="row"><span>Window</span>
+        <select id="win"><option value="hann">Hann</option><option value="bh">Blackman-Harris</option><option value="flat">Flat-top</option></select></label>
+      <label class="row"><span>Detector</span>
+        <select id="det"><option value="sample">Sample</option><option value="peak">Peak</option><option value="avg">Average</option></select></label>
+      <div class="row"><span>Averaging</span><div class="rng"><input id="avg" type="range" min="0" max="95" step="5" value="50"><output id="avgv"></output></div></div>
+      <label class="chk"><input id="hmax" type="checkbox"><span>Max hold</span></label>
+      <label class="chk"><input id="hmin" type="checkbox"><span>Min hold</span></label>
+      <div class="presets"><button id="bHold">Clear holds and average</button></div>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="tab" data-pane="sig">
+      <div id="siglist"></div>
+      <div class="sig">
+        <div class="h"><label class="chk"><input id="noiseOn" type="checkbox" checked><span>Thermal noise</span></label><output id="nfv" class="mono"></output></div>
+        <div class="rng"><input id="nf" type="range" min="0" max="30" step="1" value="20"><span class="hint" style="margin:0">noise figure</span></div>
+        <div class="hint" style="margin:4px 0 0">-174 dBm/Hz plus noise figure</div>
+      </div>
+    </section>
+
+    <section class="tab" data-pane="sys">
+      <label class="chk"><input id="determ" type="checkbox" checked><span>Deterministic seed</span></label>
+      <label class="row"><span>Seed</span><input id="seed" type="number" step="1" value="1"></label>
+      <div class="presets"><button id="bReseed">Reseed and restart</button></div>
+      <p class="hint">With a fixed seed the noise, PTT bursts and drift repeat exactly.</p>
+      <div class="presets"><button id="bTest">Run calibration check</button></div>
+      <p class="hint">Places a -30 dBm CW on a bin centre and reads it back through the full pipeline for every window, FFT size, single FFT and swept. The half-bin column shows scalloping loss of an off-bin tone.</p>
+      <div id="testout"></div>
+    </section>
+  </aside>
+</div>
+
+<script>
+"use strict";
+//#region core
+/* =====================================================================
+ * 0. UTILITIES
+ * ===================================================================== */
+const TWO_PI = Math.PI * 2;
+const TMAX = 1024;                       // max display points per trace
+const dbm2mw = d => Math.pow(10, d / 10);
+const frac = x => x - Math.floor(x);
+const clamp = (x, a, b) => (x < a ? a : (x > b ? b : x));
+const smooth01 = x => { x = x < 0 ? 0 : (x > 1 ? 1 : x); return x * x * (3 - 2 * x); };
+
+/** Small fast seedable PRNG (mulberry32). Returns floats in [0,1). */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** Mix a seed and a stream id into an independent 32-bit seed. */
+function hash32(a, b) {
+  let h = (a ^ Math.imul(b + 1, 0x9E3779B1)) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x85EBCA6B);
+  h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+/* =====================================================================
+ * 1. DSP: radix-2 FFT, windows, coherent gain / ENBW
+ * ===================================================================== */
+class FFT {
+  /** In-place forward radix-2 DIT FFT on Float32Arrays, tables precomputed. */
+  constructor(n) {
+    const bits = Math.round(Math.log2(n));
+    if ((1 << bits) !== n) throw new Error("FFT size must be a power of two");
+    this.n = n;
+    this.cos = new Float32Array(n >> 1);
+    this.sin = new Float32Array(n >> 1);
+    for (let i = 0; i < (n >> 1); i++) {        // twiddles e^{-j 2 pi i / n}
+      const a = -TWO_PI * i / n;
+      this.cos[i] = Math.cos(a); this.sin[i] = Math.sin(a);
+    }
+    this.rev = new Uint16Array(n);               // bit-reversal permutation
+    for (let i = 0; i < n; i++) {
+      let r = 0, x = i;
+      for (let b = 0; b < bits; b++) { r = (r << 1) | (x & 1); x >>= 1; }
+      this.rev[i] = r;
+    }
+  }
+  transform(re, im) {
+    const n = this.n, rev = this.rev, cs = this.cos, sn = this.sin;
+    for (let i = 0; i < n; i++) {
+      const j = rev[i];
+      if (j > i) {
+        let t = re[i]; re[i] = re[j]; re[j] = t;
+        t = im[i]; im[i] = im[j]; im[j] = t;
+      }
+    }
+    for (let size = 2; size <= n; size <<= 1) {
+      const half = size >> 1, step = n / size;
+      for (let start = 0; start < n; start += size) {
+        for (let k = 0, w = 0; k < half; k++, w += step) {
+          const i = start + k, j = i + half;
+          const wr = cs[w], wi = sn[w];
+          const xr = re[j] * wr - im[j] * wi;
+          const xi = re[j] * wi + im[j] * wr;
+          re[j] = re[i] - xr; im[j] = im[i] - xi;
+          re[i] += xr;        im[i] += xi;
+        }
+      }
+    }
+  }
+}
+
+/** Cosine-sum windows: w[n] = sum_k (-1)^k a_k cos(2 pi k n / N). Periodic form. */
+const WINDOWS = {
+  hann: { name: "Hann",            a: [0.5, 0.5] },
+  bh:   { name: "Blackman-Harris", a: [0.35875, 0.48829, 0.14128, 0.01168] },
+  flat: { name: "Flat-top",        a: [0.21557895, 0.41663158, 0.277263158, 0.083578947, 0.006947368] }
+};
+const _winCache = {};
+/** Returns {w, cg, enbw}: cg = mean(w) (coherent gain), enbw in bins = N*sum(w^2)/sum(w)^2. */
+function getWindow(type, N) {
+  const key = type + ":" + N;
+  if (_winCache[key]) return _winCache[key];
+  const a = WINDOWS[type].a, w = new Float32Array(N);
+  let s = 0, s2 = 0;
+  for (let n = 0; n < N; n++) {
+    const x = TWO_PI * n / N;
+    let v = 0, sign = 1;
+    for (let k = 0; k < a.length; k++) { v += sign * a[k] * Math.cos(k * x); sign = -sign; }
+    w[n] = v; s += w[n]; s2 += w[n] * w[n];
+  }
+  return (_winCache[key] = { w, cg: s / N, enbw: N * s2 / (s * s) });
+}
+const _fftCache = {};
+function getFFT(N) {
+  return _fftCache[N] || (_fftCache[N] = { fft: new FFT(N), re: new Float32Array(N), im: new Float32Array(N) });
+}
+
+/* =====================================================================
+ * 2. SIGNAL SOURCES (complex baseband I/Q, relative to the capture centre)
+ *    Sample value |x|^2 is power in mW, so a tone of P dBm has amplitude
+ *    sqrt(10^(P/10)). Every source is a pure function of absolute sim
+ *    time, so each capture block is independent and phases stay coherent.
+ * ===================================================================== */
+
+/** Lazily generated random on/off bursts [tStart, tEnd, random]. */
+class BurstSchedule {
+  constructor(rng, onMin, onMax, offMin, offMax) {
+    this.rng = rng; this.on = [onMin, onMax]; this.off = [offMin, offMax];
+    this.list = []; this.cursor = 0; this.end = 0;
+  }
+  _extend(tEnd) {
+    const r = this.rng;
+    while (this.end < tEnd) {
+      const gap = this.off[0] + (this.off[1] - this.off[0]) * r();
+      const dur = this.on[0] + (this.on[1] - this.on[0]) * r();
+      const ts = this.end + gap;
+      this.list.push([ts, ts + dur, r()]);
+      this.end = ts + dur;
+    }
+  }
+  /** index of the first burst whose end >= t */
+  _seek(t) {
+    this._extend(t + 10);
+    const L = this.list; let c = Math.min(this.cursor, L.length - 1);
+    while (c > 0 && L[c - 1][1] >= t) c--;
+    while (c < L.length && L[c][1] < t) c++;
+    if (c > 128) { L.splice(0, c - 2); c = 2; }
+    this.cursor = c; return c;
+  }
+  find(t) { const c = this._seek(t); const b = this.list[c]; return (b && b[0] <= t) ? b : null; }
+  anyIn(t0, t1) { const c = this._seek(t0); const b = this.list[c]; return !!b && b[0] <= t1; }
+}
+
+/** Pseudo-speech envelope 0..1 (syllables, words, level drift). */
+function speech(t) {
+  const syl = Math.min(1, 1.2 * Math.max(0, Math.sin(TWO_PI * 3.3 * t)));
+  const word = smooth01((0.5 + 0.5 * Math.sin(TWO_PI * 0.43 * t + 1.3) - 0.25) / 0.2);
+  const lvl = 0.65 + 0.35 * Math.sin(TWO_PI * 1.1 * t + 0.4);
+  return syl * word * lvl;
+}
+
+/** Common base: label, level, enable flag. */
+class Source {
+  constructor(o) {
+    this.id = o.id; this.label = o.label; this.f = o.f; this.power = o.power;
+    this.pmin = o.pmin !== undefined ? o.pmin : -110; this.pmax = o.pmax !== undefined ? o.pmax : -10;
+    this.enabled = o.enabled !== false; this.sid = 0; this.bw = o.bw || 0;
+  }
+  freqAt() { return this.f; }
+  reset() {}
+}
+
+/**
+ * Broadcast FM. Phase = 2 pi df t + sum_k beta_k sin(2 pi f_k t + th_k), with
+ * beta_k = deviation * a_k / f_k (analytic integral of the composite audio).
+ * Composite = multi-tone audio + 19 kHz pilot + 38 kHz DSB-SC stereo sidebands.
+ * Audio tone depths breathe slowly so the spectrum is alive.
+ */
+class FMSource extends Source {
+  constructor(o) {
+    super(o); this.kind = "fm"; this.bw = 200e3; this.dev = 75e3; this.tones = o.tones;
+    const n = this.tones.length;
+    this._s = new Float64Array(n); this._c = new Float64Array(n);
+    this._cd = new Float64Array(n); this._sd = new Float64Array(n); this._b = new Float64Array(n);
+    for (const t of this.tones) { t.th = 0; t.psi = 0; }
+  }
+  reset(seed) {
+    const r = mulberry32(hash32(seed, this.sid));
+    for (const t of this.tones) { t.th = TWO_PI * r(); t.psi = TWO_PI * r(); }
+  }
+  render(re, im, N, fs, fc, t0) {
+    const A = Math.sqrt(dbm2mw(this.power)), tn = this.tones, nt = tn.length;
+    const s = this._s, c = this._c, cd = this._cd, sd = this._sd, b = this._b;
+    for (let k = 0; k < nt; k++) {
+      const T = tn[k], w = TWO_PI * T.f / fs, ang = TWO_PI * frac(T.f * t0) + T.th;
+      cd[k] = Math.cos(w); sd[k] = Math.sin(w); s[k] = Math.sin(ang); c[k] = Math.cos(ang);
+      const env = T.r ? 0.62 + 0.38 * Math.sin(TWO_PI * T.r * t0 + T.psi) : 1;
+      b[k] = this.dev * T.a * env / T.f;
+    }
+    const off = this.f - fc, wc = TWO_PI * off / fs, cdc = Math.cos(wc), sdc = Math.sin(wc);
+    const a0 = TWO_PI * frac(off * t0);
+    let cr = Math.cos(a0), ci = Math.sin(a0);
+    for (let n = 0; n < N; n++) {
+      let ph = 0;
+      for (let k = 0; k < nt; k++) {              // rotate each tone oscillator one sample
+        ph += b[k] * s[k];
+        const sn = s[k] * cd[k] + c[k] * sd[k];
+        c[k] = c[k] * cd[k] - s[k] * sd[k]; s[k] = sn;
+      }
+      const cm = Math.cos(ph), sm = Math.sin(ph);
+      re[n] += A * (cr * cm - ci * sm);
+      im[n] += A * (cr * sm + ci * cm);
+      const t = cr * cdc - ci * sdc; ci = cr * sdc + ci * cdc; cr = t;
+    }
+  }
+}
+
+/**
+ * PMR446 narrowband FM with random push-to-talk bursts. Each burst is
+ * carrier-only for ~220 ms, then voice-like modulation (+/-2.5 kHz peak) fades in.
+ * Raised-cosine key-up/key-down ramps avoid splatter.
+ */
+class PMRSource extends Source {
+  constructor(o) {
+    super(o); this.kind = "pmr"; this.bw = 12.5e3; this.dev = 2.5e3; this.ramp = 0.004;
+    this.tones = [{ f: 320, a: 0.45, th: 0 }, { f: 810, a: 0.35, th: 0 }, { f: 1650, a: 0.20, th: 0 }];
+    this._s = new Float64Array(3); this._c = new Float64Array(3);
+    this._cd = new Float64Array(3); this._sd = new Float64Array(3); this._b = new Float64Array(3);
+    this.sched = null;
+  }
+  reset(seed) {
+    const r = mulberry32(hash32(seed, this.sid));
+    for (const t of this.tones) t.th = TWO_PI * r();
+    this.sched = new BurstSchedule(mulberry32(hash32(seed, this.sid + 100)), 0.5, 3.0, 0.6, 3.5);
+  }
+  render(re, im, N, fs, fc, t0) {
+    const sch = this.sched;
+    if (!sch || !sch.anyIn(t0, t0 + N / fs)) return;       // nothing keyed during this block
+    const A0 = Math.sqrt(dbm2mw(this.power)), tn = this.tones, nt = tn.length;
+    const s = this._s, c = this._c, cd = this._cd, sd = this._sd, b = this._b;
+    for (let k = 0; k < nt; k++) { const w = TWO_PI * tn[k].f / fs; cd[k] = Math.cos(w); sd[k] = Math.sin(w); }
+    const off = this.f - fc, wc = TWO_PI * off / fs, cdc = Math.cos(wc), sdc = Math.sin(wc);
+    const nch = Math.max(1, Math.round(fs * 2e-4));          // envelope updated every 0.2 ms
+    for (let n0 = 0; n0 < N; n0 += nch) {
+      const n1 = Math.min(N, n0 + nch);
+      const tc = t0 + n0 / fs, tm = t0 + 0.5 * (n0 + n1) / fs;
+      const bu = sch.find(tm); if (!bu) continue;
+      const tau = tm - bu[0], tr = bu[1] - tm;
+      const g = smooth01(tau / this.ramp) * smooth01(tr / this.ramp);
+      if (g < 1e-4) continue;
+      const depth = smooth01((tau - 0.22) / 0.06) * smooth01(tr / 0.04) * speech(tm);
+      const amp = A0 * g;
+      for (let k = 0; k < nt; k++) {                         // re-seed oscillators from absolute time
+        const ang = TWO_PI * frac(tn[k].f * tc) + tn[k].th;
+        s[k] = Math.sin(ang); c[k] = Math.cos(ang); b[k] = this.dev * tn[k].a * depth / tn[k].f;
+      }
+      const a0 = TWO_PI * frac(off * tc);
+      let cr = Math.cos(a0), ci = Math.sin(a0);
+      for (let n = n0; n < n1; n++) {
+        let ph = 0;
+        for (let k = 0; k < nt; k++) {
+          ph += b[k] * s[k];
+          const sn = s[k] * cd[k] + c[k] * sd[k];
+          c[k] = c[k] * cd[k] - s[k] * sd[k]; s[k] = sn;
+        }
+        const cm = Math.cos(ph), sm = Math.sin(ph);
+        re[n] += amp * (cr * cm - ci * sm);
+        im[n] += amp * (cr * sm + ci * cm);
+        const t = cr * cdc - ci * sdc; ci = cr * sdc + ci * cdc; cr = t;
+      }
+    }
+  }
+}
+
+/**
+ * CW carrier, optionally drifting. Instantaneous frequency
+ * f(t) = f0 + sum A_i sin(2 pi t / T_i + p_i) is integrated analytically:
+ * phase = 2 pi (f0-fc) t - sum A_i T_i cos(2 pi t / T_i + p_i).
+ * With no drift it uses a plain rotating oscillator (exact on a bin centre).
+ */
+class CWSource extends Source {
+  constructor(o) { super(o); this.kind = "cw"; this.drift = o.drift || []; this.isCal = !!o.isCal; }
+  freqAt(t) {
+    let f = this.f;
+    for (const d of this.drift) f += d.A * Math.sin(TWO_PI * t / d.T + d.p);
+    return f;
+  }
+  render(re, im, N, fs, fc, t0) {
+    const A = Math.sqrt(dbm2mw(this.power)), off = this.f - fc, dr = this.drift;
+    if (dr.length === 0) {
+      const w = TWO_PI * off / fs, cd = Math.cos(w), sd = Math.sin(w), a0 = TWO_PI * frac(off * t0);
+      let cr = Math.cos(a0), ci = Math.sin(a0);
+      for (let n = 0; n < N; n++) {
+        re[n] += A * cr; im[n] += A * ci;
+        const t = cr * cd - ci * sd; ci = cr * sd + ci * cd; cr = t;
+      }
+      return;
+    }
+    for (let n = 0; n < N; n++) {
+      const t = t0 + n / fs;
+      let ph = TWO_PI * frac(off * t);
+      for (let i = 0; i < dr.length; i++) ph -= dr[i].A * dr[i].T * Math.cos(TWO_PI * t / dr[i].T + dr[i].p);
+      re[n] += A * Math.cos(ph); im[n] += A * Math.sin(ph);
+    }
+  }
+}
+
+/** Weak intermittent interferer: short keyed bursts with a small random chirp. */
+class BurstTone extends Source {
+  constructor(o) { super(o); this.kind = "int"; this.sched = null; }
+  reset(seed) { this.sched = new BurstSchedule(mulberry32(hash32(seed, this.sid + 100)), 0.12, 0.5, 0.8, 3.5); }
+  render(re, im, N, fs, fc, t0) {
+    const sch = this.sched;
+    if (!sch || !sch.anyIn(t0, t0 + N / fs)) return;
+    const A0 = Math.sqrt(dbm2mw(this.power)), off = this.f - fc;
+    const nch = Math.max(1, Math.round(fs * 2e-4));
+    for (let n0 = 0; n0 < N; n0 += nch) {
+      const n1 = Math.min(N, n0 + nch), tm = t0 + 0.5 * (n0 + n1) / fs;
+      const bu = sch.find(tm); if (!bu) continue;
+      const g = smooth01((tm - bu[0]) / 0.002) * smooth01((bu[1] - tm) / 0.002);
+      if (g < 1e-4) continue;
+      const amp = A0 * g, rate = (bu[2] - 0.5) * 16000;       // chirp rate, Hz/s
+      for (let n = n0; n < n1; n++) {
+        const t = t0 + n / fs, tau = t - bu[0];
+        const ph = TWO_PI * frac(off * t) + Math.PI * rate * tau * tau;
+        re[n] += amp * Math.cos(ph); im[n] += amp * Math.sin(ph);
+      }
+    }
+  }
+}
+
+/** Build the default RF scene. */
+function makeSources() {
+  const fmTones = (aud, sub) => {
+    const t = aud.map(([f, a, r]) => ({ f, a, r }));
+    t.push({ f: 19000, a: 0.10, r: 0 });                       // stereo pilot
+    t.push({ f: 38000 - sub, a: 0.06, r: 0.13 });              // L-R sidebands around 38 kHz
+    t.push({ f: 38000 + sub, a: 0.06, r: 0.13 });
+    return t;
+  };
+  const S = [
+    new FMSource({ id: "fm981", label: "FM 98.1 MHz", f: 98.1e6, power: -38, pmin: -90, pmax: -10,
+      tones: fmTones([[440, 0.22, 0.31], [1100, 0.18, 0.17], [2750, 0.12, 0.23], [5200, 0.06, 0.41]], 1700) }),
+    new FMSource({ id: "fm973", label: "FM 97.3 MHz", f: 97.3e6, power: -52, pmin: -90, pmax: -10,
+      tones: fmTones([[520, 0.20, 0.27], [1480, 0.16, 0.19], [3300, 0.12, 0.37], [6100, 0.07, 0.29]], 1300) }),
+    new FMSource({ id: "fm995", label: "FM 99.5 MHz", f: 99.5e6, power: -58, pmin: -90, pmax: -10,
+      tones: fmTones([[330, 0.24, 0.21], [960, 0.17, 0.33], [2200, 0.13, 0.15], [4700, 0.05, 0.43]], 2100) }),
+    new PMRSource({ id: "pmr", label: "PMR446 ch.1, 446.00625 MHz", f: 446.00625e6, power: -55, pmin: -110, pmax: -20 }),
+    new CWSource({ id: "cw", label: "Drifting CW near 99.0 MHz", f: 99.0e6, power: -65, pmin: -110, pmax: -20,
+      drift: [{ A: 60e3, T: 23, p: 0.7 }, { A: 8e3, T: 5.3, p: 2.1 }] }),
+    new BurstTone({ id: "int", label: "Intermittent interferer, 446.0375 MHz", f: 446.0375e6, power: -92, pmin: -120, pmax: -60 }),
+    new CWSource({ id: "cal", label: "CAL tone at center frequency", f: 100e6, power: -30, pmin: -90, pmax: -10,
+      enabled: false, isCal: true })
+  ];
+  S.forEach((s, i) => { s.sid = i; });
+  return S;
+}
+
+/* =====================================================================
+ * 3. ANALYZER ENGINE
+ *    Geometry: sample rate fs = 1.28 x segment span, so 25/32 of the FFT
+ *    bins are displayed (guard bins at both edges, like an anti-alias
+ *    roll-off). Wide spans are covered by M segments whose displayed
+ *    bins tile contiguously (swept / stitched mode).
+ * ===================================================================== */
+
+/**
+ * Capture one block of I/Q at centre fc and return calibrated bin power (mW)
+ * for the nd displayed bins into `out`.
+ *   P_bin = |FFT|^2 / (N * CG)^2   -> a tone of P dBm reads P dBm for any window/N
+ *   Noise: PSD * RBW_enbw with RBW_enbw = ENBW_bins * fs/N
+ */
+function captureSegment(out, p) {
+  const N = p.N, nd = p.nd, fs = p.fs, E = getFFT(N), re = E.re, im = E.im;
+  if (p.noiseOn) {                                   // complex Gaussian noise, Box-Muller
+    const sig = Math.sqrt(dbm2mw(-174 + p.nf) * fs * 0.5), rng = p.rng;
+    for (let n = 0; n < N; n++) {
+      const r = sig * Math.sqrt(-2 * Math.log(1 - rng())), a = TWO_PI * rng();
+      re[n] = r * Math.cos(a); im[n] = r * Math.sin(a);
+    }
+  } else { re.fill(0); im.fill(0); }
+  const half = fs * 0.5;
+  for (const s of p.sources) {
+    if (!s.enabled) continue;
+    if (Math.abs(s.freqAt(p.t0) - p.fc) > half) continue;   // only render what is inside the sampled band
+    s.render(re, im, N, fs, p.fc, p.t0);
+  }
+  const w = p.win.w;
+  for (let n = 0; n < N; n++) { re[n] *= w[n]; im[n] *= w[n]; }
+  E.fft.transform(re, im);
+  const norm = 1 / Math.pow(N * p.win.cg, 2), h = nd >> 1;
+  for (let i = 0; i < nd; i++) {                      // fftshift: display bin i <-> offset (i-h)*df
+    const k = (i - h + N) & (N - 1);
+    out[i] = (re[k] * re[k] + im[k] * im[k]) * norm;
+  }
+}
+
+const GEOM_KEYS = new Set(["center", "span", "mode", "segs", "N"]);
+const DERIVED_KEYS = new Set(["win", "det", "nf", "noiseOn"]);
+
+class Analyzer {
+  constructor(cfg, sources) {
+    this.cfg = Object.assign({
+      center: 98.4e6, span: 4e6, mode: "fft", segs: 16, N: 2048, win: "hann", det: "sample",
+      avg: 0.5, nf: 20, noiseOn: true, sweepTime: 0, deterministic: true, seed: 1
+    }, cfg || {});
+    this.sources = sources || [];
+    this.onSweep = null; this.geomVersion = 0; this.segAcc = 0;
+    this.reseed(this.cfg.seed);
+    this.configure();
+  }
+  reseed(seed) {
+    this.seed = seed >>> 0; this.cfg.seed = this.seed;
+    this.rng = mulberry32(this.seed);
+    this.simTime = 30; this.segAcc = 0;
+    for (const s of this.sources) s.reset(this.seed);
+    if (this.T) { this.segIdx = 0; this.geomVersion++; this.clearTraces(); }
+  }
+  apply(o) {
+    let geom = false, der = false;
+    for (const k in o) {
+      if (this.cfg[k] === o[k]) continue;
+      this.cfg[k] = o[k];
+      if (GEOM_KEYS.has(k)) geom = true; else if (DERIVED_KEYS.has(k)) der = true;
+      else if (k === "sweepTime") this.segAcc = 0;
+    }
+    if (geom) this.configure(); else if (der) this.updateDerived();
+  }
+  configure() {
+    const c = this.cfg, N = c.N;
+    this.nd = (N >> 5) * 25;                                   // displayed bins per segment
+    this.M = c.mode === "sweep" ? c.segs : 1;
+    this.segSpan = c.span / this.M;
+    this.fs = this.segSpan * N / this.nd;                      // = 1.28 x segment span
+    this.df = this.fs / N;                                     // bin spacing
+    this.fStart = c.center - c.span / 2;
+    this.P = this.M * this.nd;
+    this.T = Math.min(this.P, TMAX);
+    this.full = new Float32Array(this.P); this.segPow = new Float32Array(this.nd);
+    this.raw = new Float32Array(this.T); this.avg = new Float32Array(this.T);
+    this.trace = new Float32Array(this.T);
+    this.maxh = new Float32Array(this.T); this.minh = new Float32Array(this.T);
+    this.segIdx = 0; this.sweepCount = 0; this.workMs = 0; this.lastSweepMs = 0;
+    for (const s of this.sources) if (s.isCal) s.f = c.center;  // CAL tone sits exactly on the centre bin
+    this.geomVersion++;
+    this.updateDerived();
+  }
+  updateDerived() {
+    const c = this.cfg;
+    this.win = getWindow(c.win, c.N);
+    this.rbw = this.win.enbw * this.df;                        // noise bandwidth RBW
+    this.floorDbm = -174 + c.nf + 10 * Math.log10(this.rbw);
+    this.clearTraces();
+  }
+  clearTraces() {
+    this.avg.fill(0); this.maxh.fill(-400); this.minh.fill(400); this.trace.fill(-300);
+  }
+  pointFreq(t) { return this.fStart + (t / this.T) * this.cfg.span; }
+  indexOfFreq(f) { return Math.round((f - this.fStart) / this.cfg.span * this.T); }
+
+  /** One simulation tick: advance time and capture the segments due this tick. */
+  tick(dt) {
+    const c = this.cfg;
+    this.simTime += dt;
+    let quota;
+    if (this.M === 1 || c.sweepTime <= 0) quota = this.M;
+    else { this.segAcc += this.M * dt / c.sweepTime; quota = Math.floor(this.segAcc); this.segAcc -= quota; }
+    const t0 = performance.now();
+    while (quota-- > 0) {
+      this.captureNextSegment();
+      if (!c.deterministic && quota > 0 && performance.now() - t0 > 12) break;   // CPU guard (non-deterministic only)
+    }
+  }
+  acquireFullSweep() { for (let m = 0; m < this.M; m++) this.captureNextSegment(); }
+
+  captureNextSegment() {
+    const c = this.cfg, m = this.segIdx, N = c.N, t1 = performance.now();
+    captureSegment(this.segPow, {
+      fc: this.fStart + (m + 0.5) * this.segSpan, fs: this.fs, N, nd: this.nd, win: this.win,
+      t0: this.simTime - N / this.fs,                          // block ends "now"
+      sources: this.sources, noiseOn: c.noiseOn, nf: c.nf, rng: this.rng
+    });
+    this.full.set(this.segPow, m * this.nd);
+    this.updateRange(m);
+    this.workMs += performance.now() - t1;
+    if (++this.segIdx >= this.M) {
+      this.segIdx = 0; this.sweepCount++; this.lastSweepMs = this.workMs; this.workMs = 0;
+      if (this.onSweep) this.onSweep();
+    }
+  }
+
+  /** Detector + exponential averaging + hold for the display points that belong to segment m. */
+  updateRange(m) {
+    const { P, T, nd, full, raw, avg, trace, maxh, minh } = this, c = this.cfg;
+    const tLo = Math.ceil(m * nd * T / P);
+    const tHi = (m === this.M - 1) ? T : Math.ceil((m + 1) * nd * T / P);
+    const det = c.det, al = c.avg;
+    for (let t = tLo; t < tHi; t++) {
+      const a = Math.floor(t * P / T);
+      let b = Math.floor((t + 1) * P / T); if (b <= a) b = a + 1;
+      let v;
+      if (det === "peak") { v = full[a]; for (let i = a + 1; i < b; i++) if (full[i] > v) v = full[i]; }
+      else if (det === "avg") { v = 0; for (let i = a; i < b; i++) v += full[i]; v /= (b - a); }
+      else v = full[a];                                        // sample: first bin of the group
+      raw[t] = v;
+      avg[t] = (al > 0 && avg[t] > 0) ? al * avg[t] + (1 - al) * v : v;   // average in the power domain
+      const db = 10 * Math.log10(Math.max(avg[t], 1e-30));
+      trace[t] = db;
+      if (db > maxh[t]) maxh[t] = db;
+      if (db < minh[t]) minh[t] = db;
+    }
+  }
+}
+
+/* =====================================================================
+ * 4. CALIBRATION CHECK (DOM-free): -30 dBm CW through the real pipeline
+ * ===================================================================== */
+function measureTone(o) {
+  const cfg = { center: 100e6, span: o.mode === "sweep" ? 8e6 : 2e6, mode: o.mode, segs: o.segs || 1,
+    N: o.N, win: o.win, det: o.det, avg: 0, noiseOn: false, nf: 0 };
+  const tone = new CWSource({ id: "t", label: "t", f: cfg.center, power: -30 });
+  const an = new Analyzer(cfg, [tone]);
+  if (o.halfBin) tone.f = cfg.center + 0.5 * an.df;            // exactly half-way between two bins
+  an.acquireFullSweep();
+  let best = 0;
+  for (let t = 1; t < an.T; t++) if (an.trace[t] > an.trace[best]) best = t;
+  return { dbm: an.trace[best], f: an.pointFreq(best) };
+}
+function runSelfTest() {
+  const rows = [];
+  for (const win of ["hann", "bh", "flat"]) for (const N of [1024, 2048, 4096, 8192]) {
+    rows.push({ win, N,
+      fft: measureTone({ mode: "fft", N, win, det: "sample" }),
+      swept: measureTone({ mode: "sweep", segs: 4, N, win, det: "peak" }),
+      half: measureTone({ mode: "fft", N, win, det: "peak", halfBin: true }) });
+  }
+  return rows;
+}
+//#endregion core
+
+/* =====================================================================
+ * 5. RENDERING (canvas): colormaps, waterfall, spectrum, markers
+ * ===================================================================== */
+const $ = id => document.getElementById(id);
+const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+
+function fmtHz(f, dec) {
+  const a = Math.abs(f); let u = "Hz", s = 1;
+  if (a >= 1e9) { u = "GHz"; s = 1e9; } else if (a >= 1e6) { u = "MHz"; s = 1e6; } else if (a >= 1e3) { u = "kHz"; s = 1e3; }
+  return (f / s).toFixed(dec) + " " + u;
+}
+function fmtAuto(f, res) {
+  const a = Math.abs(f); let s = 1;
+  if (a >= 1e9) s = 1e9; else if (a >= 1e6) s = 1e6; else if (a >= 1e3) s = 1e3;
+  return fmtHz(f, clamp(Math.ceil(-Math.log10(res / s)) + 1, 0, 7));
+}
+function fmtDb(x) { return (x >= 0 ? "+" : "-") + Math.abs(x).toFixed(2); }
+
+/* ---- colormaps ---- */
+const VIRIDIS = [[68,1,84],[72,37,118],[65,68,135],[53,96,141],[42,120,142],[33,144,140],[34,168,132],[67,191,113],[122,209,81],[187,223,39],[253,231,37]];
+function buildLUT(name) {
+  const lut = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    const x = i / 255; let r, g, b;
+    if (name === "grey") { r = g = b = x * 255; }
+    else if (name === "turbo") {                       // polynomial approximation of the Turbo map
+      r = 0.13572138 + x * (4.61539260 + x * (-42.66032258 + x * (132.13108234 + x * (-152.94239396 + x * 59.28637943))));
+      g = 0.09140261 + x * (2.19418839 + x * (4.84296658 + x * (-14.18503333 + x * (4.27729857 + x * 2.82956604))));
+      b = 0.10667330 + x * (12.64194608 + x * (-60.58204836 + x * (110.36276771 + x * (-89.90310912 + x * 27.34824973))));
+      r = clamp(r, 0, 1) * 255; g = clamp(g, 0, 1) * 255; b = clamp(b, 0, 1) * 255;
+    } else {
+      const p = x * 10, k = Math.min(9, Math.floor(p)), f = p - k, A = VIRIDIS[k], B = VIRIDIS[k + 1];
+      r = A[0] + (B[0] - A[0]) * f; g = A[1] + (B[1] - A[1]) * f; b = A[2] + (B[2] - A[2]) * f;
+    }
+    lut[i] = ((255 << 24) | ((b | 0) << 16) | ((g | 0) << 8) | (r | 0)) >>> 0;   // ABGR, little-endian RGBA bytes
+  }
+  return lut;
+}
+
+/* ---- waterfall: Uint32 image scrolled with copyWithin, float history for re-mapping ---- */
+class Waterfall {
+  constructor() { this.H = 288; this.W = 0; this.canvas = document.createElement("canvas"); this.ctx = this.canvas.getContext("2d"); this.dirty = false; }
+  resize(W) {
+    const H = this.H; this.W = W;
+    this.hist = new Float32Array(W * H); this.img = new Uint32Array(W * H).fill(0xFF000000);
+    this.rows = 0; this.head = 0; this.canvas.width = W; this.canvas.height = H;
+    this.id = new ImageData(new Uint8ClampedArray(this.img.buffer), W, H); this.dirty = true;
+  }
+  push(trace, top, bot, lut) {
+    const W = this.W, H = this.H, img = this.img, k = 255 / (top - bot);
+    img.copyWithin(W, 0, W * (H - 1));                 // scroll existing rows down one line
+    const base = this.head * W;
+    for (let x = 0; x < W; x++) {
+      const v = trace[x]; this.hist[base + x] = v;
+      const i = ((v - bot) * k) | 0;
+      img[x] = lut[i < 0 ? 0 : (i > 255 ? 255 : i)];
+    }
+    this.head = (this.head + 1) % H; if (this.rows < H) this.rows++;
+    this.dirty = true;
+  }
+  rebuild(top, bot, lut) {                             // re-map history after a range or colormap change
+    const W = this.W, H = this.H, k = 255 / (top - bot);
+    this.img.fill(0xFF000000);
+    for (let r = 0; r < this.rows; r++) {
+      const hr = ((this.head - 1 - r) % H + H) % H;
+      for (let x = 0; x < W; x++) {
+        const i = ((this.hist[hr * W + x] - bot) * k) | 0;
+        this.img[r * W + x] = lut[i < 0 ? 0 : (i > 255 ? 255 : i)];
+      }
+    }
+    this.dirty = true;
+  }
+  flush() { if (this.dirty) { this.ctx.putImageData(this.id, 0, 0); this.dirty = false; } }
+}
+
+/* ---- application state ---- */
+const ui = {
+  running: true, ref: -30, div: 15, cmap: "viridis", persist: false, hMax: false, hMin: false, wfDiv: 2,
+  m1: { on: false, f: 0 }, m2: { on: false, f: 0 }, delta: false, dragTarget: null, cursor: null
+};
+const an = new Analyzer({}, makeSources());
+let lut = buildLUT(ui.cmap);
+const wf = new Waterfall();
+let wfVersion = -1, rowDt = 1 / 30, lastRowTime = 0;
+
+an.onSweep = () => {
+  if (an.sweepCount % ui.wfDiv !== 0) return;
+  ensureWF();
+  const d = an.simTime - lastRowTime; lastRowTime = an.simTime;
+  if (d > 0 && d < 5) rowDt = rowDt * 0.9 + d * 0.1;
+  wf.push(an.trace, ui.ref, ui.ref - 8 * ui.div, lut);
+};
+function ensureWF() {
+  if (wf.W !== an.T || wfVersion !== an.geomVersion) { wf.resize(an.T); wfVersion = an.geomVersion; lastRowTime = an.simTime; }
+}
+function remapWF() { ensureWF(); wf.rebuild(ui.ref, ui.ref - 8 * ui.div, lut); }
+
+/* ---- canvases (HiDPI aware) ---- */
+const specC = $("spec"), wfC = $("wf"), specX = specC.getContext("2d"), wfX = wfC.getContext("2d");
+const persC = document.createElement("canvas"), persX = persC.getContext("2d");
+const G = { L: 54, R: 10, T: 8, B: 38 };
+let dpr = 1, sW = 0, sH = 0, wW = 0, wH = 0;
+function sizeCanvases() {
+  dpr = Math.min(3, window.devicePixelRatio || 1);
+  const a = $("paneSpec").getBoundingClientRect(), b = $("paneWf").getBoundingClientRect();
+  sW = Math.max(10, Math.round(a.width)); sH = Math.max(10, Math.round(a.height));
+  wW = Math.max(10, Math.round(b.width)); wH = Math.max(10, Math.round(b.height));
+  specC.width = persC.width = Math.round(sW * dpr); specC.height = persC.height = Math.round(sH * dpr);
+  wfC.width = Math.round(wW * dpr); wfC.height = Math.round(wH * dpr);
+}
+new ResizeObserver(sizeCanvases).observe($("paneSpec"));
+new ResizeObserver(sizeCanvases).observe($("paneWf"));
+window.addEventListener("resize", sizeCanvases);
+
+function dbTop() { return ui.ref; }
+function dbBot() { return ui.ref - 8 * ui.div; }
+function markerIndex(m) {
+  if (!m.on) return -1;
+  const t = an.indexOfFreq(m.f);
+  return (t >= 0 && t < an.T) ? t : -1;
+}
+
+function strokeTrace(ctx, data, x0, y0, pw, ph) {
+  const T = an.T, top = dbTop(), k = ph / (top - dbBot());
+  ctx.beginPath();
+  for (let t = 0; t < T; t++) {
+    const y = clamp(y0 + (top - data[t]) * k, y0 - 2, y0 + ph + 2), x = x0 + pw * t / T;
+    if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+}
+
+function drawSpectrum() {
+  const ctx = specX, w = sW, h = sH, T = an.T, c = an.cfg;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#080a0e"; ctx.fillRect(0, 0, w, h);
+  const x0 = G.L, y0 = G.T, pw = w - G.L - G.R, ph = h - G.T - G.B, top = dbTop(), bot = dbBot();
+  const yOf = db => clamp(y0 + (top - db) / (top - bot) * ph, y0 - 2, y0 + ph + 2);
+  // graticule 10 x 8
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 10; i++) {
+    const x = Math.round(x0 + pw * i / 10) + 0.5;
+    ctx.strokeStyle = i === 5 ? "#33414f" : "#1b232c";
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + ph); ctx.stroke();
+  }
+  for (let j = 0; j <= 8; j++) {
+    const y = Math.round(y0 + ph * j / 8) + 0.5;
+    ctx.strokeStyle = j === 4 ? "#33414f" : "#1b232c";
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + pw, y); ctx.stroke();
+  }
+  ctx.strokeStyle = "#2f3b49"; ctx.strokeRect(x0 + 0.5, y0 + 0.5, pw, ph);
+  // dBm axis
+  ctx.font = "11px " + MONO; ctx.fillStyle = "#8793a1"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (let j = 0; j <= 8; j++) ctx.fillText(String(top - j * ui.div), x0 - 6, y0 + ph * j / 8);
+  ctx.textBaseline = "top"; ctx.textAlign = "left";
+  ctx.fillStyle = "#6f7b89"; ctx.fillText("dBm", 6, y0 + ph + 4);
+  // frequency axis: start / center / stop and span
+  const res = c.span / 10, ay = y0 + ph + 5;
+  ctx.fillStyle = "#aab5c1";
+  ctx.textAlign = "left";   ctx.fillText(fmtAuto(an.fStart, res), x0, ay);
+  ctx.textAlign = "center"; ctx.fillText(fmtAuto(c.center, res), x0 + pw / 2, ay);
+  ctx.textAlign = "right";  ctx.fillText(fmtAuto(an.fStart + c.span, res), x0 + pw, ay);
+  ctx.fillStyle = "#6f7b89"; ctx.textAlign = "center";
+  ctx.fillText("center, span " + fmtHz(c.span, 3) + ", " + fmtHz(c.span / 10, 3) + "/div", x0 + pw / 2, ay + 15);
+  ctx.textAlign = "left"; ctx.fillStyle = "#8793a1";
+  ctx.fillText("Ref " + ui.ref + " dBm   " + ui.div + " dB/div", x0 + 8, y0 + 6);
+
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, pw, ph); ctx.clip();
+  // phosphor persistence
+  if (ui.persist) {
+    if (ui.running) {
+      persX.setTransform(dpr, 0, 0, dpr, 0, 0);
+      persX.globalCompositeOperation = "destination-out"; persX.fillStyle = "rgba(0,0,0,0.07)";
+      persX.fillRect(0, 0, w, h);
+      persX.globalCompositeOperation = "source-over";
+      persX.strokeStyle = "rgba(244,193,80,0.30)"; persX.lineWidth = 1.5; persX.lineJoin = "round";
+      strokeTrace(persX, an.trace, x0, y0, pw, ph);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(persC, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  ctx.lineJoin = "round"; ctx.lineWidth = 1;
+  if (ui.hMax) { ctx.strokeStyle = "rgba(88,184,240,0.85)"; strokeTrace(ctx, an.maxh, x0, y0, pw, ph); }
+  if (ui.hMin) { ctx.strokeStyle = "rgba(183,148,244,0.85)"; strokeTrace(ctx, an.minh, x0, y0, pw, ph); }
+  ctx.strokeStyle = "#f4c150"; ctx.lineWidth = 1.25; strokeTrace(ctx, an.trace, x0, y0, pw, ph);
+  // sweep position for slow swept mode
+  if (an.M > 1 && c.sweepTime > 0) {
+    const x = x0 + pw * an.segIdx / an.M;
+    ctx.strokeStyle = "rgba(70,179,230,0.7)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + ph); ctx.stroke();
+  }
+  // hover cursor
+  if (ui.cursor !== null) {
+    const x = x0 + pw * clamp(ui.cursor, 0, 1);
+    ctx.strokeStyle = "rgba(200,210,222,0.25)"; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + ph); ctx.stroke();
+  }
+  // markers
+  const marks = [[ui.m1, "1", "#ff6b81"], [ui.m2, "\u0394", "#6ee7a0"]];
+  for (const [m, lab, col] of marks) {
+    const t = markerIndex(m); if (t < 0) continue;
+    const x = x0 + pw * t / T, y = yOf(an.trace[t]);
+    ctx.strokeStyle = col; ctx.globalAlpha = 0.55; ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + ph); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y - 2); ctx.lineTo(x - 6, y - 12); ctx.lineTo(x + 6, y - 12); ctx.closePath(); ctx.fill();
+    ctx.font = "bold 11px " + MONO; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillText(lab, x + 8, y - 4);
+  }
+  ctx.restore();
+}
+
+function drawWaterfall() {
+  const ctx = wfX, w = wW, h = wH;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#080a0e"; ctx.fillRect(0, 0, w, h);
+  const x0 = G.L, pw = w - G.L - G.R, y0 = 3, ph = h - 6;
+  ensureWF(); wf.flush();
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(wf.canvas, 0, 0, wf.W, wf.H, x0, y0, pw, ph);
+  ctx.strokeStyle = "#2f3b49"; ctx.strokeRect(x0 + 0.5, y0 + 0.5, pw, ph);
+  // time axis: newest at top, history scrolls down
+  ctx.font = "11px " + MONO; ctx.fillStyle = "#8793a1"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  const span = wf.H * rowDt * 1;
+  for (let k = 0; k <= 4; k++) {
+    const y = y0 + ph * k / 4, ty = clamp(y, y0 + 7, y0 + ph - 7);
+    ctx.fillText(k === 0 ? "now" : "-" + (span * k / 4).toFixed(span < 10 ? 1 : 0) + " s", x0 - 6, ty);
+    if (k > 0 && k < 4) { ctx.fillStyle = "#33414f"; ctx.fillRect(x0 - 3, Math.round(y), 3, 1); ctx.fillStyle = "#8793a1"; }
+  }
+  for (const [m, col] of [[ui.m1, "#ff6b81"], [ui.m2, "#6ee7a0"]]) {
+    const t = markerIndex(m); if (t < 0) continue;
+    const x = x0 + pw * t / an.T;
+    ctx.strokeStyle = col; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + ph); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  if (ui.cursor !== null) {
+    const x = x0 + pw * clamp(ui.cursor, 0, 1);
+    ctx.strokeStyle = "rgba(200,210,222,0.3)"; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + ph); ctx.stroke();
+  }
+}
+
+/* ---- readouts ---- */
+let lastInfo = "", lastStats = "", fps = 60;
+function updateReadouts() {
+  const c = an.cfg, res = c.span / an.T;
+  const info = [
+    ["CF", fmtHz(c.center, 4)], ["Span", fmtHz(c.span, 3)],
+    ["RBW", fmtHz(an.rbw, 2)], ["Floor", an.floorDbm.toFixed(1) + " dBm"],
+    ["Window", WINDOWS[c.win].name], ["FFT", c.N], ["Detector", c.det], ["Avg", Math.round(c.avg * 100) + "%"],
+    [c.mode === "sweep" ? "Segments" : "Mode", c.mode === "sweep" ? an.M + " x " + fmtHz(an.segSpan, 2) : "single FFT"],
+    ["Sweep", an.lastSweepMs.toFixed(1) + " ms"], ["fps", fps.toFixed(0)]
+  ].map(([k, v]) => "<span><i>" + k + "</i>" + v + "</span>").join("");
+  if (info !== lastInfo) { $("info").innerHTML = info; lastInfo = info; }
+  const t1 = markerIndex(ui.m1), t2 = markerIndex(ui.m2);
+  $("rM1").textContent = t1 >= 0 ? "M1 " + fmtAuto(an.pointFreq(t1), res) + "  " + an.trace[t1].toFixed(2) + " dBm" : (ui.m1.on ? "M1 off screen" : "");
+  $("rD").textContent = (t1 >= 0 && t2 >= 0)
+    ? "\u0394 " + (an.pointFreq(t2) - an.pointFreq(t1) >= 0 ? "+" : "-") + fmtHz(Math.abs(an.pointFreq(t2) - an.pointFreq(t1)), 3) + "  " + fmtDb(an.trace[t2] - an.trace[t1]) + " dB"
+    : (t2 >= 0 ? "M2 " + fmtAuto(an.pointFreq(t2), res) + "  " + an.trace[t2].toFixed(2) + " dBm" : "");
+  if (ui.cursor !== null) {
+    const t = clamp(Math.round(ui.cursor * an.T), 0, an.T - 1);
+    $("rC").textContent = "Cursor " + fmtAuto(an.pointFreq(t), res) + "  " + an.trace[t].toFixed(1) + " dBm";
+  } else $("rC").textContent = "";
+  const stats = "Sample rate <b>" + fmtHz(an.fs, 3) + "</b> per segment<br>" +
+    "Bin spacing <b>" + fmtHz(an.df, 2) + "</b> (fs / N)<br>" +
+    "RBW, noise bandwidth <b>" + fmtHz(an.rbw, 2) + "</b><br>" +
+    "Window ENBW <b>" + an.win.enbw.toFixed(3) + " bins</b>, CG <b>" + an.win.cg.toFixed(4) + "</b><br>" +
+    "Expected noise floor <b>" + an.floorDbm.toFixed(1) + " dBm</b><br>" +
+    "Trace points <b>" + an.T + "</b> from <b>" + an.P + "</b> bins";
+  if (stats !== lastStats) { $("stats").innerHTML = stats; lastStats = stats; }
+}
+
+/* =====================================================================
+ * 6. CONTROLS, MARKERS, MAIN LOOP
+ * ===================================================================== */
+function refillIfPaused() {            // changing a setting while paused re-sweeps once so the screen is not blank
+  if (!ui.running) { an.acquireFullSweep(); }
+}
+function setCfg(o) {
+  an.apply(o);
+  document.body.classList.toggle("is-sweep", an.cfg.mode === "sweep");
+  if (o.center !== undefined || o.span !== undefined || o.mode !== undefined || o.segs !== undefined || o.N !== undefined) resetPersistence();
+  refillIfPaused();
+}
+function resetPersistence() { persX.setTransform(1, 0, 0, 1, 0, 0); persX.clearRect(0, 0, persC.width, persC.height); }
+
+function syncUI() {
+  const c = an.cfg;
+  $("center").value = +(c.center / 1e6).toFixed(6); $("span").value = +(c.span / 1e6).toFixed(6);
+  $("mode").value = c.mode; $("segs").value = c.segs; $("sweeptime").value = String(c.sweepTime);
+  $("nfft").value = c.N; $("win").value = c.win; $("det").value = c.det;
+  $("avg").value = Math.round(c.avg * 100); $("avgv").textContent = Math.round(c.avg * 100) + "%";
+  $("ref").value = ui.ref; $("refv").textContent = ui.ref + " dBm"; $("div").value = String(ui.div);
+  $("nf").value = c.nf; $("nfv").textContent = "NF " + c.nf + " dB"; $("noiseOn").checked = c.noiseOn;
+  document.body.classList.toggle("is-sweep", c.mode === "sweep");
+}
+
+const PRESETS = {
+  fm:   { center: 98.4e6,   span: 4e6,   mode: "fft",   N: 2048, ref: -30, div: 15 },
+  pmr:  { center: 446.025e6, span: 100e3, mode: "fft",   N: 2048, ref: -40, div: 15 },
+  wide: { center: 290e6,    span: 420e6, mode: "sweep", N: 2048, segs: 16, ref: -30, div: 15 }
+};
+function applyPreset(name) {
+  const p = PRESETS[name];
+  ui.ref = p.ref; ui.div = p.div;
+  const o = { center: p.center, span: p.span, mode: p.mode, N: p.N };
+  if (p.segs) o.segs = p.segs;
+  ui.m1.on = ui.m2.on = false;
+  setCfg(o); syncUI(); remapWF();
+}
+
+// tabs
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tab]"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("on", s.dataset.pane === b.dataset.tab));
+});
+document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
+
+function readFreq() {
+  let span = parseFloat($("span").value) * 1e6, center = parseFloat($("center").value) * 1e6;
+  if (!isFinite(span)) span = an.cfg.span; if (!isFinite(center)) center = an.cfg.center;
+  span = clamp(span, 5e3, 700e6); center = clamp(center, span / 2, 6e9);
+  setCfg({ span, center }); syncUI();
+}
+$("center").addEventListener("change", readFreq); $("span").addEventListener("change", readFreq);
+$("mode").addEventListener("change", e => { setCfg({ mode: e.target.value }); syncUI(); });
+$("segs").addEventListener("change", e => setCfg({ segs: parseInt(e.target.value, 10) }));
+$("sweeptime").addEventListener("change", e => setCfg({ sweepTime: parseFloat(e.target.value) }));
+$("nfft").addEventListener("change", e => setCfg({ N: parseInt(e.target.value, 10) }));
+$("win").addEventListener("change", e => setCfg({ win: e.target.value }));
+$("det").addEventListener("change", e => setCfg({ det: e.target.value }));
+$("avg").addEventListener("input", e => { const v = parseInt(e.target.value, 10) / 100; $("avgv").textContent = Math.round(v * 100) + "%"; an.apply({ avg: v }); });
+$("ref").addEventListener("input", e => { ui.ref = parseInt(e.target.value, 10); $("refv").textContent = ui.ref + " dBm"; resetPersistence(); remapWF(); });
+$("div").addEventListener("change", e => { ui.div = parseInt(e.target.value, 10); resetPersistence(); remapWF(); });
+$("cmap").addEventListener("change", e => { ui.cmap = e.target.value; lut = buildLUT(ui.cmap); remapWF(); });
+$("wfdiv").addEventListener("change", e => { ui.wfDiv = parseInt(e.target.value, 10); });
+$("persist").addEventListener("change", e => { ui.persist = e.target.checked; resetPersistence(); });
+$("hmax").addEventListener("change", e => { ui.hMax = e.target.checked; an.maxh.fill(-400); });
+$("hmin").addEventListener("change", e => { ui.hMin = e.target.checked; an.minh.fill(400); });
+$("bHold").addEventListener("click", () => { an.clearTraces(); resetPersistence(); });
+$("nf").addEventListener("input", e => { const v = parseInt(e.target.value, 10); $("nfv").textContent = "NF " + v + " dB"; setCfg({ nf: v }); });
+$("noiseOn").addEventListener("change", e => setCfg({ noiseOn: e.target.checked }));
+
+// signal list
+(function buildSignals() {
+  const box = $("siglist");
+  for (const s of an.sources) {
+    const d = document.createElement("div"); d.className = "sig";
+    d.innerHTML = '<div class="h"><label class="chk"><input type="checkbox"><span></span></label><output class="mono"></output></div>' +
+      '<input type="range" step="1">';
+    const chk = d.querySelector("input[type=checkbox]"), out = d.querySelector("output"), rng = d.querySelector("input[type=range]");
+    d.querySelector("label span").textContent = s.label;
+    chk.checked = s.enabled; rng.min = s.pmin; rng.max = s.pmax; rng.value = s.power; out.textContent = s.power + " dBm";
+    chk.addEventListener("change", () => { s.enabled = chk.checked; refillIfPaused(); });
+    rng.addEventListener("input", () => { s.power = parseInt(rng.value, 10); out.textContent = s.power + " dBm"; });
+    box.appendChild(d);
+  }
+})();
+
+// run / pause, markers
+$("bRun").addEventListener("click", () => {
+  ui.running = !ui.running; $("bRun").textContent = ui.running ? "Pause" : "Run";
+  $("bRun").classList.toggle("primary", ui.running);
+});
+$("bPeak").addEventListener("click", () => {
+  let best = 0; for (let t = 1; t < an.T; t++) if (an.trace[t] > an.trace[best]) best = t;
+  ui.m1.on = true; ui.m1.f = an.pointFreq(best);
+});
+$("bDelta").addEventListener("click", () => {
+  ui.delta = !ui.delta; $("bDelta").setAttribute("aria-pressed", String(ui.delta));
+  if (!ui.delta) ui.m2.on = false;
+  else if (!ui.m1.on) { ui.m1.on = true; ui.m1.f = an.pointFreq(Math.round(an.T / 2)); }
+});
+$("bClear").addEventListener("click", () => { ui.m1.on = ui.m2.on = false; ui.delta = false; $("bDelta").setAttribute("aria-pressed", "false"); });
+
+function fracAt(ev, canvas) { const r = canvas.getBoundingClientRect(); return (ev.clientX - r.left - G.L) / (r.width - G.L - G.R); }
+function placeMarker(ev, canvas) {
+  const t = clamp(Math.round(clamp(fracAt(ev, canvas), 0, 1) * an.T), 0, an.T - 1);
+  const m = ui.dragTarget; m.on = true; m.f = an.pointFreq(t);
+}
+for (const cv of [specC, wfC]) {
+  cv.addEventListener("pointerdown", ev => {
+    cv.setPointerCapture(ev.pointerId);
+    ui.dragTarget = (ui.delta && ui.m1.on) ? ui.m2 : ui.m1;
+    placeMarker(ev, cv);
+  });
+  cv.addEventListener("pointermove", ev => {
+    ui.cursor = fracAt(ev, cv);
+    if (ui.dragTarget) placeMarker(ev, cv);
+  });
+  const end = () => { ui.dragTarget = null; };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  cv.addEventListener("pointerleave", () => { if (!ui.dragTarget) ui.cursor = null; });
+}
+
+// system: seed + calibration check
+function reseedFromUI() {
+  const det = $("determ").checked;
+  const seed = det ? (parseInt($("seed").value, 10) >>> 0) : ((Math.random() * 4294967296) >>> 0);
+  $("seed").value = seed;
+  an.apply({ deterministic: det }); an.reseed(seed); resetPersistence(); refillIfPaused();
+}
+$("bReseed").addEventListener("click", reseedFromUI);
+$("determ").addEventListener("change", reseedFromUI);
+$("seed").addEventListener("change", reseedFromUI);
+$("bTest").addEventListener("click", () => {
+  const rows = runSelfTest(); let pass = 0, total = 0, worst = 0;
+  const cell = (r, tol) => {
+    const err = r.dbm + 30; total++;
+    if (Math.abs(err) < tol) pass++;
+    worst = Math.max(worst, Math.abs(err));
+    return '<td class="' + (Math.abs(err) < tol ? "ok" : "bad") + '">' + r.dbm.toFixed(3) + "</td>";
+  };
+  let h = '<table class="t"><tr><th>Window, N</th><th>FFT</th><th>Swept</th><th>+1/2 bin</th></tr>';
+  for (const r of rows) {
+    h += "<tr><td>" + WINDOWS[r.win].name.replace("Blackman-Harris", "B-Harris") + " " + r.N + "</td>" + cell(r.fft, 0.01) + cell(r.swept, 0.01) +
+      '<td>' + r.half.dbm.toFixed(3) + "</td></tr>";
+  }
+  h += "</table>";
+  $("testout").innerHTML = '<p class="hint"><span class="' + (pass === total ? "ok" : "bad") + '">' + pass + " of " + total +
+    " bin-centred readings within 0.01 dB of -30 dBm</span> (worst " + worst.toFixed(4) + " dB). The last column is a tone half a bin off-centre, so Hann reads about 1.4 dB low and Blackman-Harris about 0.8 dB low; flat-top stays within 0.02 dB.</p>" + h;
+});
+
+// main loop: fixed 60 Hz acquisition ticks decoupled from display refresh, rendering every frame
+const TICK = 1 / 60;
+let lastNow = performance.now(), acc = 0, frames = 0, fpsT = lastNow;
+function frame(now) {
+  const dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
+  if (ui.running) {
+    acc += dt; let n = 0;
+    while (acc >= TICK && n < 3) { an.tick(TICK); acc -= TICK; n++; }
+    if (acc > TICK) acc = 0;
+  }
+  drawSpectrum(); drawWaterfall(); updateReadouts();
+  frames++;
+  if (now - fpsT >= 500) { fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now; }
+  requestAnimationFrame(frame);
+}
+sizeCanvases(); syncUI(); ensureWF();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

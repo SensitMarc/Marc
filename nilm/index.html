@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NILM harmonic analyzer: AC-AC voltage plus magnetometer</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0b0e12; --panel:#12171d; --panel-2:#171d25; --line:#232c37; --line-2:#2f3b49;
+  --text:#d0d8e2; --dim:#7f8b99; --accent:#46b3e6;
+  --volt:#f4c150; --field:#4fd0e8; --evt:#ff9f43; --on:#6ee7a0; --off:#ff6b81;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.35 var(--sans);-webkit-text-size-adjust:100%}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 336px;height:100%}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px 0}
+.brand{font-weight:600;font-size:15px}
+.brand small{font-weight:400;color:var(--dim);margin-left:6px;font-size:12px}
+.actions{display:flex;gap:6px}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--panel-2);border:1px solid var(--line-2);border-radius:6px;padding:6px 10px;min-height:34px;cursor:pointer}
+button:hover{border-color:#44566a}
+button.primary{background:#16455e;border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mono{font-family:var(--mono);font-size:12px}
+.reads{display:flex;flex-wrap:wrap;gap:2px 16px;padding:6px 10px 0;min-height:22px}
+.reads i{font-style:normal;color:var(--dim);margin-right:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px 10px 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-width:0}
+.card h2{font-size:13px;font-weight:600;margin:0;padding:8px 10px 2px;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px}
+.card h2 span.d{font-weight:400;color:var(--dim);font-size:12px}
+.card h2 select{width:auto;min-height:26px;padding:2px 6px;font-size:12px}
+.cv{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wide{grid-column:1/-1}
+.h-scope{height:210px} .h-spec{height:250px} .h-lis{height:250px} .h-wf{height:250px}
+.h-feat{height:250px}
+.feat .cv{flex:none;height:150px}
+.log{overflow:auto;max-height:110px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11.5px}
+.log table{width:100%;border-collapse:collapse}
+.log td,.log th{padding:2px 6px;text-align:right;white-space:nowrap;font-weight:400}
+.log th{color:var(--dim);position:sticky;top:0;background:var(--panel)}
+.log td:first-child,.log th:first-child{text-align:left}
+.log .ok{color:var(--on)} .log .bad{color:var(--off)}
+.phasors{overflow-x:auto;padding:0 10px 10px}
+.phasors table{border-collapse:collapse;font-family:var(--mono);font-size:12px;min-width:100%}
+.phasors th,.phasors td{padding:3px 8px;text-align:right;border-bottom:1px solid var(--line);font-weight:400;white-space:nowrap}
+.phasors th{color:var(--dim)}
+.phasors td:first-child,.phasors th:first-child{text-align:left;color:var(--dim)}
+.panel{background:var(--panel);border-left:1px solid var(--line);overflow:auto;min-height:0}
+.tabs{display:flex;position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;z-index:2}
+.tabs button{border:0;border-radius:0;background:none;padding:10px 12px;color:var(--dim);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+section.tab{display:none;padding:8px 12px 18px}
+section.tab.on{display:block}
+.row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}
+.row>span{color:var(--dim)}
+input[type=number],select{width:100%;background:#0b0f14;border:1px solid var(--line-2);border-radius:6px;padding:6px 8px;min-height:34px;font-size:14px}
+.rng{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;align-items:center}
+.rng output{text-align:right;font-family:var(--mono);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:28px;margin:0}
+.chk{display:flex;align-items:center;gap:8px;min-height:30px;margin:4px 0}
+.chk input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.load{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2)}
+.load .h{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:center}
+.load .n{font-weight:500}
+.load .s{color:var(--dim);font-size:12px;margin-top:2px}
+.hint{color:var(--dim);font-size:12px;margin:8px 0}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+table.t{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px;margin-top:8px}
+table.t th,table.t td{padding:3px 4px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}
+table.t th{color:var(--dim)}
+table.t th:first-child,table.t td:first-child{text-align:left}
+.ok{color:var(--on)} .bad{color:var(--off)}
+@media (max-width:980px){
+  html,body{height:auto}
+  .app{grid-template-columns:minmax(0,1fr);height:auto}
+  .main{overflow:visible}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .panel{border-left:0;border-top:1px solid var(--line)}
+  input[type=number],select{font-size:16px}
+  .card h2 select{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="main">
+    <div class="top">
+      <div class="brand">NILM harmonic analyzer<small>AC-AC voltage plus magnetometer, simulated</small></div>
+      <div class="actions"><button id="bRun" class="primary">Pause</button><button id="bClearEv">Clear events</button></div>
+    </div>
+    <div class="reads mono" id="reads"></div>
+    <div class="grid">
+      <section class="card wide h-scope"><h2>Voltage and field over one analysis window<span class="d" id="scopeNote"></span></h2><div class="cv"><canvas id="cScope"></canvas></div></section>
+      <section class="card h-spec"><h2>Harmonic spectrum
+        <select id="chSel" aria-label="Channel"><option value="B">Magnetometer B</option><option value="V">Voltage V</option></select></h2><div class="cv"><canvas id="cSpec"></canvas></div></section>
+      <section class="card h-lis"><h2>Voltage against field<span class="d">last cycle</span></h2><div class="cv"><canvas id="cLis"></canvas></div></section>
+      <section class="card h-wf"><h2>Harmonic waterfall<span class="d" id="wfNote"></span></h2><div class="cv"><canvas id="cWf"></canvas></div></section>
+      <section class="card feat h-feat"><h2>Features and detected events
+        <select id="featSel" aria-label="Feature">
+          <option value="ip">In-phase component</option><option value="iq">Quadrature component</option>
+          <option value="h">Harmonic content (RSS)</option><option value="thd">THD</option>
+          <option value="a1">Fundamental</option><option value="brms">B rms</option></select></h2>
+        <div class="cv"><canvas id="cFeat"></canvas></div>
+        <div class="log" id="log"></div></section>
+      <section class="card wide"><h2>Harmonic phasors of B<span class="d">phase relative to the voltage fundamental, positive = leads</span></h2><div class="phasors" id="phasors"></div></section>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <nav class="tabs" id="tabs">
+      <button data-tab="loads" class="on">Loads</button>
+      <button data-tab="sensor">Sensor</button>
+      <button data-tab="ana">Analysis</button>
+      <button data-tab="sys">System</button>
+    </nav>
+
+    <section class="tab on" data-pane="loads">
+      <p class="hint">Auto switches a load on and off at random. Events found by the detector are compared with these true switch times.</p>
+      <div id="loadlist"></div>
+    </section>
+
+    <section class="tab" data-pane="sensor">
+      <label class="row"><span>Mains</span><select id="mains"><option value="60">60 Hz</option><option value="50">50 Hz</option></select></label>
+      <label class="row"><span>Sample rate</span><select id="fs"><option value="1000">1000 Hz</option><option value="2000">2000 Hz</option><option value="4000" selected>4000 Hz</option><option value="8000">8000 Hz</option></select></label>
+      <div class="row"><span>Coupling</span><div class="rng"><input id="gain" type="range" min="0.5" max="20" step="0.5" value="4"><output id="gainv"></output></div></div>
+      <div class="row"><span>B noise</span><div class="rng"><input id="nB" type="range" min="0" max="1" step="0.01" value="0.05"><output id="nBv"></output></div></div>
+      <div class="row"><span>V noise</span><div class="rng"><input id="nV" type="range" min="0" max="0.05" step="0.001" value="0.004"><output id="nVv"></output></div></div>
+      <div class="row"><span>B delay</span><div class="rng"><input id="dly" type="range" min="0" max="2" step="0.05" value="0"><output id="dlyv"></output></div></div>
+      <p class="hint">Coupling is the unknown field per amp of your sensor geometry. A delay in the magnetometer path rotates every harmonic phase (1 ms is 21.6 degrees at 60 Hz) and turns real current into apparent reactive current. There is no anti-alias filter, so harmonics above half the sample rate fold back.</p>
+    </section>
+
+    <section class="tab" data-pane="ana">
+      <label class="chk"><input id="sync" type="checkbox" checked><span>Zero-crossing sync (resample to whole cycles)</span></label>
+      <label class="row"><span>Cycles</span><select id="K"><option>2</option><option selected>4</option><option>8</option></select></label>
+      <label class="row"><span>Window</span><select id="win"><option value="rect">Rectangular</option><option value="hann">Hann</option><option value="flat">Flat-top</option></select></label>
+      <label class="row"><span>Colormap</span><select id="cmap"><option value="viridis">Viridis</option><option value="turbo">Turbo</option><option value="grey">Greyscale</option></select></label>
+      <label class="row"><span>Waterfall rate</span><select id="wfdiv"><option value="1">60 rows/s</option><option value="2">30 rows/s</option><option value="3" selected>20 rows/s</option><option value="6">10 rows/s</option></select></label>
+      <div class="row"><span>Floor</span><div class="rng"><input id="lo" type="range" min="-100" max="-10" step="5"><output id="lov"></output></div></div>
+      <div class="row"><span>Top</span><div class="rng"><input id="hi" type="range" min="-30" max="40" step="5"><output id="hiv"></output></div></div>
+      <div class="row"><span>Detector</span><div class="rng"><input id="cs" type="range" min="4" max="30" step="1" value="10"><output id="csv"></output></div></div>
+      <div class="row"><span>Settle</span><div class="rng"><input id="settle" type="range" min="0.3" max="1.5" step="0.1" value="0.7"><output id="settlev"></output></div></div>
+      <p class="hint">Sync measures the mains period from the voltage zero crossings and resamples both channels to exactly K cycles, so harmonic h lands on bin h times K. Turn it off to see leakage when the mains drifts. Floor and top apply to the channel chosen in the spectrum header. The detector is a CUSUM on in-phase, quadrature and harmonic features, in units of their noise.</p>
+    </section>
+
+    <section class="tab" data-pane="sys">
+      <label class="chk"><input id="determ" type="checkbox" checked><span>Deterministic seed</span></label>
+      <label class="row"><span>Seed</span><input id="seed" type="number" step="1" value="1"></label>
+      <div class="btns"><button id="bReseed">Reseed and restart</button></div>
+      <div class="btns"><button id="bTest">Run phase and amplitude check</button></div>
+      <p class="hint">Runs each load alone, noise off, and compares the measured fundamental and harmonics with the values that load was built from.</p>
+      <div id="testout"></div>
+    </section>
+  </aside>
+</div>
+
+<script>
+"use strict";
+//#region core
+/* =====================================================================
+ * 0. UTILITIES
+ * ===================================================================== */
+const TWO_PI = Math.PI * 2, DEG = Math.PI / 180;
+const clamp = (x, a, b) => (x < a ? a : (x > b ? b : x));
+const smooth01 = x => { x = x < 0 ? 0 : (x > 1 ? 1 : x); return x * x * (3 - 2 * x); };
+const wrapPi = a => { a = (a + Math.PI) % TWO_PI; if (a < 0) a += TWO_PI; return a - Math.PI; };
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash32(a, b) {
+  let h = (a ^ Math.imul(b + 1, 0x9E3779B1)) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x85EBCA6B);
+  h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+/** Lazily generated random on/off bursts [tStart, tEnd]. */
+class BurstSchedule {
+  constructor(rng, onMin, onMax, offMin, offMax) {
+    this.rng = rng; this.on = [onMin, onMax]; this.off = [offMin, offMax];
+    this.list = []; this.cursor = 0; this.end = 0;
+  }
+  _extend(tEnd) {
+    const r = this.rng;
+    while (this.end < tEnd) {
+      const gap = this.off[0] + (this.off[1] - this.off[0]) * r();
+      const dur = this.on[0] + (this.on[1] - this.on[0]) * r();
+      const ts = this.end + gap;
+      this.list.push([ts, ts + dur]); this.end = ts + dur;
+    }
+  }
+  find(t) {
+    this._extend(t + 10);
+    const L = this.list; let c = Math.min(this.cursor, L.length - 1);
+    while (c > 0 && L[c - 1][1] >= t) c--;
+    while (c < L.length && L[c][1] < t) c++;
+    if (c > 128) { L.splice(0, c - 4); c = 4; }
+    this.cursor = c;
+    const b = L[c]; return (b && b[0] <= t) ? b : null;
+  }
+}
+
+/* =====================================================================
+ * 1. DSP: radix-2 FFT, windows, cubic interpolation
+ * ===================================================================== */
+class FFT {
+  constructor(n) {
+    const bits = Math.round(Math.log2(n));
+    if ((1 << bits) !== n) throw new Error("FFT size must be a power of two");
+    this.n = n;
+    this.cos = new Float32Array(n >> 1); this.sin = new Float32Array(n >> 1);
+    for (let i = 0; i < (n >> 1); i++) { const a = -TWO_PI * i / n; this.cos[i] = Math.cos(a); this.sin[i] = Math.sin(a); }
+    this.rev = new Uint16Array(n);
+    for (let i = 0; i < n; i++) { let r = 0, x = i; for (let b = 0; b < bits; b++) { r = (r << 1) | (x & 1); x >>= 1; } this.rev[i] = r; }
+  }
+  transform(re, im) {
+    const n = this.n, rev = this.rev, cs = this.cos, sn = this.sin;
+    for (let i = 0; i < n; i++) {
+      const j = rev[i];
+      if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (let size = 2; size <= n; size <<= 1) {
+      const half = size >> 1, step = n / size;
+      for (let s = 0; s < n; s += size) {
+        for (let k = 0, w = 0; k < half; k++, w += step) {
+          const i = s + k, j = i + half, wr = cs[w], wi = sn[w];
+          const xr = re[j] * wr - im[j] * wi, xi = re[j] * wi + im[j] * wr;
+          re[j] = re[i] - xr; im[j] = im[i] - xi; re[i] += xr; im[i] += xi;
+        }
+      }
+    }
+  }
+}
+const _fftCache = {};
+function getFFT(N) { return _fftCache[N] || (_fftCache[N] = { fft: new FFT(N), re: new Float32Array(N), im: new Float32Array(N) }); }
+
+const WIN_COEF = { hann: [0.5, 0.5], flat: [0.21557895, 0.41663158, 0.277263158, 0.083578947, 0.006947368] };
+const _winCache = {};
+/** Periodic window and its sum (amplitude normalisation: A = 2|X| / sum(w)). */
+function getWin(type, N) {
+  const key = type + ":" + N; if (_winCache[key]) return _winCache[key];
+  const w = new Float32Array(N); let sum = 0;
+  for (let n = 0; n < N; n++) {
+    let v = 1;
+    if (type !== "rect") {
+      const a = WIN_COEF[type], x = TWO_PI * n / N; v = 0; let sg = 1;
+      for (let k = 0; k < a.length; k++) { v += sg * a[k] * Math.cos(k * x); sg = -sg; }
+    }
+    w[n] = v; sum += v;
+  }
+  return (_winCache[key] = { w, sum });
+}
+/** Catmull-Rom cubic interpolation at fractional index x. */
+function cubic(a, x) {
+  const n = a.length, i = Math.floor(x), f = x - i;
+  const p0 = a[clamp(i - 1, 0, n - 1)], p1 = a[clamp(i, 0, n - 1)], p2 = a[clamp(i + 1, 0, n - 1)], p3 = a[clamp(i + 2, 0, n - 1)];
+  return p1 + 0.5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0)));
+}
+
+/* =====================================================================
+ * 2. SIGNAL MODEL: mains voltage, load currents, magnetometer
+ *    Every load current is sum_h I_h sin(h*theta + psi_h) with theta the
+ *    mains phase, or an exact time-domain waveform (dimmer). B follows
+ *    the total current: B = coupling * i(t - delay) + earth field + noise.
+ * ===================================================================== */
+class Load {
+  constructor(o) {
+    Object.assign(this, o);
+    this.mode = o.mode || "off"; this.switchT = -100; this.sched = null; this.sid = 0; this.g = 0; this.tau = 0;
+  }
+  reset(seed) {
+    if (this.auto) this.sched = new BurstSchedule(mulberry32(hash32(seed, this.sid + 7)), this.auto[0], this.auto[1], this.auto[2], this.auto[3]);
+  }
+  setMode(m, t) { if (m !== this.mode) { this.mode = m; this.switchT = t; } }
+  /** gate 0..1 (5 ms ramps) and time since switch-on */
+  update(t) {
+    if (this.mode === "off") { this.g = 0; this.tau = 0; return; }
+    if (this.mode === "on") { const x = t - this.switchT; this.g = smooth01(x / 0.005); this.tau = x; return; }
+    const b = this.sched ? this.sched.find(t) : null;
+    if (!b) { this.g = 0; this.tau = 0; return; }
+    this.g = smooth01((t - b[0]) / 0.005) * smooth01((b[1] - t) / 0.005); this.tau = t - b[0];
+  }
+  wave(th, tau) {
+    switch (this.kind) {
+      case "res": return this.Ip * Math.sin(th);
+      case "smps": {                                  // current pulse centred at th0: psi_h = 90 deg - h*th0
+        let s = 0; const H = this.harm;
+        for (let k = 0; k < H.length; k++) s += H[k][1] * Math.sin(H[k][0] * th + Math.PI / 2 - H[k][0] * this.th0);
+        return this.Ip * s;
+      }
+      case "motor": {                                 // lagging induction load with start-up surge
+        const e = Math.exp(-tau / this.tauIn), k = 1 + this.inrush * e, ph = this.phi + this.dphi * e;
+        return this.Ip * k * (Math.sin(th - ph) + 0.06 * Math.sin(3 * th - 3 * ph + 0.4) +
+          0.045 * Math.sin(5 * th - 5 * ph + 1.1) + 0.03 * Math.sin(7 * th - 7 * ph + 2.0));
+      }
+      case "dimmer": {                                // phase-cut: conducts once per half cycle after firing angle
+        let x = th % TWO_PI; if (x < 0) x += TWO_PI;
+        return (x % Math.PI) >= this.alpha ? this.Ip * Math.sin(x) : 0;
+      }
+    }
+    return 0;
+  }
+}
+const SMPS_HARM = [[1, 1], [3, 0.85], [5, 0.65], [7, 0.45], [9, 0.28], [11, 0.15], [13, 0.07]];
+function makeLoads() {
+  const L = [
+    new Load({ id: "base", label: "Standby electronics", desc: "0.25 A rectifier-type, always on", kind: "smps", cls: "nonlinear", Ip: 0.25, th0: 80 * DEG, harm: SMPS_HARM, mode: "on" }),
+    new Load({ id: "heater", label: "Space heater", desc: "8 A peak, resistive", kind: "res", cls: "resistive", Ip: 8, auto: [8, 18, 12, 26], mode: "auto" }),
+    new Load({ id: "fridge", label: "Fridge compressor", desc: "2.5 A peak, lags 40 degrees, start-up surge", kind: "motor", cls: "inductive", Ip: 2.5, phi: 40 * DEG, dphi: 25 * DEG, inrush: 4, tauIn: 0.15, auto: [10, 22, 14, 28], mode: "auto" }),
+    new Load({ id: "led", label: "LED lamp driver", desc: "0.8 A peak, rectifier-type, pulse at 80 degrees", kind: "smps", cls: "nonlinear", Ip: 0.8, th0: 80 * DEG, harm: SMPS_HARM, auto: [9, 20, 12, 26], mode: "auto" }),
+    new Load({ id: "dimmer", label: "Dimmed lamp", desc: "3 A peak, phase-cut at 100 degrees", kind: "dimmer", cls: "nonlinear", Ip: 3, alpha: 100 * DEG, auto: [8, 16, 14, 30], mode: "auto" })
+  ];
+  L.forEach((l, i) => { l.sid = i; });
+  return L;
+}
+
+class Scene {
+  constructor() {
+    this.f0 = 60; this.drA = 0.08; this.drT = 47; this.drP = 1.3;     // mains wanders by +/-0.08 Hz
+    this.Vp = 1.0; this.gain = 4; this.nB = 0.05; this.nV = 0.004; this.delay = 0;
+    this.loads = makeLoads(); this.rng = mulberry32(1); this.spare = null; this.prevOn = [];
+  }
+  reset(seed) {
+    this.rng = mulberry32(hash32(seed, 999)); this.spare = null;
+    this.loads.forEach(l => l.reset(seed)); this.prevOn = this.loads.map(() => null);
+  }
+  gauss() {
+    if (this.spare !== null) { const s = this.spare; this.spare = null; return s; }
+    const r = Math.sqrt(-2 * Math.log(1 - this.rng())), a = TWO_PI * this.rng();
+    this.spare = r * Math.sin(a); return r * Math.cos(a);
+  }
+  /** instantaneous mains phase; f(t) = f0 + drA sin(2 pi t / drT), integrated analytically */
+  phase(t) { return TWO_PI * this.f0 * t - this.drA * this.drT * Math.cos(TWO_PI * t / this.drT + this.drP); }
+  current(t) {
+    const th = this.phase(t); let i = 0;
+    for (const L of this.loads) { L.update(t); if (L.g > 1e-4) i += L.g * L.wave(th, L.tau); }
+    return i;
+  }
+  /** Fill vs, bs with n samples at rate fs ending at tEnd (ideal sampling, no anti-alias filter). */
+  sample(tEnd, n, fs, vs, bs) {
+    const G = this.gain, d = this.delay;
+    for (let i = 0; i < n; i++) {
+      const t = tEnd - (n - 1 - i) / fs, th = this.phase(t);
+      vs[i] = this.Vp * (Math.sin(th) + 0.015 * Math.sin(3 * th + 0.5)) + this.nV * this.gauss();
+      bs[i] = G * this.current(t - d) + 45 + 0.5 * Math.sin(TWO_PI * t / 90) + this.nB * this.gauss();
+    }
+  }
+  /** ground-truth on/off transitions seen at time t */
+  pollTruth(t) {
+    const out = [];
+    this.loads.forEach((L, i) => {
+      L.update(t); const on = L.g > 0.5;
+      if (this.prevOn[i] !== null && on !== this.prevOn[i]) out.push({ t, load: L, on, used: false });
+      this.prevOn[i] = on;
+    });
+    return out;
+  }
+}
+
+/* =====================================================================
+ * 3. ANALYSIS: zero-crossing sync, packed two-channel FFT, phasors, features
+ * ===================================================================== */
+class NILM {
+  constructor() { this.B = null; }
+  /**
+   * c = {fs, K, sync, win, f0nom, Hshow}. Returns null if too few zero crossings.
+   * Sync: the last K+1 rising voltage zero crossings define a window of exactly K cycles,
+   * resampled to NR = 128 K points, so harmonic h sits exactly on FFT bin h*K.
+   * Unsync: the window is K nominal cycles with no tracking (shows leakage when mains drifts).
+   * V and B are packed as z = v + j b into one complex FFT and separated by symmetry.
+   */
+  analyze(scene, tEnd, c) {
+    const fs = c.fs, K = c.K, NR = 128 * K, nb = (NR >> 1) + 1, Hs = c.Hshow;
+    const n = Math.ceil(((K + 2) / (c.f0nom * 0.92) + 0.01) * fs);
+    let B = this.B;
+    if (!B || B.n !== n || B.NR !== NR || B.Hs !== Hs) {
+      B = this.B = { n, NR, Hs, vs: new Float64Array(n), bs: new Float64Array(n), vg: new Float32Array(NR), bg: new Float32Array(NR),
+        Av: new Float32Array(nb), Ab: new Float32Array(nb), harm: [], feat: {} };
+      for (let h = 0; h <= Hs; h++) B.harm.push({ amp: 0, ph: 0, ampV: 0 });
+    }
+    const vs = B.vs, bs = B.bs;
+    scene.sample(tEnd, n, fs, vs, bs);
+    const tn = i => tEnd - (n - 1 - i) / fs;
+    let vmean = 0, vmax = 0;
+    for (let i = 0; i < n; i++) vmean += vs[i];
+    vmean /= n;
+    for (let i = 0; i < n; i++) { const a = Math.abs(vs[i] - vmean); if (a > vmax) vmax = a; }
+    const tz = []; let armed = false;                       // rising zero crossings with hysteresis
+    for (let i = 1; i < n; i++) {
+      const v = vs[i] - vmean;
+      if (v < -0.3 * vmax) armed = true;
+      else if (armed && v >= 0) {
+        const vp = vs[i - 1] - vmean, fr = vp < 0 ? -vp / (v - vp) : 0;
+        tz.push(tn(i - 1) + fr / fs); armed = false;
+      }
+    }
+    while (tz.length && tz[tz.length - 1] > tEnd - 3 / fs) tz.pop();
+    let t0, t1, f0 = c.f0nom;
+    if (tz.length >= K + 1) f0 = K / (tz[tz.length - 1] - tz[tz.length - 1 - K]);
+    if (c.sync) {
+      if (tz.length < K + 1) return null;
+      t1 = tz[tz.length - 1]; t0 = tz[tz.length - 1 - K];
+    } else { t1 = tEnd - 3 / fs; t0 = t1 - K / c.f0nom; }
+    const vg = B.vg, bg = B.bg, x0 = tn(0);
+    let mv = 0, mb = 0;
+    for (let j = 0; j < NR; j++) {
+      const x = (t0 + (t1 - t0) * j / NR - x0) * fs;
+      vg[j] = cubic(vs, x); bg[j] = cubic(bs, x); mv += vg[j]; mb += bg[j];
+    }
+    mv /= NR; mb /= NR;                                     // AC coupling
+    let sq = 0, pk = 0;
+    for (let j = 0; j < NR; j++) { vg[j] -= mv; bg[j] -= mb; sq += bg[j] * bg[j]; const a = Math.abs(bg[j]); if (a > pk) pk = a; }
+    const W = getWin(c.win, NR), E = getFFT(NR), re = E.re, im = E.im;
+    for (let j = 0; j < NR; j++) { re[j] = vg[j] * W.w[j]; im[j] = bg[j] * W.w[j]; }
+    E.fft.transform(re, im);
+    const Av = B.Av, Ab = B.Ab, k2 = 2 / W.sum;
+    const xv = new Float64Array(2 * nb), xb = new Float64Array(2 * nb);
+    for (let k = 0; k < nb; k++) {
+      const m = (NR - k) & (NR - 1), zr = re[k], zi = im[k], nr = re[m], ni = im[m];
+      xv[2 * k] = 0.5 * (zr + nr); xv[2 * k + 1] = 0.5 * (zi - ni);        // (Z[k] + conj Z[N-k]) / 2
+      xb[2 * k] = 0.5 * (zi + ni); xb[2 * k + 1] = -0.5 * (zr - nr);       // (Z[k] - conj Z[N-k]) / 2j
+      Av[k] = k ? k2 * Math.hypot(xv[2 * k], xv[2 * k + 1]) : 0;
+      Ab[k] = k ? k2 * Math.hypot(xb[2 * k], xb[2 * k + 1]) : 0;
+    }
+    const argV1 = Math.atan2(xv[2 * K + 1], xv[2 * K]), harm = B.harm;
+    let H2 = 0;
+    for (let h = 1; h <= Hs; h++) {
+      const k = h * K, hb = harm[h];
+      hb.amp = Ab[k]; hb.ampV = Av[k];
+      hb.ph = wrapPi(Math.atan2(xb[2 * k + 1], xb[2 * k]) - h * argV1 - (h - 1) * Math.PI / 2);   // psi_h of A sin(h th + psi)
+      if (h >= 2) H2 += hb.amp * hb.amp;
+    }
+    const a1 = harm[1].amp, psi1 = harm[1].ph, brms = Math.sqrt(sq / NR), f = B.feat;
+    f.ip = a1 * Math.cos(psi1); f.iq = -a1 * Math.sin(psi1);   // in-phase and quadrature (lagging positive) field amplitude
+    f.h = Math.sqrt(H2); f.a1 = a1; f.thd = f.h / Math.max(a1, 1e-9); f.brms = brms; f.crest = pk / Math.max(brms, 1e-9);
+    f.psi1 = psi1; f.Vp = harm[1].ampV;
+    return { f0, vg, bg, Av, Ab, harm, feat: f, K, NR, Hs, sync: c.sync, nb };
+  }
+}
+
+/* =====================================================================
+ * 4. EVENT DETECTION: CUSUM on [in-phase, quadrature, harmonic] features
+ * ===================================================================== */
+function classify(dIp, dIq, dH) {
+  const a = Math.hypot(dIp, dIq), r = Math.abs(dH) / (a + 1e-9);
+  if (r > 0.4) return "nonlinear";
+  if (Math.abs(dIq) > 0.5 * Math.abs(dIp)) return "inductive";
+  return "resistive";
+}
+class StepDetector {
+  /**
+   * Two-sided CUSUM per feature, in units of each feature's noise (sigma).
+   * x = [in-phase, quadrature, then re/im of every harmonic phasor h>=2]. Phasors add linearly
+   * across loads, so a step in them is clean even when harmonic magnitudes would partly cancel.
+   */
+  constructor() { this.h = 10; this.k = 0.6; this.settle = 42; this.reset(); }
+  reset() { this.mode = "learn"; this.n = 0; this.D = 0; this.last = []; this.pre = null; this.cnt = 0; this.tev = 0; }
+  _init(D) {
+    this.D = D; this.s1 = new Float64Array(D); this.s2 = new Float64Array(D); this.mu = new Float64Array(D); this.sig = new Float64Array(D);
+    this.gp = new Float64Array(D); this.gn = new Float64Array(D); this.ts = new Float64Array(D);
+    this.floor = new Float64Array(D).fill(0.05); this.floor[0] = this.floor[1] = 0.08;
+  }
+  update(t, x) {
+    const D = x.length;
+    if (this.mode === "learn") {
+      if (this.D !== D) this._init(D);
+      for (let j = 0; j < D; j++) { this.s1[j] += x[j]; this.s2[j] += x[j] * x[j]; }
+      if (++this.n >= 24) {
+        for (let j = 0; j < D; j++) {
+          this.mu[j] = this.s1[j] / this.n;
+          const v = Math.max(0, this.s2[j] / this.n - this.mu[j] * this.mu[j]);
+          this.sig[j] = Math.max(Math.sqrt(v), this.floor[j]);
+        }
+        this.mode = "watch";
+      }
+      return null;
+    }
+    if (this.mode === "watch") {
+      let alarm = -1, gmax = 0;
+      for (let j = 0; j < D; j++) {
+        const z = (x[j] - this.mu[j]) / this.sig[j], ap = this.gp[j], an = this.gn[j];
+        const gp = Math.max(0, ap + z - this.k), gn = Math.max(0, an - z - this.k);
+        this.gp[j] = gp; this.gn[j] = gn;
+        if (ap === 0 && an === 0 && (gp > 0 || gn > 0)) this.ts[j] = t;           // excursion start
+        if ((gp > this.h || gn > this.h) && alarm < 0) alarm = j;
+        if (gp > gmax) gmax = gp; if (gn > gmax) gmax = gn;
+      }
+      if (alarm >= 0) { this.mode = "settle"; this.pre = Float64Array.from(this.mu); this.cnt = 0; this.tev = this.ts[alarm]; this.last = []; }
+      else if (gmax < 1) for (let j = 0; j < D; j++) this.mu[j] += 0.01 * (x[j] - this.mu[j]);   // slow baseline tracking
+      return null;
+    }
+    this.last.push(Float64Array.from(x)); if (this.last.length > 6) this.last.shift();
+    if (++this.cnt < this.settle) return null;
+    const d = new Float64Array(D); let sig = false;
+    for (let j = 0; j < D; j++) {
+      let m = 0; for (const v of this.last) m += v[j] / this.last.length;
+      d[j] = m - this.pre[j]; this.mu[j] = m; if (Math.abs(d[j]) > 4 * this.sig[j]) sig = true;
+    }
+    this.gp.fill(0); this.gn.fill(0); this.mode = "watch";
+    return sig ? { t: this.tev, d } : null;
+  }
+}
+
+/* =====================================================================
+ * 5. ENGINE: scene + analysis + history + detector + ground-truth scoring
+ * ===================================================================== */
+const HIST = 1200;                        // 20 s at 60 ticks/s
+class Engine {
+  constructor() {
+    this.scene = new Scene(); this.nilm = new NILM(); this.det = new StepDetector();
+    this.cfg = { fs: 4000, K: 4, sync: true, win: "rect", f0nom: 60, Hshow: 33 };
+    this.hist = { t: new Float64Array(HIST), n: 0, w: 0 };
+    for (const k of ["ip", "iq", "h", "thd", "a1", "brms"]) this.hist[k] = new Float32Array(HIST);
+    this.reset(1);
+  }
+  updateHshow() { this.cfg.Hshow = Math.min(40, Math.floor(this.cfg.fs / (2 * this.cfg.f0nom))); }
+  reset(seed) {
+    this.seed = seed >>> 0; this.simTime = 30; this.scene.reset(this.seed); this.updateHshow();
+    this.events = []; this.truth = []; this.res = null; this.version = 0; this.geom = (this.geom || 0) + 1;
+    this.stats = { ev: 0, truth: 0, hit: 0, ok: 0 };
+    this.det.reset(); this.hist.n = 0; this.hist.w = 0; this.prevEv = null;
+  }
+  restartDetector() { this.prevEv = null; this.det.reset(); this.hist.n = 0; this.hist.w = 0; this.geom++; }
+  tick(dt) {
+    this.simTime += dt;
+    const res = this.nilm.analyze(this.scene, this.simTime, this.cfg);
+    for (const tr of this.scene.pollTruth(this.simTime)) { this.truth.push(tr); this.stats.truth++; this.version++; }
+    if (this.truth.length > 60) this.truth.splice(0, this.truth.length - 60);
+    if (!res) return null;
+    this.res = res;
+    const f = res.feat, H = this.hist, w = H.w;
+    H.t[w] = this.simTime; H.ip[w] = f.ip; H.iq[w] = f.iq; H.h[w] = f.h; H.thd[w] = f.thd; H.a1[w] = f.a1; H.brms[w] = f.brms;
+    H.w = (w + 1) % HIST; if (H.n < HIST) H.n++;
+    const D = 2 * res.Hs; let x = this.x; if (!x || x.length !== D) x = this.x = new Float64Array(D);
+    x[0] = f.ip; x[1] = f.iq;
+    for (let h = 2; h <= res.Hs; h++) { const hb = res.harm[h], j = 2 * (h - 1); x[j] = hb.amp * Math.cos(hb.ph); x[j + 1] = hb.amp * Math.sin(hb.ph); }
+    const ev = this.det.update(this.simTime, x);
+    if (ev) {
+      let s2 = 0; for (let j = 2; j < D; j++) s2 += ev.d[j] * ev.d[j];
+      ev.d = [ev.d[0], ev.d[1], Math.sqrt(s2)];                // harmonic change = size of the phasor-difference vector
+      const mag = Math.hypot(ev.d[0], ev.d[1], ev.d[2]), pv = this.prevEv;
+      if (pv && ev.t - pv.t < 3 && mag < 0.03 * pv.mag) return res;     // tail of a start-up surge, not a new switch
+      this.prevEv = { t: ev.t, mag };
+      ev.cls = classify(ev.d[0], ev.d[1], ev.d[2]); ev.truth = null; ev.ok = null;
+      let best = null, bd = 0.7;                           // match to the nearest unused true switch within 0.7 s
+      for (const tr of this.truth) { const d = Math.abs(tr.t - ev.t); if (!tr.used && d < bd) { bd = d; best = tr; } }
+      if (best) { best.used = true; ev.truth = best; ev.ok = best.load.cls === ev.cls; this.stats.hit++; if (ev.ok) this.stats.ok++; }
+      this.events.push(ev); this.stats.ev++; this.version++;
+      if (this.events.length > 60) this.events.shift();
+    }
+    return res;
+  }
+}
+
+/* =====================================================================
+ * 6. CHECK: each load alone, noise off, against its defining parameters
+ * ===================================================================== */
+function runChecks() {
+  const rows = [];
+  const measure = (idx, over, cfgOver) => {
+    const sc = new Scene(); sc.reset(1); sc.nB = 0; sc.nV = 0; Object.assign(sc, over || {});
+    sc.loads.forEach(l => { l.mode = "off"; }); sc.loads[idx].mode = "on";
+    const c = Object.assign({ fs: 4000, K: 4, sync: true, win: "rect", f0nom: 60, Hshow: 33 }, cfgOver || {});
+    return new NILM().analyze(sc, 40, c);
+  };
+  const add = (name, res, h, expA, expP) => {
+    const hb = res.harm[h];
+    rows.push({ name, amp: hb.amp, ph: hb.ph / DEG, expA, expP });
+  };
+  const g = 4;
+  add("Heater h1", measure(1), 1, 8 * g, 0);
+  add("Fridge h1", measure(2), 1, 2.5 * g, -40);
+  const led = measure(3);
+  add("LED h1", led, 1, 0.8 * g, 90 - 80);
+  add("LED h3", led, 3, 0.8 * g * 0.85, wrapPi((90 - 240) * DEG) / DEG);
+  add("LED h5", led, 5, 0.8 * g * 0.65, wrapPi((90 - 400) * DEG) / DEG);
+  const dm = measure(4); add("Dimmer h1", dm, 1, NaN, NaN); add("Dimmer h3", dm, 3, NaN, NaN);
+  add("Heater, 1 ms B delay", measure(1, { delay: 0.001 }), 1, 8 * g, -21.6);
+  add("Heater, no sync, Hann", measure(1, {}, { sync: false, win: "hann" }), 1, 8 * g, 0);
+  add("Heater, no sync, rect", measure(1, {}, { sync: false, win: "rect" }), 1, 8 * g, 0);
+  return rows;
+}
+//#endregion core
+
+/* =====================================================================
+ * 7. RENDERING AND UI
+ * ===================================================================== */
+const $ = id => document.getElementById(id);
+const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+const eng = new Engine();
+const ui = { running: true, ch: "B", feat: "ip", cmap: "viridis", wfDiv: 3, rng: { B: { lo: -60, hi: 20 }, V: { lo: -80, hi: 10 } },
+  bScale: 10, lastReads: "", evVer: -1 };
+
+/* ---- colormaps (same families as the RF analyzer) ---- */
+const VIRIDIS = [[68,1,84],[72,37,118],[65,68,135],[53,96,141],[42,120,142],[33,144,140],[34,168,132],[67,191,113],[122,209,81],[187,223,39],[253,231,37]];
+function buildLUT(name) {
+  const lut = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    const x = i / 255; let r, g, b;
+    if (name === "grey") { r = g = b = x * 255; }
+    else if (name === "turbo") {
+      r = 0.13572138 + x * (4.61539260 + x * (-42.66032258 + x * (132.13108234 + x * (-152.94239396 + x * 59.28637943))));
+      g = 0.09140261 + x * (2.19418839 + x * (4.84296658 + x * (-14.18503333 + x * (4.27729857 + x * 2.82956604))));
+      b = 0.10667330 + x * (12.64194608 + x * (-60.58204836 + x * (110.36276771 + x * (-89.90310912 + x * 27.34824973))));
+      r = clamp(r, 0, 1) * 255; g = clamp(g, 0, 1) * 255; b = clamp(b, 0, 1) * 255;
+    } else {
+      const p = x * 10, k = Math.min(9, Math.floor(p)), f = p - k, A = VIRIDIS[k], B = VIRIDIS[k + 1];
+      r = A[0] + (B[0] - A[0]) * f; g = A[1] + (B[1] - A[1]) * f; b = A[2] + (B[2] - A[2]) * f;
+    }
+    lut[i] = ((255 << 24) | ((b | 0) << 16) | ((g | 0) << 8) | (r | 0)) >>> 0;
+  }
+  return lut;
+}
+let lut = buildLUT(ui.cmap);
+
+/* ---- waterfall: Uint32 image scrolled with copyWithin, float history for re-mapping ---- */
+class Waterfall {
+  constructor() { this.H = 240; this.W = 0; this.canvas = document.createElement("canvas"); this.ctx = this.canvas.getContext("2d"); this.dirty = false; this.key = ""; }
+  resize(W) {
+    const H = this.H; this.W = W; this.hist = new Float32Array(W * H); this.img = new Uint32Array(W * H).fill(0xFF000000);
+    this.rows = 0; this.head = 0; this.canvas.width = W; this.canvas.height = H;
+    this.id = new ImageData(new Uint8ClampedArray(this.img.buffer), W, H); this.dirty = true;
+  }
+  push(db, lo, hi) {
+    const W = this.W, H = this.H, img = this.img, k = 255 / (hi - lo);
+    img.copyWithin(W, 0, W * (H - 1));
+    const base = this.head * W;
+    for (let x = 0; x < W; x++) { const v = db[x]; this.hist[base + x] = v; const i = ((v - lo) * k) | 0; img[x] = lut[i < 0 ? 0 : (i > 255 ? 255 : i)]; }
+    this.head = (this.head + 1) % H; if (this.rows < H) this.rows++; this.dirty = true;
+  }
+  rebuild(lo, hi) {
+    const W = this.W, H = this.H, k = 255 / (hi - lo); this.img.fill(0xFF000000);
+    for (let r = 0; r < this.rows; r++) {
+      const hr = ((this.head - 1 - r) % H + H) % H;
+      for (let x = 0; x < W; x++) { const i = ((this.hist[hr * W + x] - lo) * k) | 0; this.img[r * W + x] = lut[i < 0 ? 0 : (i > 255 ? 255 : i)]; }
+    }
+    this.dirty = true;
+  }
+  flush() { if (this.dirty) { this.ctx.putImageData(this.id, 0, 0); this.dirty = false; } }
+}
+const wf = new Waterfall();
+let wfTick = 0, dbRow = new Float32Array(1);
+function wfEnsure(res) {
+  const key = res.Hs + ":" + res.K + ":" + ui.ch + ":" + eng.geom;
+  if (wf.key !== key) { wf.key = key; wf.resize(res.Hs * res.K + 1); dbRow = new Float32Array(wf.W); }
+}
+function wfRemap() { if (eng.res) { wfEnsure(eng.res); const r = ui.rng[ui.ch]; wf.rebuild(r.lo, r.hi); } }
+const toDb = a => 20 * Math.log10(Math.max(a, 1e-6));
+
+/* ---- canvas plumbing (HiDPI aware) ---- */
+class Box {
+  constructor(id, draw) {
+    this.c = $(id); this.x = this.c.getContext("2d"); this.draw = draw; this.w = 10; this.h = 10;
+    new ResizeObserver(() => this.fit()).observe(this.c.parentElement); this.fit();
+  }
+  fit() {
+    const r = this.c.parentElement.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1);
+    this.w = Math.max(10, Math.round(r.width)); this.h = Math.max(10, Math.round(r.height)); this.d = d;
+    this.c.width = Math.round(this.w * d); this.c.height = Math.round(this.h * d);
+  }
+  paint() { this.x.setTransform(this.d, 0, 0, this.d, 0, 0); this.x.fillStyle = "#080a0e"; this.x.fillRect(0, 0, this.w, this.h); this.draw(this.x, this.w, this.h); }
+}
+function text(ctx, s, x, y, col, align, base, font) {
+  ctx.fillStyle = col; ctx.textAlign = align || "left"; ctx.textBaseline = base || "alphabetic"; ctx.font = font || ("11px " + MONO); ctx.fillText(s, x, y);
+}
+function line(ctx, x1, y1, x2, y2, col, dash) {
+  ctx.strokeStyle = col; ctx.lineWidth = 1; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); if (dash) ctx.setLineDash([]);
+}
+
+/* ---- scope: V over B for the analysis window, whole cycles ---- */
+function drawScope(ctx, w, h) {
+  const res = eng.res; const L = 48, R = 8, T = 6, Bm = 6;
+  if (!res) { text(ctx, "waiting for voltage zero crossings", w / 2, h / 2, "#7f8b99", "center"); return; }
+  const pw = w - L - R, lane = (h - T - Bm) / 2;
+  let bmax = 0, vmax = 0;
+  for (let j = 0; j < res.NR; j++) { const a = Math.abs(res.bg[j]); if (a > bmax) bmax = a; const b = Math.abs(res.vg[j]); if (b > vmax) vmax = b; }
+  ui.bScale = Math.max(bmax * 1.1, ui.bScale * 0.97, 1);
+  const K = res.K;
+  for (let k = 0; k <= K; k++) { const x = L + pw * k / K; line(ctx, x, T, x, h - Bm, "#1b232c"); }
+  const lanes = [["V", res.vg, Math.max(vmax * 1.15, 0.2), "#f4c150", "V"], ["B", res.bg, ui.bScale, "#4fd0e8", "\u00b5T"]];
+  lanes.forEach(([name, arr, sc, col, unit], i) => {
+    const yc = T + lane * (i + 0.5), amp = lane * 0.46;
+    line(ctx, L, yc, L + pw, yc, "#2a3541");
+    text(ctx, name, 8, yc + 4, col, "left", "alphabetic", "bold 12px " + MONO);
+    text(ctx, "\u00b1" + sc.toFixed(sc < 10 ? 1 : 0) + " " + unit, L - 6, yc - amp + 10, "#7f8b99", "right");
+    ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.lineJoin = "round"; ctx.beginPath();
+    for (let j = 0; j < res.NR; j++) {
+      const x = L + pw * j / res.NR, y = yc - arr[j] / sc * amp;
+      if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  });
+  $("scopeNote").textContent = res.K + " cycles, " + res.f0.toFixed(3) + " Hz" + (res.sync ? ", synced" : ", not synced");
+}
+
+/* ---- spectrum: bins vs harmonic order, dB ---- */
+function drawSpec(ctx, w, h) {
+  const res = eng.res; const L = 44, R = 8, T = 8, Bm = 22;
+  if (!res) return;
+  const pw = w - L - R, ph = h - T - Bm, ch = ui.ch, r = ui.rng[ch], Hs = res.Hs, K = res.K, arr = ch === "B" ? res.Ab : res.Av;
+  const yOf = db => T + clamp((r.hi - db) / (r.hi - r.lo), 0, 1.02) * ph;
+  const step = (r.hi - r.lo) > 70 ? 20 : 10;
+  for (let d = Math.ceil(r.lo / step) * step; d <= r.hi; d += step) {
+    const y = yOf(d); line(ctx, L, y, L + pw, y, "#1b232c"); text(ctx, String(d), L - 5, y + 4, "#7f8b99", "right");
+  }
+  for (let hh = 0; hh <= Hs; hh += (Hs > 20 ? 5 : 2)) {
+    const x = L + pw * hh / Hs; line(ctx, x, T, x, T + ph, "#1b232c"); text(ctx, "h" + hh, x, h - 6, "#7f8b99", "center");
+  }
+  ctx.strokeStyle = "#2f3b49"; ctx.strokeRect(L + 0.5, T + 0.5, pw, ph);
+  text(ctx, ch === "B" ? "dB re 1 \u00b5T" : "dB re 1 V", 6, T + 10, "#7f8b99");
+  const col = ch === "B" ? "#4fd0e8" : "#f4c150", nbs = Hs * K;
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath();
+  for (let k = 1; k <= nbs; k++) { const x = L + pw * (k / K) / Hs, y = yOf(toDb(arr[k])); if (k === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+  ctx.stroke();
+  ctx.fillStyle = col;
+  for (let hh = 1; hh <= Hs; hh++) {
+    const a = ch === "B" ? res.harm[hh].amp : res.harm[hh].ampV, x = L + pw * hh / Hs, y = yOf(toDb(a));
+    line(ctx, x, T + ph, x, y, col + "66"); ctx.beginPath(); ctx.arc(x, y, 3, 0, TWO_PI); ctx.fill();
+  }
+  ctx.restore();
+  text(ctx, "Nyquist at h" + Hs, L + pw - 6, T + 12, "#7f8b99", "right");
+}
+
+/* ---- lissajous: V (x) vs B (y), last cycle ---- */
+function drawLis(ctx, w, h) {
+  const res = eng.res; if (!res) return;
+  const s = Math.min(w, h) - 24, cx = w / 2, cy = h / 2, a = s / 2;
+  line(ctx, cx - a, cy, cx + a, cy, "#2a3541"); line(ctx, cx, cy - a, cx, cy + a, "#2a3541");
+  ctx.strokeStyle = "#1b232c"; ctx.strokeRect(cx - a + 0.5, cy - a + 0.5, s, s);
+  const vsc = Math.max(1.1 * Math.max(...Array.from(res.vg.subarray(0, 8)).map(Math.abs), 1e-3), 1) * 0 + 1.2;
+  const bsc = ui.bScale, per = res.NR / res.K, j0 = res.NR - per;
+  ctx.strokeStyle = "#4fd0e8"; ctx.lineWidth = 1.6; ctx.lineJoin = "round"; ctx.beginPath();
+  for (let j = j0; j <= res.NR; j++) {
+    const jj = j % res.NR, x = cx + res.vg[jj] / vsc * a, y = cy - res.bg[jj] / bsc * a;
+    if (j === j0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  text(ctx, "V", cx + a - 4, cy - 5, "#f4c150", "right"); text(ctx, "B", cx + 6, cy - a + 12, "#4fd0e8");
+  text(ctx, "A thin loop is a resistive load. A tilt shows lag or lead, and folds show harmonics.", w / 2, h - 6, "#7f8b99", "center", "alphabetic", "10.5px " + MONO);
+}
+
+/* ---- waterfall ---- */
+function drawWf(ctx, w, h) {
+  const res = eng.res; if (!res) return;
+  const L = 44, R = 8, T = 4, Bm = 22, pw = w - L - R, ph = h - T - Bm;
+  wfEnsure(res); wf.flush();
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(wf.canvas, 0, 0, wf.W, wf.H, L, T, pw, ph);
+  ctx.strokeStyle = "#2f3b49"; ctx.strokeRect(L + 0.5, T + 0.5, pw, ph);
+  const Hs = res.Hs;
+  for (let hh = 0; hh <= Hs; hh += (Hs > 20 ? 5 : 2)) text(ctx, "h" + hh, L + pw * hh / Hs, h - 6, "#7f8b99", "center");
+  const span = wf.H * ui.wfDiv / 60;
+  for (let k = 0; k <= 3; k++) text(ctx, k === 0 ? "now" : "-" + (span * k / 3).toFixed(0) + " s", L - 5, clamp(T + ph * k / 3 + 4, T + 9, T + ph - 3), "#7f8b99", "right");
+  $("wfNote").textContent = ui.ch === "B" ? "magnetometer" : "voltage";
+}
+
+/* ---- feature strip chart with detected events and true switches ---- */
+const FEATS = { ip: "In-phase", iq: "Quadrature", h: "Harmonic", thd: "THD", a1: "Fundamental", brms: "B rms" };
+function drawFeat(ctx, w, h) {
+  const L = 44, R = 8, T = 8, Bm = 16, pw = w - L - R, ph = h - T - Bm, H = eng.hist, n = H.n;
+  ctx.strokeStyle = "#2f3b49"; ctx.strokeRect(L + 0.5, T + 0.5, pw, ph);
+  if (n < 2) { text(ctx, "learning baseline", w / 2, h / 2, "#7f8b99", "center"); return; }
+  const arr = H[ui.feat], tNow = H.t[(H.w - 1 + HIST) % HIST], win = 20, tMin = tNow - win;
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < n; i++) { const idx = (H.w - n + i + HIST) % HIST; if (H.t[idx] < tMin) continue; const v = arr[idx]; if (v < lo) lo = v; if (v > hi) hi = v; }
+  if (!(hi > lo)) { hi = lo + 1; }
+  const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
+  const xOf = t => L + pw * (t - tMin) / win, yOf = v => T + (1 - (v - lo) / (hi - lo)) * ph;
+  for (let g = 0; g <= 4; g++) { const y = T + ph * g / 4, v = hi - (hi - lo) * g / 4; line(ctx, L, y, L + pw, y, "#1b232c"); text(ctx, v.toFixed(Math.abs(hi - lo) < 2 ? 2 : 1), L - 5, y + 4, "#7f8b99", "right"); }
+  [0, 10, 20].forEach(a => text(ctx, a === 20 ? "now" : "-" + (20 - a) + " s", L + pw * a / 20 - (a === 20 ? 0 : 0), h - 3, "#7f8b99", a === 20 ? "right" : (a === 0 ? "left" : "center")));
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+  ctx.strokeStyle = "#4fd0e8"; ctx.lineWidth = 1.3; ctx.beginPath(); let first = true;
+  for (let i = 0; i < n; i++) {
+    const idx = (H.w - n + i + HIST) % HIST; if (H.t[idx] < tMin) continue;
+    const x = xOf(H.t[idx]), y = yOf(arr[idx]); if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  for (const tr of eng.truth) {                        // true switch times: triangles on the baseline
+    if (tr.t < tMin) continue; const x = xOf(tr.t), y = T + ph - 2;
+    ctx.fillStyle = tr.on ? "#6ee7a0" : "#ff6b81"; ctx.beginPath();
+    if (tr.on) { ctx.moveTo(x, y - 8); ctx.lineTo(x - 4, y); ctx.lineTo(x + 4, y); } else { ctx.moveTo(x, y); ctx.lineTo(x - 4, y - 8); ctx.lineTo(x + 4, y - 8); }
+    ctx.closePath(); ctx.fill();
+  }
+  eng.events.forEach((ev, i) => {                      // detector output: dashed line at the detected change
+    if (ev.t < tMin) return; const x = xOf(ev.t);
+    line(ctx, x, T, x, T + ph, "#ff9f43", [3, 3]);
+  });
+  ctx.restore();
+  text(ctx, FEATS[ui.feat] + (ui.feat === "thd" ? "" : " (\u00b5T)"), L + 6, T + 12, "#aab5c1");
+  text(ctx, "\u25b2 on  \u25bc off  dashed = detected", L + pw - 6, T + 12, "#7f8b99", "right");
+}
+
+const boxes = [new Box("cScope", drawScope), new Box("cSpec", drawSpec), new Box("cLis", drawLis), new Box("cWf", drawWf), new Box("cFeat", drawFeat)];
+
+/* ---- readouts, phasor table, event log ---- */
+function buildPhasorTable(Hs) {
+  const n = Math.min(13, Hs); let h1 = "<table><tr><th>h</th>", r1 = "<tr><th>Hz</th>", r2 = "<tr><th>B (\u00b5T)</th>", r3 = "<tr><th>% of h1</th>", r4 = "<tr><th>phase (\u00b0)</th>";
+  for (let h = 1; h <= n; h++) { h1 += "<th>" + h + "</th>"; r1 += '<td id="pf' + h + '"></td>'; r2 += '<td id="pa' + h + '"></td>'; r3 += '<td id="pp' + h + '"></td>'; r4 += '<td id="pq' + h + '"></td>'; }
+  $("phasors").innerHTML = h1 + "</tr>" + r1 + "</tr>" + r2 + "</tr>" + r3 + "</tr>" + r4 + "</tr></table>"; ui.phN = n;
+}
+let lastPhasorT = 0;
+function updatePhasors(now) {
+  const res = eng.res; if (!res || now - lastPhasorT < 120) return; lastPhasorT = now;
+  if (ui.phN !== Math.min(13, res.Hs)) buildPhasorTable(res.Hs);
+  const a1 = Math.max(res.harm[1].amp, 1e-9);
+  for (let h = 1; h <= ui.phN; h++) {
+    const hb = res.harm[h];
+    $("pf" + h).textContent = (h * res.f0).toFixed(0); $("pa" + h).textContent = hb.amp.toFixed(hb.amp < 10 ? 3 : 2);
+    $("pp" + h).textContent = h === 1 ? "100" : (100 * hb.amp / a1).toFixed(1);
+    $("pq" + h).textContent = hb.amp / a1 < 0.01 && h > 1 ? "-" : (hb.ph / DEG).toFixed(1);
+  }
+}
+function updateReads() {
+  const res = eng.res; if (!res) return; const f = res.feat, s = eng.stats;
+  const lag = -f.psi1 / DEG;
+  const items = [["f", res.f0.toFixed(3) + " Hz"], ["Vp", f.Vp.toFixed(3) + " V"], ["B rms", f.brms.toFixed(2) + " \u00b5T"],
+    ["I1", f.a1.toFixed(2) + " \u00b5T " + (lag >= 0 ? "lagging " : "leading ") + Math.abs(lag).toFixed(1) + "\u00b0"], ["THD", (f.thd * 100).toFixed(0) + " %"], ["crest", f.crest.toFixed(2)],
+    ["events", s.ev + " found, " + s.truth + " true, " + s.hit + " matched, " + s.ok + " typed right"]];
+  const html = items.map(([k, v]) => "<span><i>" + k + "</i>" + v + "</span>").join("");
+  if (html !== ui.lastReads) { $("reads").innerHTML = html; ui.lastReads = html; }
+}
+function updateLog() {
+  if (ui.evVer === eng.version) return; ui.evVer = eng.version;
+  let h = "<table><tr><th>t (s)</th><th>\u0394in-ph</th><th>\u0394quad</th><th>\u0394harm</th><th>type</th><th>true switch</th></tr>";
+  const list = eng.events.slice(-12).reverse();
+  for (const e of list) {
+    const tr = e.truth ? (e.truth.load.label + (e.truth.on ? " on" : " off")) : "no match";
+    const cls = e.ok === null ? "" : (e.ok ? "ok" : "bad");
+    h += "<tr><td>" + (e.t - 30).toFixed(1) + "</td><td>" + e.d[0].toFixed(2) + "</td><td>" + e.d[1].toFixed(2) + "</td><td>" + e.d[2].toFixed(2) + '</td><td class="' + cls + '">' + e.cls + "</td><td>" + tr + "</td></tr>";
+  }
+  $("log").innerHTML = h + "</table>";
+}
+
+/* ---- controls ---- */
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tab]"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("on", s.dataset.pane === b.dataset.tab));
+});
+(function buildLoads() {
+  const box = $("loadlist");
+  for (const L of eng.scene.loads) {
+    const d = document.createElement("div"); d.className = "load";
+    d.innerHTML = '<div class="h"><div><div class="n"></div><div class="s"></div></div><select><option value="off">Off</option><option value="on">On</option><option value="auto">Auto</option></select></div>';
+    d.querySelector(".n").textContent = L.label; d.querySelector(".s").textContent = L.desc;
+    const sel = d.querySelector("select"); sel.value = L.mode;
+    sel.addEventListener("change", () => L.setMode(sel.value, eng.simTime));
+    box.appendChild(d);
+  }
+})();
+function restart() { eng.restartDetector(); wf.key = ""; }
+function applyCfg(o, restartDet) { Object.assign(eng.cfg, o); eng.updateHshow(); if (restartDet) restart(); }
+$("mains").addEventListener("change", e => { const f = parseFloat(e.target.value); eng.scene.f0 = f; applyCfg({ f0nom: f }, true); });
+$("fs").addEventListener("change", e => applyCfg({ fs: parseInt(e.target.value, 10) }, true));
+$("K").addEventListener("change", e => applyCfg({ K: parseInt(e.target.value, 10) }, true));
+$("win").addEventListener("change", e => applyCfg({ win: e.target.value }, true));
+$("sync").addEventListener("change", e => applyCfg({ sync: e.target.checked }, true));
+const bindRange = (id, outId, fmt, fn) => { const el = $(id), o = $(outId); const f = () => { const v = parseFloat(el.value); o.textContent = fmt(v); fn(v); }; el.addEventListener("input", f); f(); };
+bindRange("gain", "gainv", v => v.toFixed(1) + " \u00b5T/A", v => { eng.scene.gain = v; });
+bindRange("nB", "nBv", v => v.toFixed(2) + " \u00b5T", v => { eng.scene.nB = v; });
+bindRange("nV", "nVv", v => (v * 1000).toFixed(0) + " mV", v => { eng.scene.nV = v; });
+bindRange("dly", "dlyv", v => v.toFixed(2) + " ms", v => { eng.scene.delay = v / 1000; });
+bindRange("cs", "csv", v => v.toFixed(0) + " \u03c3", v => { eng.det.h = v; });
+bindRange("settle", "settlev", v => v.toFixed(1) + " s", v => { eng.det.settle = Math.round(v * 60); });
+function syncRangeSliders() {
+  const r = ui.rng[ui.ch]; $("lo").min = ui.ch === "B" ? -100 : -120; $("hi").max = ui.ch === "B" ? 40 : 20;
+  $("lo").value = r.lo; $("hi").value = r.hi; $("lov").textContent = r.lo + " dB"; $("hiv").textContent = r.hi + " dB";
+}
+$("lo").addEventListener("input", e => { const r = ui.rng[ui.ch]; r.lo = Math.min(parseInt(e.target.value, 10), r.hi - 10); syncRangeSliders(); wfRemap(); });
+$("hi").addEventListener("input", e => { const r = ui.rng[ui.ch]; r.hi = Math.max(parseInt(e.target.value, 10), r.lo + 10); syncRangeSliders(); wfRemap(); });
+$("chSel").addEventListener("change", e => { ui.ch = e.target.value; syncRangeSliders(); wf.key = ""; });
+$("featSel").addEventListener("change", e => { ui.feat = e.target.value; });
+$("cmap").addEventListener("change", e => { ui.cmap = e.target.value; lut = buildLUT(ui.cmap); wfRemap(); });
+$("wfdiv").addEventListener("change", e => { ui.wfDiv = parseInt(e.target.value, 10); });
+$("bRun").addEventListener("click", () => { ui.running = !ui.running; $("bRun").textContent = ui.running ? "Pause" : "Run"; $("bRun").classList.toggle("primary", ui.running); });
+$("bClearEv").addEventListener("click", () => { eng.events = []; eng.truth = []; eng.stats = { ev: 0, truth: 0, hit: 0, ok: 0 }; eng.version++; });
+function reseed() {
+  const det = $("determ").checked, seed = det ? (parseInt($("seed").value, 10) >>> 0) : ((Math.random() * 4294967296) >>> 0);
+  $("seed").value = seed; eng.reset(seed); wf.key = "";
+}
+$("bReseed").addEventListener("click", reseed); $("determ").addEventListener("change", reseed); $("seed").addEventListener("change", reseed);
+$("bTest").addEventListener("click", () => {
+  const rows = runChecks(); let h = '<table class="t"><tr><th>Case</th><th>amp</th><th>expect</th><th>phase</th><th>expect</th></tr>', okAll = true;
+  for (const r of rows) {
+    const known = !isNaN(r.expA), ea = known ? Math.abs(r.amp - r.expA) / r.expA < 0.02 : null;
+    const ep = known ? Math.abs(wrapPi((r.ph - r.expP) * DEG)) / DEG < 1.5 : null;
+    h += "<tr><td>" + r.name + "</td><td class='" + (ea === null ? "" : (ea ? "ok" : "bad")) + "'>" + r.amp.toFixed(3) + "</td><td>" + (known ? r.expA.toFixed(3) : "-") +
+      "</td><td class='" + (ep === null ? "" : (ep ? "ok" : "bad")) + "'>" + r.ph.toFixed(1) + "</td><td>" + (known ? r.expP.toFixed(1) : "-") + "</td></tr>";
+  }
+  $("testout").innerHTML = h + '</table><p class="hint">Amplitudes in \u00b5T at 4 \u00b5T/A, phases in degrees relative to the voltage fundamental. The two unsynced rows show the cost of leaving the window unlocked from a drifting mains frequency. The delay row shows a pure time lag turning into a phase error.</p>';
+});
+
+/* ---- main loop: 60 Hz analysis ticks decoupled from display refresh ---- */
+const TICK = 1 / 60;
+let lastNow = performance.now(), acc = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
+  if (ui.running) {
+    acc += dt; let n = 0;
+    while (acc >= TICK && n < 3) {
+      const res = eng.tick(TICK); acc -= TICK; n++;
+      if (res && ++wfTick % ui.wfDiv === 0) {
+        wfEnsure(res); const arr = ui.ch === "B" ? res.Ab : res.Av, r = ui.rng[ui.ch];
+        for (let k = 0; k < wf.W; k++) dbRow[k] = toDb(arr[k]);
+        wf.push(dbRow, r.lo, r.hi);
+      }
+    }
+    if (acc > TICK) acc = 0;
+  }
+  for (const b of boxes) b.paint();
+  updateReads(); updatePhasors(now); updateLog();
+  requestAnimationFrame(frame);
+}
+syncRangeSliders(); buildPhasorTable(eng.cfg.Hshow);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
