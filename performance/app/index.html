@@ -291,7 +291,7 @@ function todayView(){
  else{S.habits.forEach(function(x,i){h+='<label class="chk"><input type="checkbox" data-act="hab" data-i="'+i+'" '+(d.hab[i]?"checked":"")+'> '+esc(x)+'</label>'});h+='<div><button class="btn ghost small" data-act="edithab">Edit habits</button></div>'}
  h+='</div>';
  var en=AREAS[1],sr=AREAS[2];
- h+='<div class="card"><h2>Quick check-in</h2><p class="hint">Ten seconds. 1 is low, 5 is high.</p>'+
+ h+='<div class="card"><h2>Quick check-in</h2><p class="hint">Tap a number for each. 1 is low, 5 is high.</p>'+
   '<div class="ah"><span class="ic" style="--c:'+en.c+'" aria-hidden="true">'+IC.energy+'</span><b>Energy right now</b></div>'+rateBtns("energy",d.energy,en)+
   '<div class="ah" style="margin-top:8px"><span class="ic" style="--c:'+sr.c+'" aria-hidden="true">'+IC.stress+'</span><b>Stress right now</b></div>'+rateBtns("stress",d.stress,sr)+'</div>';
  h+='<div class="card"><h2>Tools</h2><div class="tools"><a class="tool" href="../../focus/">'+IC.focus+'<b>Focus block</b><span>Timed deep work'+(fb!=null?' · '+fb+' this week':'')+'</span></a><button type="button" class="tool" data-act="breathe">'+IC.stress+'<b>Breathe</b><span>One to three minutes'+(d.breaths?' · '+d.breaths+' today':'')+'</span></button></div></div>';
