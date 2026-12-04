@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Lab — Marc Dupuis</title>
+<meta name="description" content="Signal Lab: browser instruments for measuring and analysing real signals.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../labs.css">
+</head>
+<body>
+<header class="hero">
+  <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a class="logo" href="/">Marc<span>.</span>Dupuis</a>
+      <ul>
+        <li><a href="/#labs">All labs</a></li>
+      </ul>
+    </nav>
+    <div class="labhero">
+      <a class="back" href="/#labs">← All labs</a>
+      <p class="kicker">Lab</p>
+      <h1>Signal Lab</h1>
+      <p class="lede">Browser instruments for measuring and analysing real signals.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <div class="cards">
+      <article class="card">
+        <div class="art" style="background:linear-gradient(#06090d,#0d1622)" aria-hidden="true">
+          <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">
+            <g stroke="#1b2a3a" stroke-width="1"><path d="M0 28H400M0 56H400M0 84H400M0 112H400M0 140H400"/></g>
+            <path d="M0 70 C25 20 50 20 75 70 S125 120 150 70 S200 20 225 70 S275 120 300 70 S350 20 375 70 L400 80" fill="none" stroke="#f4c150" stroke-width="2"/>
+            <path d="M0 100 C20 70 35 70 50 100 S80 130 100 100 S130 70 150 100 S180 130 200 100 S230 70 250 100 S280 130 300 100 S330 70 350 100 L400 106" fill="none" stroke="#4fd0e8" stroke-width="2"/>
+            <g fill="#4fd0e8"><rect x="40" y="150" width="14" height="14"/><rect x="80" y="138" width="14" height="26" opacity=".85"/><rect x="120" y="144" width="14" height="20" opacity=".7"/><rect x="160" y="152" width="14" height="12" opacity=".55"/><rect x="200" y="148" width="14" height="16" opacity=".45"/><rect x="240" y="154" width="14" height="10" opacity=".35"/></g>
+          </svg>
+        </div>
+        <div class="body">
+          <span class="pill live">Playable now</span>
+          <h4>NILM Harmonic Analyzer</h4>
+          <p>A non-intrusive load monitor lab. Combines mains voltage with a magnetometer, locks to the zero crossings, and detects and types appliance switching from harmonic phase.</p>
+          <a class="go" href="../nilm/">Open it in your browser →</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="art" style="background:linear-gradient(#06090d,#0d1622)" aria-hidden="true">
+          <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">
+            <g stroke="#1b2a3a" stroke-width="1"><path d="M0 20H400M0 45H400M0 70H400M0 95H400"/><path d="M40 0V100M80 0V100M120 0V100M160 0V100M200 0V100M240 0V100M280 0V100M320 0V100M360 0V100"/></g>
+            <path d="M0 90 L30 88 L60 91 L90 86 L110 40 L125 24 L140 44 L160 88 L200 90 L240 86 L262 62 L276 86 L310 90 L350 87 L400 90 V100 H0 Z" fill="#46b3e6" fill-opacity=".14" stroke="#f4c150" stroke-width="1.6" stroke-linejoin="round"/>
+            <rect y="104" width="400" height="66" fill="#1c0f48"/>
+            <g opacity=".95"><rect x="100" y="104" width="50" height="8" fill="#26828e"/><rect x="104" y="112" width="42" height="8" fill="#1f9e89"/><rect x="108" y="120" width="34" height="8" fill="#35b779"/><rect x="258" y="104" width="22" height="8" fill="#31688e"/><rect x="262" y="112" width="14" height="8" fill="#3e4a89"/></g>
+          </svg>
+        </div>
+        <div class="body">
+          <span class="pill live">Playable now</span>
+          <h4>RF Spectrum Analyzer</h4>
+          <p>A rebuilt swept/FFT analyzer with selectable windows, detectors, and averaging, a stitched wide sweep, and a built-in calibration check that reads a -30 dBm tone back at -30.000 dBm.</p>
+          <a class="go" href="../spectrum/">Open it in your browser →</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="more-labs">
+  <div class="wrap">
+    <h2>More labs</h2>
+    <nav class="chips" aria-label="Other labs"><a href="../wellness/">Wellness Lab</a><a href="../games/">Game Lab</a></nav>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr">2026</span> Marc Dupuis</span>
+    <span><a href="mailto:hello@sensee.ca">hello@sensee.ca</a> · Made with a lot of help from Maya.</span>
+  </div>
+</footer>
+
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>
