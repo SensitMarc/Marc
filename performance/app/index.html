@@ -109,6 +109,21 @@ input[type=text]:focus{border-color:var(--accent)}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
 @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 .pop{animation:pop .45s ease}
+
+.dcard{background:color-mix(in srgb,var(--c) 14%,var(--surface))}
+.dcard .chip{align-self:flex-start;font:800 .8rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--cin);background:var(--c);padding:5px 14px;border-radius:999px}
+.dcard p.txt{margin:0;font:700 1.3rem/1.3 var(--display)}
+.tool{text-align:left;font:inherit;cursor:pointer}
+.bov{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%)}
+.bov[hidden]{display:none}
+.bov .orbwrap{width:min(70vw,300px);height:min(70vw,300px);display:grid;place-items:center}
+.bov .orb{width:46%;height:46%;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--accent) 50%,#fff),var(--accent));box-shadow:0 0 0 18px color-mix(in srgb,var(--accent) 18%,transparent),0 0 0 42px color-mix(in srgb,var(--accent) 9%,transparent)}
+.bov .ph{font:800 clamp(1.6rem,6vw,2.2rem) var(--display);min-height:1.3em}
+.bov .left{color:var(--muted);font-weight:600;min-height:1.5em}
+.bov .opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.bov .opts button{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font:700 .95rem var(--display)}
+.bov .opts button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:transparent}
+[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.confetti{display:none}}
 </style>
@@ -189,14 +204,72 @@ function radar(cur,prev){
  s+=poly(cur,'fill="color-mix(in srgb,var(--accent) 26%,transparent)" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"');if(cur)AREAS.forEach(function(a,i){if(cur[a.k]){var p=pt(i,cur[a.k]);s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6" fill="'+a.c+'" stroke="var(--surface)" stroke-width="2"/>'}});
  return s+'</svg>'}
 
+
+var CARDS={
+ focus:[["Do","Put your phone in another room for your next 25 minutes."],["Do","Write the very first step of your main task on a sticky note."],["Notice","Count how many times you reach for a tab or app in the next ten minutes."],["Do","Close every tab you are not using right now."],["Do","Set a 15-minute timer and work on one thing only."],["Notice","Pick a task you keep avoiding. What is the smallest piece of it?"]],
+ energy:[["Do","Stand up, roll your shoulders, and take five slow breaths."],["Do","Drink a full glass of water before your next task."],["Notice","How is your energy right now, from 1 to 5? What helped or hurt it today?"],["Do","Walk for five minutes without your phone."],["Do","Eat something with protein before your hardest work."],["Do","Set a bedtime alarm for tonight, then protect it."]],
+ stress:[["Do","Breathe in for four, out for six, five times."],["Notice","Where do you feel pressure in your body right now? Soften that spot."],["Do","Write what is worrying you in one line, then one action you can take."],["Do","Before your next meeting, pause for 60 seconds and do nothing."],["Notice","What is in your control in this situation, and what is not?"],["Do","Say to yourself: I can do this one step at a time."]],
+ habits:[["Do","Shrink your hardest habit to a two-minute version and do it now."],["Do","Attach one habit to something you already do every day."],["Notice","Which habit is easiest to skip, and what usually gets in the way?"],["Do","Lay out what you need for tomorrow's habit tonight."],["Do","Tick today's habits, even the small ones."],["Do","Pick one habit to protect this week and let the others slide."]],
+ progress:[["Do","Name the one outcome that would make this week a win."],["Do","Write tomorrow's single top priority before you finish today."],["Notice","What did you move forward today, even a little?"],["Do","Cancel or shrink one commitment that is not helping your goals."],["Do","Break your biggest task into three steps and start step one."],["Do","Send the message or make the call you have been delaying."]]};
+var lastSr="";function say(t){if(t&&t!==lastSr){lastSr=t;document.getElementById("sr").textContent=t}}
+function dayNum(){var d=new Date();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+function lowestArea(){
+ var ks=Object.keys(S.weeks).sort(),last=ks.length?S.weeks[ks[ks.length-1]].r:null;
+ if(last){return AREAS.slice().sort(function(a,b){return (last[a.k]||9)-(last[b.k]||9)})[0]}
+ return AREAS[dayNum()%AREAS.length]}
+function dailyCard(){
+ var d=day(),ar=lowestArea(),list=CARDS[ar.k],i=(dayNum()+(d.cardSkip||0))%list.length,c=list[i];
+ return '<div class="card dcard" style="--c:'+ar.c+';--cin:'+ar.ci+'"><span class="chip">'+c[0]+' · '+ar.n+'</span><p class="txt">'+esc(c[1])+'</p>'+
+  '<div class="row"><button class="btn small" data-act="cdone" '+(d.card?"disabled":"")+'>'+(d.card?"Done today":"I did it")+'</button><button class="btn ghost small" data-act="cnext">Another card</button></div>'+
+  '<p class="note">'+(S.weeks&&Object.keys(S.weeks).length?'Chosen for your lowest area, '+ar.n+'.':'Save a scorecard and cards will follow your lowest area.')+'</p></div>'}
+/* breathing */
+var BP={calm:{n:"Calm",s:[["Breathe in",4],["Breathe out slowly",6]]},box:{n:"Box",s:[["Breathe in",4],["Hold",4],["Breathe out",4],["Hold",4]]},relax:{n:"4-7-8",s:[["Breathe in",4],["Hold",7],["Breathe out slowly",8]]}};
+var bpat=localStorage.getItem("pc-bpat")||"calm",bdur=+localStorage.getItem("pc-bdur")||60,bt=null,bopen=false,brun=null;
+function bEl(){return document.getElementById("bov")}
+function bBuild(){
+ var o=document.createElement("div");o.id="bov";o.className="bov";o.hidden=true;o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Breathing exercise");
+ o.innerHTML='<p class="kick">Reset</p><div class="orbwrap" aria-hidden="true"><div class="orb" id="borb"></div></div><p class="ph" id="bph"></p><p class="left" id="bleft"></p>'+
+  '<div class="opts" id="bpats" role="group" aria-label="Pattern"></div><div class="opts" id="bdurs" role="group" aria-label="Length"></div>'+
+  '<div class="row" style="justify-content:center"><button class="btn" id="bgo">Start</button><button class="btn ghost" id="bx">Close</button></div>';
+ document.body.appendChild(o);
+ o.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.id==="bx")bClose();
+  else if(b.id==="bgo")bRun();
+  else if(b.dataset.p){bpat=b.dataset.p;localStorage.setItem("pc-bpat",bpat);bOpts()}
+  else if(b.dataset.d){bdur=+b.dataset.d;localStorage.setItem("pc-bdur",bdur);bOpts()}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&bopen)bClose()})}
+function bOpts(){
+ document.getElementById("bpats").innerHTML=Object.keys(BP).map(function(k){return '<button data-p="'+k+'" aria-pressed="'+(bpat===k)+'">'+BP[k].n+'</button>'}).join("");
+ document.getElementById("bdurs").innerHTML=[60,120,180].map(function(n){return '<button data-d="'+n+'" aria-pressed="'+(bdur===n)+'">'+n/60+' min</button>'}).join("")}
+function bOpen(){
+ if(!bEl())bBuild();var o=bEl();o.hidden=false;bopen=true;document.body.style.overflow="hidden";
+ document.getElementById("bph").textContent="Ready when you are";document.getElementById("bleft").textContent="";
+ document.getElementById("borb").style.transform="";document.getElementById("bgo").textContent="Start";document.getElementById("bgo").hidden=false;
+ bOpts();document.getElementById("bgo").focus()}
+function bClose(){if(brun){clearInterval(brun);brun=null}var o=bEl();if(o)o.hidden=true;bopen=false;document.body.style.overflow="";if(tab==="today")render()}
+function bRun(){
+ var seq=BP[bpat].s,cyc=seq.reduce(function(n,x){return n+x[1]},0)*1000,t0=Date.now(),tot=bdur*1000,orb=document.getElementById("borb"),ph=document.getElementById("bph"),lf=document.getElementById("bleft"),still=matchMedia("(prefers-reduced-motion: reduce)").matches,last="";
+ document.getElementById("bgo").hidden=true;
+ if(brun)clearInterval(brun);
+ function step(){
+  var el=Date.now()-t0;if(el>=tot){clearInterval(brun);brun=null;orb.style.transform="";ph.textContent="Nicely done";lf.textContent="Notice how you feel.";var g=document.getElementById("bgo");g.textContent="Again";g.hidden=false;day().breaths=(day().breaths||0)+1;save();say("Breathing complete");return}
+  var c=el%cyc,acc=0,name=seq[0][0],pos=0,idx=0;
+  for(var i=0;i<seq.length;i++){if(c<acc+seq[i][1]*1000){name=seq[i][0];pos=(c-acc)/(seq[i][1]*1000);idx=i;break}acc+=seq[i][1]*1000}
+  var nm=seq[idx][0],sc;
+  if(/in/i.test(nm)&&!/hold/i.test(nm))sc=1+.5*pos;else if(/out/i.test(nm))sc=1.5-.5*pos;else sc=(idx>0&&/in/i.test(seq[idx-1][0]))?1.5:1;
+  if(!still)orb.style.transform="scale("+sc+")";
+  ph.textContent=nm;if(nm!==last){last=nm;say(nm)}
+  lf.textContent=Math.ceil((tot-el)/1000)+" seconds"}
+ step();brun=setInterval(step,50)}
 function weekDots(){
  var wk=weekKey(),out=[],names=["M","T","W","T","F","S","S"],today=dkey();
  for(var i=0;i<7;i++){var d=new Date(wk+"T00:00:00");d.setDate(d.getDate()+i);var k=dkey(d),r=S.days[k],lv=0;
-  if(r){if(r.done)lv++;if(S.habits.length&&S.habits.every(function(h,j){return r.hab&&r.hab[j]}))lv++;if(r.energy||r.stress)lv++}
+  if(r){if(r.done)lv++;if(S.habits.length&&S.habits.every(function(h,j){return r.hab&&r.hab[j]}))lv++;if(r.energy||r.stress||r.card||r.breaths)lv++}
   out.push({n:names[i],lv:lv,now:k===today,future:k>today})}
  return out}
 function streak(){var n=0,d=new Date();
- for(var i=0;i<60;i++){var r=S.days[dkey(d)],ok=r&&(r.done||r.energy||r.stress);
+ for(var i=0;i<60;i++){var r=S.days[dkey(d)],ok=r&&(r.done||r.energy||r.stress||r.card||r.breaths);
   if(ok)n++;else if(i>0)break;d.setDate(d.getDate()-1)}
  return n}
 function todayView(){
@@ -207,6 +280,7 @@ function todayView(){
    '<input type="text" class="prio" id="prio" maxlength="90" value="'+esc(d.prio)+'" placeholder="e.g. Finish the client proposal" aria-label="Top priority today">'+
    '<label class="chk"><input type="checkbox" data-act="pdone" '+(d.done?"checked":"")+'> Mark it done</label></div></div>';
  if(S.exp&&S.exp.wk===weekKey())h+='<div class="banner"><b>This week\'s experiment · '+esc(TIPS[S.exp.area])+'</b><p>'+esc(S.exp.text)+'</p></div>';
+ h+=dailyCard();
  var dots=weekDots();
  h+='<div class="card"><div class="row" style="justify-content:space-between"><h2>This week</h2>'+(st>0?'<span class="streak" aria-label="'+st+' day streak">'+FLAME+st+'</span>':'')+'</div><ul class="week">'+dots.map(function(x){return '<li class="'+(x.now?"now":"")+(x.future?" pre":"")+'"><span class="dot l'+x.lv+'">'+(x.lv>=3?"✓":"")+'</span>'+x.n+'</li>'}).join("")+'</ul><p class="note">Each day fills in as you set a priority, finish it, check in, and do your habits.</p></div>';
  h+='<div class="card"><h2>Habits</h2>';
@@ -220,7 +294,7 @@ function todayView(){
  h+='<div class="card"><h2>Quick check-in</h2><p class="hint">Ten seconds. 1 is low, 5 is high.</p>'+
   '<div class="ah"><span class="ic" style="--c:'+en.c+'" aria-hidden="true">'+IC.energy+'</span><b>Energy right now</b></div>'+rateBtns("energy",d.energy,en)+
   '<div class="ah" style="margin-top:8px"><span class="ic" style="--c:'+sr.c+'" aria-hidden="true">'+IC.stress+'</span><b>Stress right now</b></div>'+rateBtns("stress",d.stress,sr)+'</div>';
- h+='<div class="card"><h2>Tools</h2><div class="tools"><a class="tool" href="../../focus/">'+IC.focus+'<b>Focus block</b><span>Timed deep work'+(fb!=null?' · '+fb+' this week':'')+'</span></a><a class="tool" href="../../sensee/">'+IC.stress+'<b>Reset</b><span>Breathe, then a Sensee card</span></a></div></div>';
+ h+='<div class="card"><h2>Tools</h2><div class="tools"><a class="tool" href="../../focus/">'+IC.focus+'<b>Focus block</b><span>Timed deep work'+(fb!=null?' · '+fb+' this week':'')+'</span></a><button type="button" class="tool" data-act="breathe">'+IC.stress+'<b>Breathe</b><span>One to three minutes'+(d.breaths?' · '+d.breaths+' today':'')+'</span></button></div></div>';
  h+='<p class="note">Performance coaching, not treatment. Data stays on this device.</p>';
  return h}
 
@@ -302,7 +376,10 @@ document.addEventListener("click",function(e){
  var tb=e.target.closest("#tabs button");if(tb){tab=tb.dataset.tab;render(true);return}
  var b=e.target.closest("[data-act]");if(!b||b.tagName==="INPUT")return;
  var a=b.dataset.act,v=+b.dataset.v;
- if(a==="energy"||a==="stress"){var d=day();d[a]=v;save();render()}
+ if(a==="breathe"){bOpen()}
+ else if(a==="cdone"){day().card=true;save();render()}
+ else if(a==="cnext"){var dd=day();dd.cardSkip=(dd.cardSkip||0)+1;dd.card=false;save();render()}
+ else if(a==="energy"||a==="stress"){var d=day();d[a]=v;save();render()}
  else if(a.indexOf("sc-")===0){sdraft.r[a.slice(3)]=v;render()}
  else if(a==="savehab"){S.habits=[].map.call(document.querySelectorAll(".hin"),function(i){return i.value.trim()}).filter(Boolean);editHabits=false;save();render()}
  else if(a==="edithab"){editHabits=true;render()}
