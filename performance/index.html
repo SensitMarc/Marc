@@ -1,319 +1,213 @@
 <!DOCTYPE html>
-<html lang="en" data-deck="mind">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Performance Coach — Marc Dupuis</title>
-<meta name="description" content="A high performance coaching companion: daily check-in, weekly scorecard across five areas, one experiment at a time. Everything stays on your device.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance Coach — small edges, every day | Marc Dupuis</title>
+<meta name="description" content="Performance Coach: a daily check-in, a weekly scorecard across five areas, and one experiment at a time. Everything stays on your device.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#d9f4e8;--bg2:#c4ecdb;--surface:#fff;--ink:#12312b;--muted:#4a6b62;--line:rgba(18,49,43,.14);--accent:#ff6b4a;--on-accent:#2a0e07;--shadow:0 1px 2px rgba(18,49,43,.08),0 12px 32px rgba(18,49,43,.12);--display:"Gabarito","Trebuchet MS",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
-:root[data-deck=calm]{--bg:#e8e2fb;--bg2:#d9d0f7;--ink:#2a2350;--muted:#5b5486;--line:rgba(42,35,80,.14);--accent:#7a5cfa;--on-accent:#fff;--shadow:0 1px 2px rgba(42,35,80,.08),0 12px 32px rgba(42,35,80,.14)}
-:root[data-deck=movement]{--bg:#d8eaff;--bg2:#c2dcff;--ink:#0d2540;--muted:#43607f;--line:rgba(13,37,64,.14);--accent:#2f6bff;--on-accent:#fff;--shadow:0 1px 2px rgba(13,37,64,.08),0 12px 32px rgba(13,37,64,.14)}
-@media(prefers-color-scheme:dark){
-:root{--bg:#0f2622;--bg2:#14322c;--surface:#19372f;--ink:#e6f6f1;--muted:#9cc2b8;--line:rgba(230,246,241,.16);--accent:#ff8a6b;--on-accent:#2a0e07;--shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);color-scheme:dark}
-:root[data-deck=calm]{--bg:#1b1733;--bg2:#241f43;--surface:#2c2652;--ink:#ece8ff;--muted:#b5aee0;--line:rgba(236,232,255,.16);--accent:#a58dff;--on-accent:#1b1733}
-:root[data-deck=movement]{--bg:#0c1b2e;--bg2:#11263f;--surface:#162f4d;--ink:#e3efff;--muted:#9db8d9;--line:rgba(227,239,255,.16);--accent:#6a96ff;--on-accent:#08162a}}
+:root{--bg:#0e1020;--bg2:#161a33;--ink:#f6f1e7;--mute:#b4b9d6;--gold:#ffd166;--teal:#3ddbb0;--line:rgba(255,255,255,.12)}
 *{box-sizing:border-box}
-html,body{margin:0}
-body{background:radial-gradient(120% 70% at 50% 0%,var(--bg2) 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:400 17px/1.5 var(--body);min-height:100vh;transition:background-color .4s,color .4s}
-main{max-width:560px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:24px}
-button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:12px}
-header{display:flex;flex-direction:column;gap:12px}
-.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.pill{font:700 1rem var(--display);color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;font-size:.92rem}
-.pill:hover{border-color:var(--ink)}
-.brand{margin:0;font:700 .9rem var(--display);white-space:nowrap;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-h1{margin:0;font:800 clamp(1.9rem,8vw,2.9rem)/1.05 var(--display);letter-spacing:-.03em;text-wrap:balance}
-h1 span{color:var(--accent)}
-.lede{margin:0;color:var(--muted);max-width:40ch}
-h2{margin:0;font:800 1.2rem/1.2 var(--display)}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;background:var(--line);border-radius:18px}
-.tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;font:700 .98rem var(--display);color:var(--ink);background:transparent;border:0;border-radius:13px;padding:10px 6px;transition:background .2s}
-.tabs button svg{width:18px;height:18px;flex:none}
-.tabs button:hover{background:color-mix(in srgb,var(--surface) 55%,transparent)}
-.tabs button[aria-current=page]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.14)}
-.tabs button[aria-current=page] svg{color:var(--accent)}
-.stage{position:relative;padding:8px 0 6px}
-.stage::before,.stage::after{content:"";position:absolute;inset:22px 10px 0;border-radius:30px;background:var(--surface);opacity:.4;box-shadow:var(--shadow)}
-.stage::before{transform:rotate(-2.2deg)}
-.stage::after{transform:rotate(1.8deg);opacity:.55}
-.card{position:relative;overflow:hidden;background:var(--surface);border-radius:26px;padding:20px 22px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
-.stage .card{z-index:1;border-radius:30px;padding-bottom:26px}
-.mark{position:absolute;right:-14px;bottom:6px;width:160px;height:160px;color:var(--accent);opacity:.13;transform:rotate(-12deg);pointer-events:none}
-.mark svg{width:100%;height:100%}
-.card>*{position:relative}
-.card>.mark{position:absolute}
-.kick{margin:0;font:800 .8rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.hint{margin:0;color:var(--muted);font-size:.95rem}
-.note{margin:0;color:var(--muted);font-size:.88rem}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 24px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font:700 1.05rem var(--display);text-decoration:none;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent);transition:transform .15s}
-.btn:hover{transform:translateY(-1px)}
-.btn:active{transform:translateY(1px)}
-.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:none}
-.btn.block{width:100%}
-.btn.small{min-height:44px;padding:8px 18px;font-size:.98rem}
-.btn:disabled{opacity:.4;box-shadow:none;transform:none;cursor:default}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-label.f{display:block;font:700 .95rem var(--display);margin:10px 0 6px}
-input[type=text],textarea{width:100%;padding:13px 16px;border-radius:16px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--bg) 55%,var(--surface));min-height:50px}
-input[type=text]:focus{border-color:var(--accent)}
-.prio{font:700 1.25rem var(--display)!important;padding:16px!important}
-.chk{display:flex;gap:12px;align-items:center;min-height:50px;padding:4px 0;font-weight:600;cursor:pointer}
-.chk input{width:26px;height:26px;accent-color:var(--accent);flex:none}
-.week{display:flex;justify-content:space-between;gap:6px;margin:0;padding:0;list-style:none}
-.week li{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.85rem;color:var(--muted)}
-.week .dot{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--bg2);display:grid;place-items:center;font:700 .95rem var(--display);color:var(--ink)}
-.week .l1{background:color-mix(in srgb,var(--accent) 30%,var(--surface));border-color:transparent}
-.week .l2{background:color-mix(in srgb,var(--accent) 60%,var(--surface));border-color:transparent}
-.week .l3{background:var(--accent);border-color:transparent;color:var(--on-accent)}
-.week .now .dot{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--accent)}
-.streak{display:inline-flex;align-items:center;gap:6px;font:800 1rem var(--display);color:var(--accent)}
-.streak svg{width:20px;height:20px}
-.banner{background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-left:4px solid var(--accent);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
-.banner b{font:800 .8rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.banner p{margin:0;font-weight:600}
-.dial{display:flex;align-items:center;gap:18px}
-.dial .num{font:800 2.6rem/1 var(--display);letter-spacing:-.03em}
-.dial .num small{font:700 1rem var(--display);color:var(--muted)}
-.dial .lab{font:800 1.15rem var(--display);color:var(--accent)}
-.rate{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.rate button{min-height:50px;border-radius:14px;border:1.5px solid var(--line);background:transparent;font:800 1.1rem var(--display);transition:transform .12s}
-.rate button:hover{border-color:var(--c,var(--accent))}
-.rate button[aria-pressed=true]{background:var(--c,var(--accent));color:var(--cin,#fff);border-color:transparent;transform:scale(1.05)}
-.area{padding:14px 0;border-top:1px solid var(--line);display:grid;gap:8px}
-.area:first-of-type{border-top:0}
-.ah{display:flex;gap:12px;align-items:center}
-.ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);flex:none}
-.ic svg{width:22px;height:22px}
-.ah b{font:800 1.05rem var(--display);display:block;line-height:1.2}
-.ah small{color:var(--muted);font-size:.88rem;line-height:1.3;display:block}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tool{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--accent) 12%,transparent);border:1.5px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:20px;padding:14px;transition:transform .15s}
-.tool:hover{transform:translateY(-2px)}
-.tool svg{width:26px;height:26px;color:var(--accent)}
-.tool b{font:800 1.05rem var(--display)}
-.tool span{color:var(--muted);font-size:.88rem;line-height:1.3}
-.list{list-style:none;margin:0;padding:0}
-.list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
-.list li:first-child{border-top:0}
-.list small{color:var(--muted)}
-.chart{width:100%;height:auto;display:block}
-.chart text{fill:var(--muted);font:600 11px var(--body)}
-.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
-.confetti i{position:absolute;top:-12px;width:10px;height:14px;border-radius:3px;animation:fall 1.5s ease-in forwards}
-@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
-@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
-.pop{animation:pop .45s ease}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.confetti{display:none}}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:8px}
+header.hero{position:relative;overflow:hidden}
+.glow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.glow i{position:absolute;border-radius:50%;filter:blur(90px)}
+.glow i:nth-child(1){width:480px;height:480px;background:#ff6b4a;top:-200px;left:-120px;opacity:.22}
+.glow i:nth-child(2){width:460px;height:460px;background:#3d5afe;top:-120px;right:-160px;opacity:.28}
+nav{position:relative;display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.logo{font-family:Fredoka,sans-serif;font-weight:700;font-size:22px;text-decoration:none}
+.logo span{color:var(--gold)}
+nav a.back{color:var(--mute);text-decoration:none;font-weight:500;font-size:15px}
+nav a.back:hover{color:var(--ink)}
+.hero-in{position:relative;text-align:center;padding:48px 0 72px;max-width:760px;margin:0 auto}
+.eyebrow{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);background:rgba(61,219,176,.1);border:1px solid rgba(61,219,176,.35);padding:6px 14px;border-radius:999px}
+h1{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(40px,7vw,80px);line-height:1.04;margin:22px 0 18px;letter-spacing:-.5px}
+h1 em{font-style:normal;background:linear-gradient(90deg,#ff8a6b,#a58dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(17px,2vw,20px);color:var(--mute);margin:0 auto 32px;max-width:600px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:17px;text-decoration:none;padding:15px 26px;border-radius:14px;transition:transform .15s}
+.btn.primary{background:linear-gradient(135deg,#ff8a6b,#a58dff);color:#1b0f1f;box-shadow:0 10px 30px rgba(255,107,74,.3)}
+.btn.primary:hover{transform:translateY(-2px)}
+.btn.ghost{border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.btn.ghost:hover{background:rgba(255,255,255,.1)}
+section{padding:72px 0}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
+h2{font-family:Fredoka,sans-serif;font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 14px}
+.sub{color:var(--mute);max-width:600px;margin:0 0 36px}
+/* demo */
+.demo{--bg:#d8eaff;--bg2:#c2dcff;--ink2:#0d2540;--muted:#43607f;--accent:#2f6bff;--on:#fff;border-radius:32px;padding:28px;background:radial-gradient(120% 90% at 50% 0%,var(--bg2),var(--bg) 70%);color:var(--ink2);transition:background .4s,color .4s;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.demo[data-deck="energy"]{--bg:#e4f3d9;--bg2:#d3ebc2;--ink2:#1f3a14;--muted:#52703f;--accent:#2a7d2e;--on:#fff}
+.demo[data-deck="stress"]{--bg:#e8e2fb;--bg2:#d9d0f7;--ink2:#2a2350;--muted:#5b5486;--accent:#7a5cfa;--on:#fff}
+.demo[data-deck="habits"]{--bg:#fbf0c9;--bg2:#f6e5a8;--ink2:#3a2f0c;--muted:#766620;--accent:#a85f00;--on:#fff}
+.demo[data-deck="progress"]{--bg:#fbe5d6;--bg2:#f6d4bd;--ink2:#3b2230;--muted:#7a5565;--accent:#d9482b;--on:#fff}
+.demo[data-deck="focus"]{--bg:#d8eaff;--bg2:#c2dcff;--ink2:#0d2540;--muted:#43607f;--accent:#2f6bff;--on:#fff}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;padding:6px;background:rgba(0,0,0,.08);border-radius:18px;max-width:640px;margin:0 auto 26px}
+.tab{font:700 16px Fredoka,sans-serif;color:var(--ink2);background:transparent;border:0;border-radius:13px;padding:11px 6px;min-height:44px;cursor:pointer}
+.tab:hover{background:rgba(255,255,255,.45)}
+.tab[aria-pressed="true"]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.stage{position:relative;max-width:460px;margin:0 auto;padding:10px 0}
+.stage::before,.stage::after{content:"";position:absolute;inset:18px 10px 0;border-radius:30px;background:#fff;opacity:.6;z-index:0}
+.stage::before{transform:rotate(-2.2deg)}.stage::after{transform:rotate(1.8deg);opacity:.8}
+.card{position:relative;z-index:1;background:#fff;border-radius:30px;padding:26px 28px 30px;box-shadow:0 12px 32px rgba(0,0,0,.14);min-height:230px;display:flex;flex-direction:column;gap:14px}
+.chip{align-self:flex-start;font:700 15px Fredoka,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--on);background:var(--accent);padding:5px 14px;border-radius:999px}
+.card p{margin:0;font:600 clamp(21px,3.4vw,26px)/1.3 Fredoka,sans-serif;color:var(--ink2)}
+.more{display:block;margin:26px auto 0;font:600 17px Inter,sans-serif;color:var(--on);background:var(--accent);border:0;border-radius:14px;padding:14px 28px;min-height:48px;cursor:pointer}
+.more:hover{filter:brightness(1.08)}
+.count{text-align:center;margin:12px 0 0;font-size:14px;color:var(--muted)}
+.note{color:var(--mute);font-size:14px;margin:18px 0 0;text-align:center}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.box{background:linear-gradient(180deg,var(--bg2),#12152b);border:1px solid var(--line);border-radius:22px;padding:26px}
+.box .n{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(61,219,176,.14);color:var(--teal);font:700 18px Fredoka,sans-serif;margin-bottom:12px}
+.box h3{font-family:Fredoka,sans-serif;font-size:22px;margin:0 0 6px}
+.box p{margin:0;color:var(--mute)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+.msg{background:#fff;color:#12312b;border-radius:24px;padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.msg small{display:block;color:#4a6b62;font-weight:600;margin-bottom:8px}
+.msg p{margin:0 0 14px;font:600 20px/1.35 Fredoka,sans-serif}
+.msg .r{display:flex;gap:8px;flex-wrap:wrap}
+.msg .r span{border:1.5px solid #ff6b4a;border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px}
+ul.tick{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px;color:var(--mute)}
+ul.tick li{padding-left:28px;position:relative}
+ul.tick li::before{content:"";position:absolute;left:0;top:8px;width:14px;height:8px;border-left:3px solid var(--teal);border-bottom:3px solid var(--teal);transform:rotate(-45deg)}
+.final{text-align:center}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media(max-width:820px){.split{grid-template-columns:1fr}.demo{padding:20px 14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.demo,.btn{transition:none}}
+.rate{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:4px}
+.rate button{min-height:52px;border-radius:14px;border:1.5px solid rgba(0,0,0,.14);background:transparent;font:700 20px Fredoka,sans-serif;color:var(--ink2);cursor:pointer}
+.rate button[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:transparent}
+.q{font:600 clamp(19px,3vw,23px)/1.3 Fredoka,sans-serif;color:var(--ink2);margin:0}
+.card p.try{margin:0;font:500 17px/1.45 Inter,sans-serif;color:var(--muted)}
+.card p.try b{display:block;font:700 13px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.area{background:linear-gradient(180deg,var(--bg2),#12152b);border:1px solid var(--line);border-radius:20px;padding:20px}
+.area i{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;margin-bottom:10px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}
+.area svg{width:22px;height:22px}
+.area h3{font-family:Fredoka,sans-serif;font-size:20px;margin:0 0 4px}
+.area p{margin:0;color:var(--mute);font-size:15px}
 </style>
 </head>
 <body>
+<header class="hero">
+  <div class="glow" aria-hidden="true"><i></i><i></i></div>
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a class="logo" href="/">Marc<span>.</span>Dupuis</a>
+      <a class="back" href="/wellness/">← Wellness Lab</a>
+    </nav>
+    <div class="hero-in">
+      <span class="eyebrow">Concept · Try it now</span>
+      <h1>Small edges, <em>every day.</em></h1>
+      <p class="lede">Performance Coach is a daily check-in, a weekly scorecard across five areas, and one suggested experiment at a time. It keeps what matters in view, and everything stays on your device.</p>
+      <div class="cta">
+        <a class="btn primary" href="app/">Open the app
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn ghost" href="#try">Try a quick check</a>
+      </div>
+    </div>
+  </div>
+</header>
 <main>
-  <header>
-    <div class="toprow"><p class="brand">Performance Coach</p><a class="pill" href="../wellness/">← Wellness Lab</a></div>
-    <h1>Small edges, <span>every day.</span></h1>
-    <p class="lede" id="sub"></p>
-  </header>
-  <nav class="tabs" id="tabs" aria-label="Sections">
-    <button data-tab="today" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg>Today</button>
-    <button data-tab="score"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 5v8l-8 5-8-5V8z"/><path d="M12 8l4 2.5v3L12 16l-4-2.5v-3z"/></svg>Scorecard</button>
-    <button data-tab="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg>Review</button>
-  </nav>
-  <div id="app" tabindex="-1" style="display:flex;flex-direction:column;gap:24px"></div>
-  <p class="sr" id="sr" role="status" aria-live="polite"></p>
+<section id="try" style="padding-top:0">
+  <div class="wrap">
+    <p class="kicker">Try it</p>
+    <h2>Rate an area, get an idea</h2>
+    <p class="sub">Pick an area, score your week from 1 to 5, and see the kind of experiment the coach suggests.</p>
+    <div class="demo" id="demo" data-deck="focus">
+      <div class="tabs" role="group" aria-label="Areas"><button class="tab" data-d="focus" aria-pressed="true">Focus</button><button class="tab" data-d="energy" aria-pressed="false">Energy</button><button class="tab" data-d="stress" aria-pressed="false">Composure</button><button class="tab" data-d="habits" aria-pressed="false">Habits</button><button class="tab" data-d="progress" aria-pressed="false">Progress</button></div>
+      <div class="stage">
+        <div class="card" aria-live="polite">
+          <span class="chip" id="chip">Focus</span>
+          <p class="q" id="q"></p>
+          <div class="rate" id="rate" role="group" aria-label="Rating, 1 to 5"></div>
+          <p class="try" id="try"><b>Your experiment</b><span id="tt">Rate this area to see an idea.</span></p>
+        </div>
+      </div>
+      <button class="more" id="more" hidden>Another idea</button>
+    </div>
+    <p class="note">A taste of the real thing. The full scorecard covers all five areas, with a radar chart and weekly trends, in <a href="app/">the app</a>.</p>
+  </div>
+</section>
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="kicker">Five areas</p>
+    <h2>What a coach keeps an eye on</h2>
+    <p class="sub">Sustained performance is more than hours worked. These five areas show where the next small gain is.</p>
+    <div class="areas"><div class="area" style="--c:#4f7dff"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg></i><h3>Focus</h3><p>Give your full attention to the one thing that matters.</p></div><div class="area" style="--c:#3fae44"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></i><h3>Energy</h3><p>Sleep, movement, food and breaks that keep you going.</p></div><div class="area" style="--c:#8d73ff"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c3-6 5-6 8 0s5 6 8 0 3-3 4-3"/></svg></i><h3>Composure</h3><p>Stay steady when the pressure is on.</p></div><div class="area" style="--c:#f0a020"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/><path d="M8 12l3 3 5-6"/></svg></i><h3>Habits</h3><p>Small routines you can actually keep.</p></div><div class="area" style="--c:#ff6b4a"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></i><h3>Progress</h3><p>Real movement on your top goals.</p></div></div>
+  </div>
+</section>
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="kicker">How it works</p>
+    <h2>A few minutes a day, a few more each week</h2>
+    <div class="grid3" style="margin-top:28px">
+      <div class="box"><div class="n">1</div><h3>Check in daily</h3><p>Name your top priority, tick your habits and rate your energy and stress. About ten seconds.</p></div>
+      <div class="box"><div class="n">2</div><h3>Score your week</h3><p>Rate the five areas, note one win, and see your shape on a radar chart against last week.</p></div>
+      <div class="box"><div class="n">3</div><h3>Try one experiment</h3><p>Your lowest area gets one small change to test. Change one thing, not five.</p></div>
+    </div>
+  </div>
+</section>
+<section style="padding-top:0">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">For coaches and clients</p>
+      <h2>Made for the check-in conversation</h2>
+      <p class="sub" style="margin-bottom:0">A shared weekly scorecard gives a coach and client something concrete to talk about.</p>
+      <ul class="tick">
+        <li>Copy a plain-text weekly summary to send to your coach.</li>
+        <li>Built-in focus timer and a breathing reset.</li>
+        <li>No account. Your data stays in your browser, and you can export or delete it any time.</li>
+      </ul>
+    </div>
+    <div class="msg" aria-hidden="true">
+      <small>Weekly summary</small>
+      <p>Focus 3 · Energy 4 · Composure 2 · Habits 4 · Progress 3</p>
+      <div class="r"><span>Win: closed a big task</span><span>Next: lift composure</span></div>
+    </div>
+  </div>
+</section>
+<section class="final" style="padding-top:0">
+  <div class="wrap">
+    <h2>Ready for your first check-in?</h2>
+    <p class="sub" style="margin:0 auto 28px">It takes about ten seconds.</p>
+    <a class="btn primary" href="app/">Open Performance Coach</a>
+    <p class="note">Performance coaching, not treatment.</p>
+  </div>
+</section>
 </main>
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr">2026</span> Marc Dupuis</span>
+    <span><a href="/wellness/">Wellness Lab</a> · <a href="/">All labs</a></span>
+  </div>
+</footer>
 <script>
-(function(){
-"use strict";
-var $=function(s){return document.querySelector(s)};
-var LS="pc-v1";
-var IC={
- focus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg>',
- energy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
- stress:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c3-6 5-6 8 0s5 6 8 0 3-3 4-3"/></svg>',
- habits:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/><path d="M8 12l3 3 5-6"/></svg>',
- progress:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>'};
-var AREAS=[
- {k:"focus",n:"Focus",c:"#4f7dff",ci:"#fff",q:"How well did I give my full attention to the work that matters?"},
- {k:"energy",n:"Energy",c:"#3fae44",ci:"#fff",q:"Sleep, movement, food and breaks: how well did I recover?"},
- {k:"stress",n:"Composure",c:"#8d73ff",ci:"#fff",q:"How well did I stay steady under pressure?"},
- {k:"habits",n:"Habits",c:"#f0a020",ci:"#2a1d03",q:"How consistent were my routines?"},
- {k:"progress",n:"Progress",c:"#ff6b4a",ci:"#2a0e07",q:"How far did I move my top goals forward?"}];
-var MARK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>';
-var FLAME='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 6 5 11a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg>';
-var EXP={
- focus:["Put your phone in another room for your first work block each day.","Write the first physical step of your main task before you start it.","Do one 50-minute block before checking messages."],
- energy:["Set a fixed shutdown time and a bedtime alarm, and keep both for five days.","Take a 5-minute walk after every long block.","Drink a glass of water and eat something before your hardest work."],
- stress:["Before any high-pressure moment, take five slow breaths, longer on the way out.","Write down what is worrying you for two minutes, then pick one action.","Add a 60-second reset between meetings."],
- habits:["Shrink your weakest habit to a two-minute version and attach it to something you already do.","Do your key habit at the same time every day for a week.","Track only one habit this week and skip the rest."],
- progress:["Choose one outcome for the week and put its first step on tomorrow's list.","End each day by naming tomorrow's single top priority.","Cancel or shrink one commitment that isn't moving your goal."]};
-var TIPS={energy:"Energy",stress:"Composure",focus:"Focus",habits:"Habits",progress:"Progress"};
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function pad(n){return n<10?"0"+n:""+n}
-function dkey(d){d=d||new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
-function weekKey(d){d=d||new Date();var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);return dkey(x)}
-function load(){var d={habits:[],days:{},weeks:{},exp:null};
- try{var o=JSON.parse(localStorage.getItem(LS));if(o&&typeof o==="object")for(var k in d)if(o[k]!==undefined)d[k]=o[k]}catch(e){}
- return d}
-var S=load(),tab="today",editHabits=false,sdraft=null;
-function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-function day(k){k=k||dkey();return S.days[k]||(S.days[k]={prio:"",done:false,energy:0,stress:0,hab:{}})}
-function focusBlocksThisWeek(){
- try{var o=JSON.parse(localStorage.getItem("fc-v1"));if(!o||!o.sessions)return null;var w=weekKey();
-  return o.sessions.filter(function(s){return s.day>=w}).length}catch(e){return null}}
-function habitRate(wk){
- if(!S.habits.length)return null;var start=new Date(wk+"T00:00:00"),done=0,tot=0;
- for(var i=0;i<7;i++){var d=new Date(start);d.setDate(d.getDate()+i);if(d>new Date())break;var r=S.days[dkey(d)];tot+=S.habits.length;if(r)S.habits.forEach(function(h,j){if(r.hab&&r.hab[j])done++})}
- return tot?done/tot:null}
-function avgDay(wk,f){var start=new Date(wk+"T00:00:00"),a=[];
- for(var i=0;i<7;i++){var d=new Date(start);d.setDate(d.getDate()+i);var r=S.days[dkey(d)];if(r&&r[f])a.push(r[f])}
- return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
-function prevWeek(wk){var d=new Date(wk+"T00:00:00");d.setDate(d.getDate()-7);return dkey(d)}
-function rateBtns(name,val,ar){var h='<div class="rate" role="group" aria-label="'+name+' rating, 1 to 5"'+(ar?' style="--c:'+ar.c+';--cin:'+ar.ci+'"':'')+'>';for(var i=1;i<=5;i++)h+='<button type="button" data-act="'+name+'" data-v="'+i+'" aria-pressed="'+(val===i)+'">'+i+'</button>';return h+'</div>'}
-
-/* radar */
-function radar(cur,prev){
- var W=300,C=150,R=100,n=AREAS.length;
- function pt(i,v){var a=-Math.PI/2+i*2*Math.PI/n;return[C+Math.cos(a)*R*v/5,C+Math.sin(a)*R*v/5]}
- var s='<svg class="chart" viewBox="0 0 '+W+' '+W+'" role="img" aria-label="Scorecard: '+AREAS.map(function(a){return a.n+" "+(cur&&cur[a.k]||"not rated")}).join(", ")+'">';
- for(var g=1;g<=5;g++){s+='<polygon fill="none" stroke="var(--line)" points="'+AREAS.map(function(a,i){return pt(i,g).join(",")}).join(" ")+'"/>'}
- AREAS.forEach(function(a,i){var p=pt(i,5),l=pt(i,6.1);s+='<line x1="'+C+'" y1="'+C+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="var(--line)"/><text x="'+l[0]+'" y="'+(l[1]+4)+'" text-anchor="middle">'+a.n+'</text>'});
- function poly(d,style){if(!d)return"";return '<polygon points="'+AREAS.map(function(a,i){return pt(i,d[a.k]||0).join(",")}).join(" ")+'" '+style+'/>'}
- s+=poly(prev,'fill="none" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="2"');
- s+=poly(cur,'fill="color-mix(in srgb,var(--accent) 26%,transparent)" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"');if(cur)AREAS.forEach(function(a,i){if(cur[a.k]){var p=pt(i,cur[a.k]);s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6" fill="'+a.c+'" stroke="var(--surface)" stroke-width="2"/>'}});
- return s+'</svg>'}
-
-function weekDots(){
- var wk=weekKey(),out=[],names=["M","T","W","T","F","S","S"],today=dkey();
- for(var i=0;i<7;i++){var d=new Date(wk+"T00:00:00");d.setDate(d.getDate()+i);var k=dkey(d),r=S.days[k],lv=0;
-  if(r){if(r.done)lv++;if(S.habits.length&&S.habits.every(function(h,j){return r.hab&&r.hab[j]}))lv++;if(r.energy||r.stress)lv++}
-  out.push({n:names[i],lv:lv,now:k===today,future:k>today})}
- return out}
-function streak(){var n=0,d=new Date();
- for(var i=0;i<60;i++){var r=S.days[dkey(d)],ok=r&&(r.done||r.energy||r.stress);
-  if(ok)n++;else if(i>0)break;d.setDate(d.getDate()-1)}
- return n}
-function todayView(){
- var d=day(),h="",fb=focusBlocksThisWeek(),st=streak();
- $("#sub").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+(st>1?" · "+st+"-day streak":"");
- h+='<div class="stage"><div class="card"><div class="mark" aria-hidden="true">'+MARK+'</div>'+
-   '<p class="kick">Top priority today</p><p class="hint">If you only finish one thing, what is it?</p>'+
-   '<input type="text" class="prio" id="prio" maxlength="90" value="'+esc(d.prio)+'" placeholder="e.g. Finish the client proposal" aria-label="Top priority today">'+
-   '<label class="chk"><input type="checkbox" data-act="pdone" '+(d.done?"checked":"")+'> Mark it done</label></div></div>';
- if(S.exp&&S.exp.wk===weekKey())h+='<div class="banner"><b>This week\'s experiment · '+esc(TIPS[S.exp.area])+'</b><p>'+esc(S.exp.text)+'</p></div>';
- var dots=weekDots();
- h+='<div class="card"><div class="row" style="justify-content:space-between"><h2>This week</h2>'+(st>0?'<span class="streak" aria-label="'+st+' day streak">'+FLAME+st+'</span>':'')+'</div><ul class="week">'+dots.map(function(x){return '<li class="'+(x.now?"now":"")+(x.future?" pre":"")+'"><span class="dot l'+x.lv+'">'+(x.lv>=3?"✓":"")+'</span>'+x.n+'</li>'}).join("")+'</ul><p class="note">Each day fills in as you set a priority, finish it, check in, and do your habits.</p></div>';
- h+='<div class="card"><h2>Habits</h2>';
- if(!S.habits.length||editHabits){
-  h+='<p class="hint">Choose up to three routines to track daily.</p>';
-  for(var i=0;i<3;i++)h+='<input type="text" class="hin" maxlength="40" aria-label="Habit '+(i+1)+'" value="'+esc(S.habits[i]||"")+'" placeholder="Habit '+(i+1)+(i===0?" (e.g. Morning walk)":"")+'">';
-  h+='<div><button class="btn small" data-act="savehab">Save habits</button></div>'}
- else{S.habits.forEach(function(x,i){h+='<label class="chk"><input type="checkbox" data-act="hab" data-i="'+i+'" '+(d.hab[i]?"checked":"")+'> '+esc(x)+'</label>'});h+='<div><button class="btn ghost small" data-act="edithab">Edit habits</button></div>'}
- h+='</div>';
- var en=AREAS[1],sr=AREAS[2];
- h+='<div class="card"><h2>Quick check-in</h2><p class="hint">Ten seconds. 1 is low, 5 is high.</p>'+
-  '<div class="ah"><span class="ic" style="--c:'+en.c+'" aria-hidden="true">'+IC.energy+'</span><b>Energy right now</b></div>'+rateBtns("energy",d.energy,en)+
-  '<div class="ah" style="margin-top:8px"><span class="ic" style="--c:'+sr.c+'" aria-hidden="true">'+IC.stress+'</span><b>Stress right now</b></div>'+rateBtns("stress",d.stress,sr)+'</div>';
- h+='<div class="card"><h2>Tools</h2><div class="tools"><a class="tool" href="../focus/">'+IC.focus+'<b>Focus block</b><span>Timed deep work'+(fb!=null?' · '+fb+' this week':'')+'</span></a><a class="tool" href="../sensee/">'+IC.stress+'<b>Reset</b><span>Breathe, then a Sensee card</span></a></div></div>';
- h+='<p class="note">Performance coaching, not treatment. Data stays on this device.</p>';
- return h}
-
-function band(a){return a<2.5?"Rebuilding week":a<3.5?"Steady week":a<4.3?"Strong week":"Peak week"}
-function scoreView(){
- var wk=weekKey();$("#sub").textContent="Week of "+new Date(wk+"T00:00:00").toLocaleDateString(undefined,{month:"long",day:"numeric"});
- var cur=S.weeks[wk]||{r:{},win:"",next:""},pv=S.weeks[prevWeek(wk)];
- if(!sdraft||sdraft.wk!==wk)sdraft={wk:wk,r:JSON.parse(JSON.stringify(cur.r||{})),win:cur.win||"",next:cur.next||""};
- var ae=avgDay(wk,"energy"),as=avgDay(wk,"stress"),hr=habitRate(wk),fb=focusBlocksThisWeek(),pr=0,pt=0;
- for(var i=0;i<7;i++){var d=new Date(wk+"T00:00:00");d.setDate(d.getDate()+i);var r=S.days[dkey(d)];if(r&&r.prio){pt++;if(r.done)pr++}}
- var facts=[];
- if(fb!=null)facts.push(fb+" focus block"+(fb===1?"":"s")+" completed");
- if(ae!=null)facts.push("average energy "+ae.toFixed(1)+"/5");
- if(as!=null)facts.push("average stress "+as.toFixed(1)+"/5");
- if(hr!=null)facts.push("habits "+Math.round(hr*100)+"% done");
- if(pt)facts.push("top priority done on "+pr+" of "+pt+" day"+(pt===1?"":"s"));
- var rated=AREAS.filter(function(a){return sdraft.r[a.k]}),avg=rated.length?rated.reduce(function(n,a){return n+sdraft.r[a.k]},0)/rated.length:0;
- var h='<div class="stage"><div class="card"><div class="mark" aria-hidden="true">'+MARK+'</div><p class="kick">Your scorecard</p>'+radar(sdraft.r,pv&&pv.r)+
-  '<div class="dial"><span class="num" id="avg">'+(rated.length?avg.toFixed(1):"–")+'<small> / 5</small></span><span class="lab">'+(rated.length===5?band(avg):rated.length?(5-rated.length)+" to rate":"Rate the five areas")+'</span></div>'+
-  (pv?'<p class="note">Dashed line: last week</p>':'')+'</div></div>';
- if(facts.length)h+='<div class="card"><h2>What the week shows</h2><p class="hint">'+esc(facts.join(" · "))+'</p></div>';
- h+='<div class="card"><h2>Rate your week</h2>';
- AREAS.forEach(function(a){h+='<div class="area"><div class="ah"><span class="ic" style="--c:'+a.c+'" aria-hidden="true">'+IC[a.k]+'</span><span><b>'+a.n+'</b><small>'+a.q+'</small></span></div>'+rateBtns("sc-"+a.k,sdraft.r[a.k]||0,a)+'</div>'});
- h+='<label class="f" for="win">One win this week</label><input type="text" id="win" maxlength="100" value="'+esc(sdraft.win)+'">'+
-    '<label class="f" for="next">Next week, I will focus on</label><input type="text" id="next" maxlength="100" value="'+esc(sdraft.next)+'">'+
-    '<div style="margin-top:14px"><button class="btn block" data-act="savescore" '+(rated.length===5?"":"disabled")+'>Save scorecard</button></div></div>';
- var saved=S.weeks[wk];
- if(saved){var low=AREAS.slice().sort(function(a,b){return (saved.r[a.k]||9)-(saved.r[b.k]||9)})[0],n=Object.keys(S.weeks).length,tips=EXP[low.k],tip=tips[(n-1)%tips.length];
-  h+='<div class="card"><p class="kick">Suggested experiment</p><h2>Lift your '+low.n+'</h2><p class="hint">Lowest area this week ('+saved.r[low.k]+'/5). Change one thing, not five.</p><div class="banner"><p>'+esc(tip)+'</p></div><div><button class="btn small" data-act="tryexp" data-area="'+low.k+'" data-t="'+(n-1)%tips.length+'">'+(S.exp&&S.exp.wk===wk&&S.exp.text===tip?"Added to Today":"Try this next")+'</button></div></div>'}
- return h}
-
-function reviewView(){
- $("#sub").textContent="Trends and your coach summary.";
- var keys=Object.keys(S.weeks).sort(),h="";
- if(!keys.length)return '<div class="stage"><div class="card"><div class="mark" aria-hidden="true">'+MARK+'</div><h2>No reviews yet</h2><p class="hint">Save your first weekly scorecard to start tracking trends. Each week adds a bar here.</p></div></div>';
- var last=keys.slice(-8),W=520,H=190,L=26,B=26,T=10,bw=(W-L)/last.length;
- var svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Average score for each saved week">';
- for(var v=0;v<=5;v++){var y=T+(H-T-B)*(1-v/5);svg+='<line x1="'+L+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="4" y="'+(y+4)+'">'+v+'</text>'}
- last.forEach(function(k,i){var r=S.weeks[k].r,a=AREAS.reduce(function(n,x){return n+(r[x.k]||0)},0)/AREAS.length,bh=(H-T-B)*a/5,x=L+i*bw+bw*.2;
-  svg+='<rect x="'+x+'" y="'+(H-B-bh)+'" width="'+bw*.6+'" height="'+bh+'" rx="8" fill="var(--accent)"><title>'+k+': '+a.toFixed(1)+'</title></rect><text x="'+(L+i*bw+bw/2)+'" y="'+(H-8)+'" text-anchor="middle">'+new Date(k+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})+'</text>'});
- svg+='</svg>';
- h+='<div class="stage"><div class="card"><div class="mark" aria-hidden="true">'+MARK+'</div><p class="kick">Average score by week</p>'+svg+'</div></div>';
- var first=S.weeks[keys[0]].r,lastR=S.weeks[keys[keys.length-1]].r;
- if(keys.length>1){h+='<div class="card"><h2>Change since your first week</h2><ul class="list">'+AREAS.map(function(a){var df=(lastR[a.k]||0)-(first[a.k]||0);return '<li><span class="ah"><span class="ic" style="--c:'+a.c+'" aria-hidden="true">'+IC[a.k]+'</span><b>'+a.n+'</b></span><b style="font:800 1.2rem var(--display);color:'+(df>0?"#3fae44":df<0?"#e5484d":"var(--muted)")+'">'+(df>0?"+":"")+df+'</b></li>'}).join("")+'</ul></div>'}
- h+='<div class="card"><h2>Recent wins</h2><ul class="list">'+keys.slice(-5).reverse().map(function(k){var w=S.weeks[k];return '<li><span>'+(esc(w.win)||'<small>No win noted</small>')+'<br><small>Week of '+new Date(k+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})+'</small></span></li>'}).join("")+'</ul></div>';
- h+='<div class="card"><h2>Share with your coach</h2><p class="hint">Copy a plain-text summary of this week to send by email or message.</p><div class="row"><button class="btn small" data-act="copy">Copy summary</button><button class="btn ghost small" data-act="export">Download data</button><button class="btn ghost small" data-act="reset" id="rst">Delete everything</button></div><p class="note" id="dmsg" aria-live="polite"></p></div>';
- return h}
-
-function summary(){
- var wk=weekKey(),w=S.weeks[wk]||S.weeks[Object.keys(S.weeks).sort().pop()],k=S.weeks[wk]?wk:Object.keys(S.weeks).sort().pop();
- if(!w)return"";var t="Weekly performance summary, week of "+k+"\n";
- AREAS.forEach(function(a){t+=a.n+": "+(w.r[a.k]||"-")+"/5\n"});
- if(w.win)t+="Win: "+w.win+"\n";if(w.next)t+="Next week's focus: "+w.next+"\n";
- var fb=focusBlocksThisWeek();if(fb!=null&&k===wk)t+="Focus blocks completed: "+fb+"\n";
- return t}
-
-var DECK={today:"mind",score:"calm",review:"movement"};
-function confetti(){
- if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- var c=document.createElement("div");c.className="confetti";
- var cols=AREAS.map(function(a){return a.c});
- for(var i=0;i<46;i++){var p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[i%5];p.style.animationDelay=Math.random()*.4+"s";p.style.transform="rotate("+Math.random()*360+"deg)";c.appendChild(p)}
- document.body.appendChild(c);setTimeout(function(){c.remove()},2400)}
-function render(top){
- document.documentElement.dataset.deck=DECK[tab];
- var a=$("#app"),h=tab==="today"?todayView():tab==="score"?scoreView():reviewView();
- [].forEach.call(document.querySelectorAll("#tabs button"),function(b){b.dataset.tab===tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
- a.innerHTML=h;if(top){a.focus({preventScroll:true});window.scrollTo(0,0)}}
-document.addEventListener("input",function(e){
- var t=e.target;
- if(t.id==="prio"){day().prio=t.value;save()}
- if(t.id==="win"&&sdraft)sdraft.win=t.value;
- if(t.id==="next"&&sdraft)sdraft.next=t.value});
-document.addEventListener("change",function(e){
- var t=e.target,a=t.dataset&&t.dataset.act;
- if(a==="pdone"){day().done=t.checked;save()}
- if(a==="hab"){day().hab[t.dataset.i]=t.checked;save()}});
-document.addEventListener("click",function(e){
- var tb=e.target.closest("#tabs button");if(tb){tab=tb.dataset.tab;render(true);return}
- var b=e.target.closest("[data-act]");if(!b||b.tagName==="INPUT")return;
- var a=b.dataset.act,v=+b.dataset.v;
- if(a==="energy"||a==="stress"){var d=day();d[a]=v;save();render()}
- else if(a.indexOf("sc-")===0){sdraft.r[a.slice(3)]=v;render()}
- else if(a==="savehab"){S.habits=[].map.call(document.querySelectorAll(".hin"),function(i){return i.value.trim()}).filter(Boolean);editHabits=false;save();render()}
- else if(a==="edithab"){editHabits=true;render()}
- else if(a==="savescore"){S.weeks[sdraft.wk]={r:sdraft.r,win:sdraft.win.trim(),next:sdraft.next.trim(),at:Date.now()};save();render(true);confetti()}
- else if(a==="tryexp"){S.exp={wk:weekKey(),area:b.dataset.area,text:EXP[b.dataset.area][+b.dataset.t]};save();render()}
- else if(a==="copy"){var t=summary(),m=$("#dmsg");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){m.textContent="Copied."}).catch(function(){m.textContent=t})}
- else if(a==="export"){var bl=new Blob([JSON.stringify(S,null,2)],{type:"application/json"}),u=URL.createObjectURL(bl),l=document.createElement("a");l.href=u;l.download="performance-coach-data.json";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1500);$("#dmsg").textContent="Downloaded."}
- else if(a==="reset"){if(b.dataset.arm){try{localStorage.removeItem(LS)}catch(x){}S=load();sdraft=null;tab="today";render(true)}else{b.dataset.arm="1";b.textContent="Tap again to delete";setTimeout(function(){if(b.isConnected){delete b.dataset.arm;b.textContent="Delete everything"}},3500)}}
-});
-render();
-})();
+document.getElementById('yr').textContent=new Date().getFullYear();
+var AREAS={
+ focus:{n:"Focus",q:"How well did you give your full attention to the work that matters?",t:["Put your phone in another room for your first work block each day.","Write the first physical step of your main task before you start it.","Do one 50-minute block before checking messages."]},
+ energy:{n:"Energy",q:"Sleep, movement, food and breaks: how well did you recover?",t:["Set a fixed shutdown time and a bedtime alarm, and keep both for five days.","Take a 5-minute walk after every long block.","Drink a glass of water and eat something before your hardest work."]},
+ stress:{n:"Composure",q:"How well did you stay steady under pressure?",t:["Before any high-pressure moment, take five slow breaths, longer on the way out.","Write down what is worrying you for two minutes, then pick one action.","Add a 60-second reset between meetings."]},
+ habits:{n:"Habits",q:"How consistent were your routines?",t:["Shrink your weakest habit to a two-minute version and attach it to something you already do.","Do your key habit at the same time every day for a week.","Track only one habit this week and skip the rest."]},
+ progress:{n:"Progress",q:"How far did you move your top goals forward?",t:["Choose one outcome for the week and put its first step on tomorrow's list.","End each day by naming tomorrow's single top priority.","Cancel or shrink one commitment that isn't moving your goal."]}};
+var demo=document.getElementById('demo'),deck='focus',score=0,i=0;
+var chip=document.getElementById('chip'),q=document.getElementById('q'),rate=document.getElementById('rate'),tt=document.getElementById('tt'),more=document.getElementById('more');
+function draw(){
+ var a=AREAS[deck];chip.textContent=a.n;q.textContent=a.q;
+ rate.innerHTML=[1,2,3,4,5].map(function(n){return '<button type="button" data-v="'+n+'" aria-pressed="'+(score===n)+'">'+n+'</button>'}).join('');
+ if(score){var tips=a.t;tt.textContent=(score>=4?"Strong. Protect it: ":"Worth a small change: ")+tips[i%tips.length];more.hidden=false}
+ else{tt.textContent="Rate this area to see an idea.";more.hidden=true}}
+document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){deck=b.dataset.d;score=0;i=0;demo.dataset.deck=deck;document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});draw()})});
+rate.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;score=+b.dataset.v;i=0;draw()});
+more.addEventListener('click',function(){i++;draw()});
+draw();
 </script>
 </body>
 </html>
