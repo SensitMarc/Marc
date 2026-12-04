@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Focus Coach — Marc Dupuis</title>
+<meta name="description" content="A focus coaching loop: set a goal, plan one task, do a timed block, reflect, and review your week. Everything stays on your device.">
+<meta name="theme-color" content="#0c1220">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c1220;--card:#141c2f;--card2:#1b2540;--ink:#eef2fb;--mute:#9aa7c4;--acc:#5eead4;--acc-ink:#06201c;--gold:#ffd166;--warn:#ff8a8a;--line:rgba(255,255,255,.11);--r:20px}
+@media(prefers-color-scheme:light){:root{--bg:#f3f6fb;--card:#fff;--card2:#eaf0fa;--ink:#121a2c;--mute:#55627f;--acc:#0f9d8a;--acc-ink:#fff;--gold:#a8700f;--warn:#c0392b;--line:rgba(18,26,44,.14)}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:10px}
+.wrap{max-width:560px;margin:0 auto;padding:18px 18px 8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.top a{color:var(--mute);text-decoration:none;font-weight:500;font-size:14px}
+.top a:hover{color:var(--ink)}
+.kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:600;margin:0}
+h1{font-size:30px;line-height:1.1;margin:2px 0 4px}
+.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:0 0 14px}
+.card h2{font-size:20px;margin-bottom:4px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.center{text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 22px;border-radius:14px;border:0;background:var(--acc);color:var(--acc-ink);font-weight:700;font-size:17px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.block{width:100%}
+.btn.small{min-height:44px;padding:8px 16px;font-size:15px}
+.linkbtn{background:none;border:0;color:var(--mute);text-decoration:underline;padding:10px 6px;min-height:44px}
+label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+input[type=text],textarea,select{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card2);min-height:48px}
+textarea{min-height:76px;resize:vertical}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button,.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ringwrap{display:grid;place-items:center;position:relative;margin:4px auto 10px}
+.ringwrap .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ringwrap b{font:700 40px/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.ringwrap span{display:block;color:var(--mute);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font:700 24px/1.15 Fredoka,sans-serif}
+.stat span{color:var(--mute);font-size:13px}
+.banner{background:color-mix(in srgb,var(--gold) 14%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.banner b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list small{color:var(--mute)}
+.park{margin:10px 0 0;padding-left:20px;color:var(--mute)}
+.orb{width:120px;height:120px;border-radius:50%;margin:18px auto;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--acc) 55%,#fff),var(--acc));box-shadow:0 0 0 16px color-mix(in srgb,var(--acc) 16%,transparent),0 0 0 36px color-mix(in srgb,var(--acc) 8%,transparent)}
+.big{font:700 22px/1.3 Fredoka,sans-serif}
+.task{font:600 20px/1.3 Fredoka,sans-serif;margin:6px 0 2px}
+.cue{color:var(--mute);margin:0 0 6px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;max-width:180px;min-height:52px;background:none;border:0;border-radius:14px;color:var(--mute);font-weight:600;font-size:15px}
+.tabs button[aria-current=page]{background:var(--card2);color:var(--ink)}
+.rate{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.rate button{min-height:64px;border-radius:14px;border:1.5px solid var(--line);background:transparent;font-weight:700;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.rate button small{font:500 11px/1.1 Inter,sans-serif;color:var(--mute)}
+.rate button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.rate button[aria-pressed=true] small{color:var(--acc-ink)}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--mute);font-size:11px}
+.bar{fill:var(--acc)}
+.note{color:var(--mute);font-size:13px;margin:6px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../wellness/">← Wellness Lab</a><span class="kick">Concept</span></div>
+  <h1>Focus Coach</h1>
+  <p class="sub" id="sub">A simple loop to build deeper focus, one block at a time.</p>
+  <main id="app" tabindex="-1" aria-live="off"></main>
+  <p class="sr" id="sr" role="status" aria-live="polite"></p>
+  <noscript><p class="card">Focus Coach needs JavaScript to run.</p></noscript>
+</div>
+<nav class="tabs" id="tabs" aria-label="Sections">
+  <button data-tab="today" aria-current="page">Today</button>
+  <button data-tab="week">Week</button>
+  <button data-tab="goal">Goal</button>
+</nav>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var LS="fc-v1", SPEED=Number(new URLSearchParams(location.search).get("speed"))||1, MIN=60000/SPEED;
+var TEMPLATES=[
+  {text:"Two deep focus blocks a day",target:2,len:50},
+  {text:"Three shorter focus blocks a day",target:3,len:25},
+  {text:"One protected block before noon",target:1,len:50}
+];
+var DISTR=["Phone","Noise","People","Tired","Worry","Hunger or thirst","Unclear task","Other"];
+var RATE=[["1","Scattered"],["2","Drifting"],["3","Okay"],["4","Focused"],["5","Locked in"]];
+var BREAKS=["Stand up and stretch your arms overhead.","Drink a glass of water.","Look at something far away for twenty seconds.","Take a short walk, even just to the next room.","Roll your shoulders and shake out your hands.","Take five slow breaths, longer on the way out."];
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function pad(n){return n<10?"0"+n:""+n}
+function dkey(d){d=d||new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function fmt(ms){var s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+pad(s%60)}
+function mins(ms){return Math.round(ms/MIN)}
+
+/* ---------- state (kept on this device only) ---------- */
+function load(){
+  var d={goal:null,sessions:[],active:null,exp:null,sound:true};
+  try{var o=JSON.parse(localStorage.getItem(LS));if(o&&typeof o==="object")for(var k in d)if(o[k]!==undefined)d[k]=o[k]}catch(e){}
+  if(!Array.isArray(d.sessions))d.sessions=[];
+  return d}
+var S=load();
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+
+var tab="today", flow="home", draft={task:"",cue:"",len:0}, tick=null, wl=null, audio=null, breakEnd=0, lastSr="";
+
+/* ---------- small helpers ---------- */
+function ring(pct,size,stroke,color){
+  var r=(size-stroke)/2,c=2*Math.PI*r;pct=Math.max(0,Math.min(1,pct));
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" aria-hidden="true" style="transform:rotate(-90deg)"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="var(--card2)" stroke-width="'+stroke+'"/><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="'+stroke+'" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+c*(1-pct)+'"/></svg>'}
+function say(t){if(t&&t!==lastSr){lastSr=t;$("#sr").textContent=t}}
+function chime(){
+  if(S.sound===false)return;
+  try{if(navigator.vibrate)navigator.vibrate([160,80,160])}catch(e){}
+  try{var a=audio;if(!a)return;[523.25,659.25].forEach(function(f,i){var o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+i*.28);g.gain.linearRampToValueAtTime(.16,a.currentTime+i*.28+.05);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+i*.28+.9);o.connect(g);g.connect(a.destination);o.start(a.currentTime+i*.28);o.stop(a.currentTime+i*.28+1)})}catch(e){}}
+function wakeOn(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}catch(e){}}
+function wakeOff(){try{if(wl){wl.release();wl=null}}catch(e){}}
+function stopTick(){if(tick){clearInterval(tick);tick=null}}
+
+/* ---------- derived data ---------- */
+function sessionsOn(key){return S.sessions.filter(function(s){return s.day===key})}
+function todayStats(){var a=sessionsOn(dkey());return{blocks:a.length,ms:a.reduce(function(n,s){return n+s.ms},0)}}
+function lastDays(n){var out=[];for(var i=n-1;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);out.push({key:dkey(d),d:d})}return out}
+function suggestion(){
+  var cut=dkey(new Date(Date.now()-14*864e5)),a=S.sessions.filter(function(s){return s.day>=cut});
+  if(!a.length)return null;
+  if(a.length<3)return{text:"Do a few more blocks and I'll have something useful to suggest. Three is enough to start."};
+  var avg=a.reduce(function(n,s){return n+s.rating},0)/a.length,cnt={};
+  a.forEach(function(s){(s.distr||[]).forEach(function(d){cnt[d]=(cnt[d]||0)+1})});
+  var top=Object.keys(cnt).sort(function(x,y){return cnt[y]-cnt[x]})[0];
+  if(top&&cnt[top]/a.length>=.3){
+    var m={"Phone":"Phone: put it in another room, or on Do Not Disturb, before you press Start.","Noise":"Noise: try headphones with steady sound, or move to a quieter spot for your next block.","People":"People: tell them your block times, or use a visible signal like closing the door.","Tired":"Tiredness: schedule your hardest task right after your best-rested hours, and protect tonight's sleep.","Worry":"Worry: before each block, spend two minutes writing every worry down, then use the parking lot during the block.","Hunger or thirst":"Hunger or thirst: have water and a small snack ready before you start.","Unclear task":"Unclear task: before starting, write the very first physical step in your task, for example 'open the draft and write the first paragraph'.","Other":"Review your notes for the common thread and pick one small change to try."};
+    return{text:m[top]||m.Other,why:top+" came up in "+cnt[top]+" of "+a.length+" blocks."}}
+  var am=a.filter(function(s){return s.hour<12}),pm=a.filter(function(s){return s.hour>=12});
+  if(am.length>=2&&pm.length>=2){
+    var ra=am.reduce(function(n,s){return n+s.rating},0)/am.length,rp=pm.reduce(function(n,s){return n+s.rating},0)/pm.length;
+    if(Math.abs(ra-rp)>=.7)return{text:ra>rp?"Mornings work better for you. Put your hardest task in your first block.":"Afternoons work better for you. Keep mornings for lighter work and plan your hardest task after lunch.",why:"Average focus "+ra.toFixed(1)+" in the morning and "+rp.toFixed(1)+" in the afternoon."}}
+  var s25=a.filter(function(s){return s.len<=30}),s50=a.filter(function(s){return s.len>=45});
+  if(s25.length>=2&&s50.length>=2){
+    var r25=s25.reduce(function(n,s){return n+s.rating},0)/s25.length,r50=s50.reduce(function(n,s){return n+s.rating},0)/s50.length;
+    if(Math.abs(r25-r50)>=.6)return{text:r25>r50?"Shorter blocks suit you. Try 25-minute blocks for your next few days.":"Longer blocks suit you. Try 50-minute blocks for your next few days.",why:"Average focus "+r25.toFixed(1)+" in short blocks and "+r50.toFixed(1)+" in long ones."}}
+  if(avg<3)return{text:"Focus has felt hard lately. Try shorter blocks and one fewer block a day, and keep the breathing minute before each one.",why:"Average focus rating is "+avg.toFixed(1)+" out of 5."};
+  var g=S.goal,hit=0,days=lastDays(7);
+  if(g){days.forEach(function(d){if(sessionsOn(d.key).length>=g.target)hit++});
+    if(hit<=2)return{text:"Your target may be too big for now. Try lowering it by one block for a week, then build back up.",why:"You met your target on "+hit+" of the last 7 days."};
+    if(hit>=5&&avg>=4)return{text:"You're meeting your goal with strong focus. Try adding one block a day, or lengthen your blocks.",why:"You met your target on "+hit+" of the last 7 days, with average focus "+avg.toFixed(1)+"."}}
+  return{text:"You're on a steady track. Keep your plan the same this week and protect your block times.",why:"Average focus rating is "+avg.toFixed(1)+" out of 5."}}
+
+/* ---------- views ---------- */
+function setupView(){
+  var h='<div class="card"><h2>Pick a goal to start</h2><p class="hint">One clear goal beats a vague wish. You can change it any time.</p><div class="list">';
+  TEMPLATES.forEach(function(t,i){h+='<li style="display:block"><button class="btn ghost block" data-act="tpl" data-i="'+i+'" style="justify-content:flex-start;text-align:left">'+esc(t.text)+' <small style="margin-left:auto;color:var(--mute);font-weight:500">'+t.len+' min</small></button></li>'});
+  h+='</div></div>'+customGoal(null);
+  h+='<p class="note">Focus Coach is performance coaching, not treatment. Everything stays on this device.</p>';
+  return h}
+function customGoal(g){
+  g=g||{text:"",target:2,len:50};
+  return '<div class="card"><h2>'+(S.goal?'Edit your goal':'Or write your own')+'</h2>'+
+  '<label class="f" for="gtext">My goal</label><input type="text" id="gtext" maxlength="80" value="'+esc(g.text)+'" placeholder="e.g. No phone in my first block">'+
+  '<label class="f" for="gtarget">Blocks per day</label><div class="seg" id="gtarget" role="group" aria-label="Blocks per day">'+[1,2,3,4,5,6].map(function(n){return '<button type="button" data-act="gt" data-v="'+n+'" aria-pressed="'+(n===g.target)+'">'+n+'</button>'}).join("")+'</div>'+
+  '<label class="f" for="glen">Block length</label><div class="seg" id="glen" role="group" aria-label="Block length">'+[25,50,90].map(function(n){return '<button type="button" data-act="gl" data-v="'+n+'" aria-pressed="'+(n===g.len)+'">'+n+' min</button>'}).join("")+'</div>'+
+  '<div style="margin-top:16px"><button class="btn block" data-act="savegoal">'+(S.goal?'Save changes':'Start with this goal')+'</button></div></div>'}
+
+function homeView(){
+  var g=S.goal,st=todayStats(),len=draft.len||g.len,h="";
+  var pct=g.target?st.blocks/g.target:0;
+  h+='<div class="card center"><p class="kick">Today\'s goal</p><p class="big" style="margin:4px 0 8px">'+esc(g.text)+'</p>'+
+     '<div class="ringwrap" style="width:150px;height:150px">'+ring(pct,150,13,"var(--acc)")+'<div class="mid"><div><b>'+st.blocks+'/'+g.target+'</b><span>blocks</span></div></div></div>'+
+     '<p class="hint" style="margin:0">'+mins(st.ms)+' min focused today'+(st.blocks>=g.target?' · target met. Well done.':'')+'</p></div>';
+  if(S.exp)h+='<div class="banner"><b>This week\'s experiment</b>'+esc(S.exp.text)+'<div class="row" style="margin-top:6px"><button class="linkbtn" data-act="expdone">Mark done</button><button class="linkbtn" data-act="expdrop">Dismiss</button></div></div>';
+  h+='<div class="card"><h2>Plan your next block</h2><p class="hint">One task, and when you\'ll start it. Planning the "when" makes follow-through far more likely.</p>'+
+     '<label class="f" for="task">The one thing I\'ll work on</label><input type="text" id="task" maxlength="80" value="'+esc(draft.task)+'" placeholder="e.g. Draft the intro section" autocomplete="off">'+
+     '<label class="f" for="cue">When and where I\'ll start (optional)</label><input type="text" id="cue" maxlength="80" value="'+esc(draft.cue)+'" placeholder="e.g. At my desk, right after coffee" autocomplete="off">'+
+     '<label class="f">Block length</label><div class="seg" role="group" aria-label="Block length">'+[25,50,90].map(function(n){return '<button type="button" data-act="len" data-v="'+n+'" aria-pressed="'+(n===len)+'">'+n+' min</button>'}).join("")+'</div>'+
+     '<label class="f" style="display:flex;gap:10px;align-items:center;font-weight:500;cursor:pointer"><input type="checkbox" id="brOn" '+(g.breathe!==false?"checked":"")+' style="width:22px;height:22px;accent-color:var(--acc)"> Start with one minute of slow breathing</label>'+
+     '<div style="margin-top:14px"><button class="btn block" id="go" data-act="start" '+(draft.task.trim().length<2?"disabled":"")+'>Start focus block</button></div></div>';
+  h+='<p class="note">Focus Coach is performance coaching, not treatment. If trouble concentrating is persistent, it is worth talking to a health professional.</p>';
+  return h}
+
+function breatheView(){
+  return '<div class="card center"><p class="kick">Settle in</p><p class="big" id="bphase">Breathe in</p><div class="orb" id="orb" aria-hidden="true"></div><p class="hint" id="bleft"></p><button class="btn ghost" data-act="skipbreath">Skip</button></div>'}
+
+function runView(){
+  var a=S.active;
+  return '<div class="card center"><p class="kick">Focus block</p><p class="task">'+esc(a.task)+'</p>'+(a.cue?'<p class="cue">'+esc(a.cue)+'</p>':'')+
+    '<div class="ringwrap" style="width:230px;height:230px">'+'<span id="ringbox"></span>'+'<div class="mid"><div><b id="tleft">0:00</b><span id="tstate">remaining</span></div></div></div>'+
+    '<div class="row" style="justify-content:center"><button class="btn ghost small" id="pbtn" data-act="pause">Pause</button><button class="btn ghost small" data-act="end">End early</button></div></div>'+
+    '<div class="card"><h2>Parking lot</h2><p class="hint">A stray thought? Write it down and get back to your task.</p><div class="row" style="flex-wrap:nowrap"><input type="text" id="park" maxlength="80" placeholder="Park a thought" autocomplete="off" aria-label="Park a thought"><button class="btn small" data-act="park" style="flex:none">Park</button></div><ul class="park" id="parked"></ul></div>'}
+
+function reflectView(){
+  var a=S.active,rt=a.rating||0;
+  var h='<div class="card"><p class="kick">Block complete</p><h2>'+mins(a.actual)+' minutes on "'+esc(a.task)+'"</h2><p class="hint">How was your focus?</p><div class="rate" role="group" aria-label="Focus rating">'+RATE.map(function(r){return '<button data-act="rate" data-v="'+r[0]+'" aria-pressed="'+(String(rt)===r[0])+'">'+r[0]+'<small>'+r[1]+'</small></button>'}).join("")+'</div>'+
+    '<label class="f">What pulled you away? (optional)</label><div class="chips" role="group" aria-label="Distractions">'+DISTR.map(function(d){return '<button type="button" class="chip" data-act="distr" data-v="'+esc(d)+'" aria-pressed="'+((a.distr||[]).indexOf(d)>-1)+'">'+esc(d)+'</button>'}).join("")+'</div>'+
+    '<label class="f" for="rnote">A note for yourself (optional)</label><textarea id="rnote" maxlength="200">'+esc(a.note||"")+'</textarea>';
+  if(a.parking&&a.parking.length)h+='<label class="f">Parked thoughts to handle later</label><ul class="park">'+a.parking.map(function(p){return '<li>'+esc(p)+'</li>'}).join("")+'</ul>';
+  h+='<div style="margin-top:16px"><button class="btn block" data-act="savesession" '+(rt?"":"disabled")+'>Save block</button></div></div>';
+  return h}
+
+function breakView(){
+  var tip=BREAKS[Math.floor(Math.random()*BREAKS.length)];
+  return '<div class="card center"><p class="kick">Break</p><h2>Nicely done.</h2><p class="big" style="margin:10px 0">'+esc(breakView.tip||(breakView.tip=tip))+'</p><p class="hint" id="bk"></p><div class="row" style="justify-content:center"><button class="btn small" data-act="breakstart" id="bkgo">Start 5-minute break</button><button class="btn ghost small" data-act="breakdone">Back to Today</button></div></div>'}
+
+function weekView(){
+  var days=lastDays(7),g=S.goal,tot=0,cnt=0,rs=0,top={},max=g?g.target:2,h="";
+  var cut=days[0].key,all=S.sessions.filter(function(s){return s.day>=cut});
+  all.forEach(function(s){tot+=s.ms;cnt++;rs+=s.rating;(s.distr||[]).forEach(function(d){top[d]=(top[d]||0)+1})});
+  days.forEach(function(d){max=Math.max(max,sessionsOn(d.key).length)});
+  var tk=Object.keys(top).sort(function(x,y){return top[y]-top[x]})[0];
+  h+='<div class="stats"><div class="stat"><b>'+cnt+'</b><span>blocks this week</span></div><div class="stat"><b>'+(mins(tot)>=60?Math.floor(mins(tot)/60)+"h "+(mins(tot)%60)+"m":mins(tot)+"m")+'</b><span>focused time</span></div><div class="stat"><b>'+(cnt?(rs/cnt).toFixed(1):"–")+'</b><span>average focus (of 5)</span></div><div class="stat"><b>'+(tk?esc(tk):"–")+'</b><span>top distraction</span></div></div>';
+  var W=520,H=190,L=26,B=28,T=12,bw=(W-L)/7;
+  var svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Blocks completed each day over the last seven days">';
+  var step=Math.max(1,Math.ceil(max/4));
+  for(var v=0;v<=max;v+=step){var y=T+(H-T-B)*(1-v/max);svg+='<line x1="'+L+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="2" y="'+(y+4)+'">'+v+'</text>'}
+  days.forEach(function(d,i){var n=sessionsOn(d.key).length,bh=(H-T-B)*(n/max),x=L+i*bw+bw*.22;
+    svg+='<rect class="bar" x="'+x+'" y="'+(H-B-bh)+'" width="'+bw*.56+'" height="'+bh+'" rx="6"><title>'+d.d.toLocaleDateString(undefined,{weekday:"long"})+': '+n+' block'+(n===1?"":"s")+'</title></rect><text x="'+(L+i*bw+bw/2)+'" y="'+(H-8)+'" text-anchor="middle">'+d.d.toLocaleDateString(undefined,{weekday:"short"})+'</text>'});
+  if(g){var ty=T+(H-T-B)*(1-g.target/max);svg+='<line x1="'+L+'" x2="'+W+'" y1="'+ty+'" y2="'+ty+'" stroke="var(--gold)" stroke-dasharray="5 5"/><text x="'+(W-2)+'" y="'+(ty-5)+'" text-anchor="end" style="fill:var(--gold)">target</text>'}
+  svg+='</svg>';
+  h+='<div class="card"><h2>Blocks per day</h2>'+svg+'</div>';
+  var sg=suggestion();
+  h+='<div class="card"><h2>Suggested experiment</h2>';
+  if(!sg)h+='<p class="hint" style="margin:0">Complete a block to unlock your first suggestion.</p>';
+  else{h+='<p style="margin:6px 0">'+esc(sg.text)+'</p>'+(sg.why?'<p class="note" style="margin:0 0 10px">'+esc(sg.why)+'</p>':'');
+    if(sg.why)h+='<button class="btn small" data-act="tryexp">'+(S.exp&&S.exp.text===sg.text?'Added to Today':'Try this this week')+'</button>';
+    else h+=''}
+  h+='</div>';
+  var rec=S.sessions.slice(-8).reverse();
+  if(rec.length){h+='<div class="card"><h2>Recent blocks</h2><ul class="list">'+rec.map(function(s){var d=new Date(s.start);return '<li><span>'+esc(s.task)+'<br><small>'+d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+' · '+mins(s.ms)+' min</small></span><span>'+s.rating+'/5</span></li>'}).join("")+'</ul></div>'}
+  return h}
+
+function goalView(){
+  var g=S.goal,h=customGoal(g);
+  h+='<div class="card"><h2>Preferences</h2>'+
+    '<label class="f" style="display:flex;gap:10px;align-items:center;font-weight:500;cursor:pointer"><input type="checkbox" id="optBr" '+(g.breathe!==false?"checked":"")+' style="width:22px;height:22px;accent-color:var(--acc)"> Start each block with a minute of breathing</label>'+
+    '<label class="f" style="display:flex;gap:10px;align-items:center;font-weight:500;cursor:pointer"><input type="checkbox" id="optSnd" '+(S.sound!==false?"checked":"")+' style="width:22px;height:22px;accent-color:var(--acc)"> Soft chime and vibration at the end of a block</label></div>'+
+    '<div class="card"><h2>Your data</h2><p class="hint">Everything is stored only in this browser. Nothing is sent anywhere.</p><div class="row"><button class="btn ghost small" data-act="export">Download my data</button><button class="btn ghost small" data-act="reset" id="rst">Delete everything</button></div><p class="note" id="dmsg" aria-live="polite"></p></div>'+
+    '<p class="note">Focus Coach is performance coaching, not treatment.</p>';
+  return h}
+
+/* ---------- rendering ---------- */
+function render(focusTop){
+  stopTick();
+  var app=$("#app"),h="";
+  [].forEach.call(document.querySelectorAll("#tabs button"),function(b){if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  if(!S.goal&&tab!=="goal"){h=setupView();$("#sub").textContent="A simple loop to build deeper focus, one block at a time."}
+  else if(tab==="today"){
+    if(S.active&&S.active.phase==="run")flow="run";
+    else if(S.active&&S.active.phase==="reflect")flow="reflect";
+    else if(S.active&&S.active.phase==="breathe")flow="breathe";
+    if(flow==="run"){h=runView();$("#sub").textContent="One task. Nothing else."}
+    else if(flow==="breathe"){h=breatheView();$("#sub").textContent="A minute to settle."}
+    else if(flow==="reflect"){h=reflectView();$("#sub").textContent="Reflect while it is fresh."}
+    else if(flow==="break"){h=breakView();$("#sub").textContent="Rest is part of the work."}
+    else{h=homeView();$("#sub").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}
+  }
+  else if(tab==="week"){h=weekView();$("#sub").textContent="The last seven days."}
+  else{h=goalView();$("#sub").textContent=S.goal?"Your goal and preferences.":"Set your goal."}
+  app.innerHTML=h;
+  if(tab==="today"&&S.goal){
+    if(flow==="run")runTick(true);else if(flow==="breathe")breatheTick(true);
+  }
+  if(flow==="run")drawParked();
+  if(focusTop){app.focus({preventScroll:true});window.scrollTo(0,0)}
+}
+
+/* ---------- breathing step (60 seconds, 4 in / 6 out) ---------- */
+function breatheTick(first){
+  var a=S.active;
+  function step(){
+    var el=Date.now()-a.bstart,left=60000-el;
+    if(left<=0){stopTick();beginRun();return}
+    var c=el%10000,inh=c<4000,orb=$("#orb"),ph=$("#bphase"),lf=$("#bleft");
+    if(!orb)return;
+    var sc=inh?1+.7*(c/4000):1.7-.7*((c-4000)/6000);
+    orb.style.transform="scale("+(matchMedia("(prefers-reduced-motion: reduce)").matches?1:sc)+")";
+    ph.textContent=inh?"Breathe in":"Breathe out slowly";
+    lf.textContent=Math.ceil(left/1000)+" seconds";
+    say(inh?"Breathe in":"Breathe out")}
+  step();tick=setInterval(step,100)}
+function beginRun(){
+  var a=S.active;a.phase="run";a.start=Date.now();a.paused=0;a.pauseAt=0;save();wakeOn();flow="run";render(true)}
+
+/* ---------- focus block ---------- */
+function elapsed(a){return Date.now()-a.start-a.paused-(a.pauseAt?Date.now()-a.pauseAt:0)}
+function runTick(first){
+  var a=S.active,total=a.len*MIN,lastMin=-1;
+  function step(){
+    var el=elapsed(a),left=total-el;
+    var tl=$("#tleft");if(!tl)return;
+    if(left<=0&&!a.pauseAt){stopTick();finishRun(total,true);return}
+    tl.textContent=fmt(left);
+    $("#ringbox").innerHTML=ring(el/total,230,14,"var(--acc)");
+    $("#tstate").textContent=a.pauseAt?"paused":"remaining";
+    var m=Math.ceil(left/MIN);if(m!==lastMin&&!a.pauseAt){lastMin=m;say(m+" minute"+(m===1?"":"s")+" remaining")}}
+  step();tick=setInterval(step,250)}
+function finishRun(actual,done){
+  var a=S.active;if(!a)return;
+  a.actual=Math.min(actual,a.len*MIN);a.phase="reflect";a.pauseAt=0;save();wakeOff();
+  if(done){chime();say("Block complete")}
+  flow="reflect";render(true)}
+function drawParked(){var a=S.active,ul=$("#parked");if(!ul||!a)return;ul.innerHTML=(a.parking||[]).map(function(p){return '<li>'+esc(p)+'</li>'}).join("")}
+
+/* ---------- actions ---------- */
+function readGoalForm(){
+  var g=S.goal||{target:2,len:50,breathe:true};
+  var t=$("#gtext");var tx=t?t.value.trim():"";
+  var tg=document.querySelector("#gtarget [aria-pressed=true]"),ln=document.querySelector("#glen [aria-pressed=true]");
+  return{text:tx||(S.goal?S.goal.text:""),target:tg?+tg.dataset.v:g.target,len:ln?+ln.dataset.v:g.len,breathe:S.goal?S.goal.breathe:true}}
+document.addEventListener("input",function(e){
+  if(e.target.id==="task"){draft.task=e.target.value;var go=$("#go");if(go)go.disabled=draft.task.trim().length<2}
+  if(e.target.id==="cue")draft.cue=e.target.value});
+document.addEventListener("change",function(e){
+  if(e.target.id==="brOn"&&S.goal){S.goal.breathe=e.target.checked;save()}
+  if(e.target.id==="optBr"&&S.goal){S.goal.breathe=e.target.checked;save()}
+  if(e.target.id==="optSnd"){S.sound=e.target.checked;save()}});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&e.target.id==="park"){e.preventDefault();var b=document.querySelector("[data-act=park]");if(b)b.click()}
+  if(e.key==="Enter"&&e.target.id==="task"){var go=$("#go");if(go&&!go.disabled)go.click()}});
+document.addEventListener("click",function(e){
+  var tb=e.target.closest("#tabs button");
+  if(tb){tab=tb.dataset.tab;render(true);return}
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var act=b.dataset.act,v=b.dataset.v,a=S.active;
+  if(act==="tpl"){var t=TEMPLATES[+b.dataset.i];S.goal={text:t.text,target:t.target,len:t.len,breathe:true};save();tab="today";flow="home";render(true)}
+  else if(act==="gt"||act==="gl"){[].forEach.call(b.parentNode.children,function(x){x.setAttribute("aria-pressed",String(x===b))})}
+  else if(act==="savegoal"){var g=readGoalForm();if(!g.text){$("#gtext").focus();return}S.goal=g;save();draft.len=0;tab="today";flow="home";render(true)}
+  else if(act==="len"){draft.len=+v;[].forEach.call(b.parentNode.children,function(x){x.setAttribute("aria-pressed",String(x===b))})}
+  else if(act==="expdone"||act==="expdrop"){S.exp=null;save();render()}
+  else if(act==="start"){
+    var len=draft.len||S.goal.len;ctxAudio();
+    S.active={task:draft.task.trim(),cue:draft.cue.trim(),len:len,parking:[],bstart:Date.now(),phase:S.goal.breathe!==false?"breathe":"run"};
+    save();
+    if(S.active.phase==="run"){beginRun()}else{flow="breathe";render(true)}}
+  else if(act==="skipbreath"){stopTick();beginRun()}
+  else if(act==="pause"){
+    if(a.pauseAt){a.paused+=Date.now()-a.pauseAt;a.pauseAt=0;b.textContent="Pause"}else{a.pauseAt=Date.now();b.textContent="Resume"}save();runTick()}
+  else if(act==="end"){
+    if(b.dataset.arm){stopTick();finishRun(elapsed(a),false)}else{b.dataset.arm="1";b.textContent="Tap again to end";setTimeout(function(){if(b.isConnected){delete b.dataset.arm;b.textContent="End early"}},3000)}}
+  else if(act==="park"){var i=$("#park"),tx=i.value.trim();if(tx){a.parking.push(tx);i.value="";save();drawParked()}i.focus()}
+  else if(act==="rate"){a.rating=+v;[].forEach.call(b.parentNode.children,function(x){x.setAttribute("aria-pressed",String(x===b))});var sv=document.querySelector("[data-act=savesession]");if(sv)sv.disabled=false;save()}
+  else if(act==="distr"){a.distr=a.distr||[];var k=a.distr.indexOf(v);if(k>-1)a.distr.splice(k,1);else a.distr.push(v);b.setAttribute("aria-pressed",String(k===-1));save()}
+  else if(act==="savesession"){
+    var n=$("#rnote");a.note=n?n.value.trim():"";
+    var st=new Date(a.start);
+    S.sessions.push({id:a.start,start:a.start,day:dkey(st),hour:st.getHours(),task:a.task,cue:a.cue,len:a.len,ms:a.actual,rating:a.rating,distr:a.distr||[],note:a.note,parking:a.parking||[]});
+    S.active=null;save();draft={task:"",cue:"",len:0};breakView.tip=null;flow="break";render(true)}
+  else if(act==="breakstart"){breakEnd=Date.now()+5*MIN*1;b.disabled=true;ctxAudio();stopTick();
+    tick=setInterval(function(){var l=breakEnd-Date.now(),bk=$("#bk");if(!bk){stopTick();return}if(l<=0){stopTick();bk.textContent="Break over. Ready when you are.";chime();return}bk.textContent=fmt(l)+" left"},500)}
+  else if(act==="breakdone"){stopTick();flow="home";render(true)}
+  else if(act==="tryexp"){var sg=suggestion();if(sg){S.exp={text:sg.text,at:Date.now()};save();render()}}
+  else if(act==="export"){
+    var blob=new Blob([JSON.stringify({goal:S.goal,sessions:S.sessions},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),l=document.createElement("a");
+    l.href=url;l.download="focus-coach-data.json";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(url)},1500);$("#dmsg").textContent="Downloaded."}
+  else if(act==="reset"){
+    if(b.dataset.arm){try{localStorage.removeItem(LS)}catch(x){}S=load();draft={task:"",cue:"",len:0};tab="today";flow="home";render(true)}
+    else{b.dataset.arm="1";b.textContent="Tap again to delete";setTimeout(function(){if(b.isConnected){delete b.dataset.arm;b.textContent="Delete everything"}},3500)}}
+});
+function ctxAudio(){try{if(!audio){var C=window.AudioContext||window.webkitAudioContext;if(C)audio=new C()}if(audio&&audio.state==="suspended")audio.resume()}catch(e){}}
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&S.active&&S.active.phase==="run"){wakeOn();if(!tick)render()}});
+
+/* resume anything in progress after a reload */
+if(S.active){
+  var a0=S.active;
+  if(a0.phase==="run"&&elapsed(a0)>=a0.len*MIN){a0.actual=a0.len*MIN;a0.phase="reflect";save()}
+  else if(a0.phase==="breathe"&&Date.now()-a0.bstart>=60000){a0.phase="run";a0.start=Date.now();a0.paused=0;a0.pauseAt=0;save()}}
+render();
+})();
+</script>
+</body>
+</html>
