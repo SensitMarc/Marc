@@ -124,6 +124,27 @@ input[type=text]:focus{border-color:var(--accent)}
 .bov .opts button{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font:700 .95rem var(--display)}
 .bov .opts button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:transparent}
 [hidden]{display:none!important}
+.next{gap:14px}
+.next h2,.card h2{font-size:1.4rem}
+.mini{font:800 .8rem var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;margin:-4px 2px 4px}
+.opts2{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:12px 16px;text-align:left;border-radius:18px;border:1.5px solid var(--line);background:transparent;font:700 1.02rem/1.25 var(--display);transition:transform .12s}
+.opt:hover{border-color:var(--c,var(--accent))}
+.opt:active{transform:scale(.99)}
+.opt[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.opt small{display:block;font:400 .85rem var(--body);color:var(--muted);margin-top:2px}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;padding:10px 6px;min-height:44px;font-weight:600}
+.steps{display:flex;flex-direction:column}
+.step{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);min-height:50px;padding:6px 2px;font:600 1rem var(--body);color:var(--muted)}
+.step:first-child{border-top:0}
+.step .tick{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.85rem;flex:none}
+.step.ok{color:var(--ink)}
+.step.ok .tick{background:var(--accent);border-color:transparent;color:var(--on-accent)}
+.step.cur{color:var(--ink);font-weight:800}
+.step.cur .tick{border-color:var(--accent)}
+.chip{align-self:flex-start;font:800 .8rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--on-accent);background:var(--accent);padding:5px 14px;border-radius:999px}
+p.txt{margin:0;font:700 1.3rem/1.3 var(--display)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.confetti{display:none}}
 </style>
@@ -137,8 +158,8 @@ input[type=text]:focus{border-color:var(--accent)}
   </header>
   <nav class="tabs" id="tabs" aria-label="Sections">
     <button data-tab="today" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg>Today</button>
-    <button data-tab="score"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 5v8l-8 5-8-5V8z"/><path d="M12 8l4 2.5v3L12 16l-4-2.5v-3z"/></svg>Scorecard</button>
-    <button data-tab="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg>Review</button>
+    <button data-tab="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 5v8l-8 5-8-5V8z"/><path d="M12 8l4 2.5v3L12 16l-4-2.5v-3z"/></svg>Week</button>
+    <button data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Plan</button>
   </nav>
   <div id="app" tabindex="-1" style="display:flex;flex-direction:column;gap:24px"></div>
   <p class="sr" id="sr" role="status" aria-live="polite"></p>
@@ -176,23 +197,40 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function pad(n){return n<10?"0"+n:""+n}
 function dkey(d){d=d||new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function weekKey(d){d=d||new Date();var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);return dkey(x)}
-function load(){var d={habits:[],days:{},weeks:{},exp:null};
+var GOALS=[{k:"focus",t:"Sharper focus",d:"Deeper work, fewer distractions"},{k:"energy",t:"More energy",d:"Sleep, movement and recovery"},{k:"stress",t:"Stay calm under pressure",d:"Steady when it counts"},{k:"habits",t:"Better routines",d:"Small habits that stick"},{k:"progress",t:"Move my goals forward",d:"Real progress every week"},{k:"lead",t:"Lead better",d:"Decide, communicate, delegate"}];
+var HAB={focus:["No phone during my first work block","Plan tomorrow's top priority tonight","One focused 25-minute block"],energy:["Walk for 10 minutes","Drink water before coffee","In bed at my set time"],stress:["Five slow breaths before meetings","Two-minute worry dump","Stretch or walk for 10 minutes"],habits:["Same wake-up time","Prepare tomorrow tonight","Two-minute daily reset"],progress:["Review my top goal each morning","One step on my top goal","End-of-day review"],lead:["Give one piece of feedback or thanks","Delegate one task","Make one planned decision"]};
+var ALLHAB=[];Object.keys(HAB).forEach(function(k){HAB[k].forEach(function(h){ALLHAB.push(h)})});
+var PRIOS=[{t:"Deep work on my most important project",a:"focus"},{t:"One clear step on my top goal",a:"progress"},{t:"Make a decision I have been putting off",a:"lead"},{t:"Have an important conversation",a:"lead"},{t:"Protect my energy and recover",a:"energy"},{t:"Stay steady in a high-pressure moment",a:"stress"},{t:"Build my routine",a:"habits"}];
+var WINS=["Finished something important","Stayed calm under pressure","Kept my routines","Made a tough decision","Had a great conversation","Recovered well","Moved a big goal forward"];
+var RESL={done:"Done it",part:"Partly",no:"Not today"};
+function load(){var d={goal:null,habits:[],days:{},weeks:{},exp:null};
  try{var o=JSON.parse(localStorage.getItem(LS));if(o&&typeof o==="object")for(var k in d)if(o[k]!==undefined)d[k]=o[k]}catch(e){}
- return d}
-var S=load(),tab="today",editHabits=false,sdraft=null;
+ if(!Array.isArray(d.habits))d.habits=[];return d}
+var S=load(),tab="today",stepSel=null,wz=null,pickGoal=false,own=false,allHab=false;
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-function day(k){k=k||dkey();return S.days[k]||(S.days[k]={prio:"",done:false,energy:0,stress:0,hab:{}})}
-function focusBlocksThisWeek(){
- try{var o=JSON.parse(localStorage.getItem("fc-v1"));if(!o||!o.sessions)return null;var w=weekKey();
-  return o.sessions.filter(function(s){return s.day>=w}).length}catch(e){return null}}
+function day(k){k=k||dkey();return S.days[k]||(S.days[k]={prio:"",res:"",done:false,energy:0,stress:0,hab:{}})}
+function focusBlocks(since){try{var o=JSON.parse(localStorage.getItem("fc-v1"));if(!o||!o.sessions)return null;return o.sessions.filter(function(s){return s.day>=since}).length}catch(e){return null}}
+function focusBlocksThisWeek(){return focusBlocks(weekKey())}
+function areaOf(k){return AREAS.filter(function(a){return a.k===k})[0]}
+function dayDate(wk,i){var d=new Date(wk+"T00:00:00");d.setDate(d.getDate()+i);return d}
 function habitRate(wk){
- if(!S.habits.length)return null;var start=new Date(wk+"T00:00:00"),done=0,tot=0;
- for(var i=0;i<7;i++){var d=new Date(start);d.setDate(d.getDate()+i);if(d>new Date())break;var r=S.days[dkey(d)];tot+=S.habits.length;if(r)S.habits.forEach(function(h,j){if(r.hab&&r.hab[j])done++})}
+ if(!S.habits.length)return null;var done=0,tot=0,now=new Date();
+ for(var i=0;i<7;i++){var d=dayDate(wk,i);if(d>now)break;var r=S.days[dkey(d)];tot+=S.habits.length;if(r&&r.hab)S.habits.forEach(function(h){if(r.hab[h])done++})}
  return tot?done/tot:null}
-function avgDay(wk,f){var start=new Date(wk+"T00:00:00"),a=[];
- for(var i=0;i<7;i++){var d=new Date(start);d.setDate(d.getDate()+i);var r=S.days[dkey(d)];if(r&&r[f])a.push(r[f])}
+function avgDay(wk,f){var a=[];
+ for(var i=0;i<7;i++){var r=S.days[dkey(dayDate(wk,i))];if(r&&r[f])a.push(r[f])}
  return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
 function prevWeek(wk){var d=new Date(wk+"T00:00:00");d.setDate(d.getDate()-7);return dkey(d)}
+function prioScore(wk){var pt=0,pr=0;
+ for(var i=0;i<7;i++){var r=S.days[dkey(dayDate(wk,i))];if(r&&r.prio){pt++;var v=r.res||(r.done?"done":"");pr+=v==="done"?1:v==="part"?.5:0}}
+ return pt?pr/pt:null}
+function suggest(k,wk){
+ if(k==="energy"){var a=avgDay(wk,"energy");return a?Math.round(a):null}
+ if(k==="stress"){var s=avgDay(wk,"stress");return s?Math.max(1,Math.min(5,6-Math.round(s))):null}
+ if(k==="habits"){var h=habitRate(wk);return h==null?null:Math.max(1,Math.round(h*5))}
+ if(k==="progress"){var p=prioScore(wk);return p==null?null:Math.max(1,Math.round(p*5))}
+ return null}
+
 function rateBtns(name,val,ar){var h='<div class="rate" role="group" aria-label="'+name+' rating, 1 to 5"'+(ar?' style="--c:'+ar.c+';--cin:'+ar.ci+'"':'')+'>';for(var i=1;i<=5;i++)h+='<button type="button" data-act="'+name+'" data-v="'+i+'" aria-pressed="'+(val===i)+'">'+i+'</button>';return h+'</div>'}
 
 /* radar */
@@ -217,16 +255,6 @@ var CARDS={
  progress:[["Do","Name the one outcome that would make this week a win."],["Do","Write tomorrow's single top priority before you finish today."],["Notice","What did you move forward today, even a little?"],["Do","Cancel or shrink one commitment that is not helping your goals."],["Do","Break your biggest task into three steps and start step one."],["Do","Send the message or make the call you have been delaying."]]};
 var lastSr="";function say(t){if(t&&t!==lastSr){lastSr=t;document.getElementById("sr").textContent=t}}
 function dayNum(){var d=new Date();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
-function lowestArea(){
- var ks=Object.keys(S.weeks).sort(),last=ks.length?S.weeks[ks[ks.length-1]].r:null;
- if(last){return AREAS.slice().sort(function(a,b){return (last[a.k]||9)-(last[b.k]||9)})[0]}
- return AREAS[dayNum()%AREAS.length]}
-function dailyCard(){
- var d=day(),ar=lowestArea(),list=CARDS[ar.k],i=(dayNum()+(d.cardSkip||0))%list.length,c=list[i];
- return '<div class="card dcard" style="--c:'+ar.c+';--cin:'+ar.ci+'"><span class="chip">'+c[0]+' · '+ar.n+'</span><p class="txt">'+esc(c[1])+'</p>'+
-  '<div class="row"><button class="btn small" data-act="cdone" '+(d.card?"disabled":"")+'>'+(d.card?"Done today":"I did it")+'</button><button class="btn ghost small" data-act="cnext">Another card</button></div>'+
-  '<p class="note">'+(S.weeks&&Object.keys(S.weeks).length?'Chosen for your lowest area, '+ar.n+'.':'Save a scorecard and cards will follow your lowest area.')+'</p></div>'}
-/* breathing */
 var BP={calm:{n:"Calm",s:[["Breathe in",4],["Breathe out slowly",6]]},box:{n:"Box",s:[["Breathe in",4],["Hold",4],["Breathe out",4],["Hold",4]]},relax:{n:"4-7-8",s:[["Breathe in",4],["Hold",7],["Breathe out slowly",8]]}};
 var bpat=localStorage.getItem("pc-bpat")||"calm",bdur=+localStorage.getItem("pc-bdur")||60,bt=null,bopen=false,brun=null;
 function bEl(){return document.getElementById("bov")}
@@ -266,132 +294,178 @@ function bRun(){
   ph.textContent=nm;if(nm!==last){last=nm;say(nm)}
   lf.textContent=Math.ceil((tot-el)/1000)+" seconds"}
  step();brun=setInterval(step,50)}
+function lowestArea(){
+ var ks=Object.keys(S.weeks).sort(),last=ks.length?S.weeks[ks[ks.length-1]].r:null;
+ if(last)return AREAS.slice().sort(function(a,b){return (last[a.k]||9)-(last[b.k]||9)})[0];
+ return areaOf(S.goal)||AREAS[0]}
+function dailyCard(){
+ var d=day(),ar=lowestArea(),list=CARDS[ar.k],i=(dayNum()+(d.cardSkip||0))%list.length,c=list[i];
+ return '<span class="chip">'+c[0]+' · '+ar.n+'</span><p class="txt">'+esc(c[1])+'</p>'+
+  '<div class="row"><button class="btn" data-act="cdone">I did it</button><button class="btn ghost" data-act="cnext">Another card</button></div>'}
+function plan(){
+ var d=day(),e=d.energy||3,s=d.stress||3,len=(e<=2||s>=4)?15:(e>=4&&s<=2)?50:25,br=s>=4,msg;
+ if(e<=2)msg="Energy is low, so keep it short and kind: "+len+" minutes.";
+ else if(s>=4)msg="Stress is high. Breathe first, then "+len+" minutes.";
+ else if(e>=4&&s<=2)msg="You are in great shape. Go deep for "+len+" minutes.";
+ else msg="A steady "+len+" minutes.";
+ return{len:len,br:br,msg:msg}}
 function weekDots(){
  var wk=weekKey(),out=[],names=["M","T","W","T","F","S","S"],today=dkey();
- for(var i=0;i<7;i++){var d=new Date(wk+"T00:00:00");d.setDate(d.getDate()+i);var k=dkey(d),r=S.days[k],lv=0;
-  if(r){if(r.done)lv++;if(S.habits.length&&S.habits.every(function(h,j){return r.hab&&r.hab[j]}))lv++;if(r.energy||r.stress||r.card||r.breaths)lv++}
+ for(var i=0;i<7;i++){var d=dayDate(wk,i),k=dkey(d),r=S.days[k],lv=0;
+  if(r){if(r.res||r.done)lv++;if(S.habits.length&&S.habits.every(function(h){return r.hab&&r.hab[h]}))lv++;if(r.energy||r.stress||r.card||r.breaths)lv++}
   out.push({n:names[i],lv:lv,now:k===today,future:k>today})}
  return out}
 function streak(){var n=0,d=new Date();
- for(var i=0;i<60;i++){var r=S.days[dkey(d)],ok=r&&(r.done||r.energy||r.stress||r.card||r.breaths);
+ for(var i=0;i<60;i++){var r=S.days[dkey(d)],ok=r&&(r.done||r.res||r.energy||r.stress||r.card||r.breaths);
   if(ok)n++;else if(i>0)break;d.setDate(d.getDate()-1)}
  return n}
+function steps(){var d=day();return[
+ {k:"check",t:"Check in",done:!!(d.energy&&d.stress)},
+ {k:"prio",t:"Choose your priority",done:!!d.prio},
+ {k:"focus",t:"Do a focus block",done:!!(focusBlocks(dkey())>0||d.skipFocus)},
+ {k:"card",t:"Read your card",done:!!d.card},
+ {k:"close",t:"Close your day",done:!!(d.res||d.done)}]}
+function curStep(st){if(stepSel){var f=st.filter(function(x){return x.k===stepSel})[0];if(f)return f}return st.filter(function(x){return !x.done})[0]||null}
+function goalBtns(){return GOALS.map(function(g){var a=areaOf(g.k);return '<button class="opt" data-act="goal" data-v="'+g.k+'" style="--c:'+a.c+'"><span class="ic" aria-hidden="true">'+IC[g.k==="habits"?"habits":g.k]+'</span><span>'+g.t+'<small>'+g.d+'</small></span></button>'}).join("")}
+function onboardView(){
+ $("#sub").textContent="Your plan in one tap.";
+ return '<div class="stage"><div class="card"><div class="mark" aria-hidden="true">'+MARK+'</div><p class="kick">Welcome to Apex</p><h2>What do you want most right now?</h2><p class="hint">Pick one. Apex builds your plan and guides you each day. You tap, it leads.</p><div class="opts2">'+goalBtns()+'</div></div></div>'}
+function nextCard(st,cur){
+ var d=day(),i=st.indexOf(cur)+1,h='<div class="stage"><div class="card next"><div class="mark" aria-hidden="true">'+MARK+'</div><p class="kick">Step '+i+' of '+st.length+' · '+cur.t+'</p>';
+ if(cur.k==="check"){
+  h+='<h2>How are you right now?</h2><p class="hint">Two taps. Your answers shape today\'s plan.</p><b class="mini">Energy</b>'+rateBtns("energy",d.energy,AREAS[1])+'<div class="ends"><span>Drained</span><span>Charged</span></div><b class="mini">Stress</b>'+rateBtns("stress",d.stress,AREAS[2])+'<div class="ends"><span>Calm</span><span>Overloaded</span></div>'}
+ else if(cur.k==="prio"){
+  var list=PRIOS.slice().sort(function(a,b){return (b.a===S.goal)-(a.a===S.goal)}).slice(0,4);
+  h+='<h2>What matters most today?</h2><p class="hint">Tap one. Not sure? Let Apex choose.</p><div class="opts2">'+list.map(function(p){return '<button class="opt" data-act="prio" data-i="'+PRIOS.indexOf(p)+'">'+p.t+'</button>'}).join("")+'</div><button class="btn block" data-act="prioauto">Choose for me</button>';
+  if(own)h+='<input type="text" id="ownp" maxlength="60" placeholder="Write your own" aria-label="Your own priority"><button class="btn ghost block" data-act="ownsave">Use this</button>';
+  else h+='<button class="linkbtn" data-act="own">Write my own</button>'}
+ else if(cur.k==="focus"){
+  var p=plan(),link='../../focus/?task='+encodeURIComponent(d.prio||"Focus block")+'&len='+p.len;
+  h+='<h2>Do one focus block</h2><p class="hint">'+(d.prio?esc(d.prio)+'. ':'')+esc(p.msg)+'</p>'+(p.br?'<button class="btn block" data-act="breathe">Breathe for a minute first</button><a class="btn ghost block" href="'+link+'">Then start a '+p.len+'-minute block</a>':'<a class="btn block" href="'+link+'">Start a '+p.len+'-minute block</a>')+'<button class="linkbtn" data-act="skipfocus">Skip for today</button>'}
+ else if(cur.k==="card"){h+='<h2>Your card for today</h2><p class="hint">One small thing, chosen for your '+lowestArea().n+'.</p>'+dailyCard()}
+ else{h+='<h2>How did today go?</h2><p class="hint">'+(d.prio?'Your priority: '+esc(d.prio)+'. ':'')+'Be honest. It helps your coach.</p><div class="opts2"><button class="opt" data-act="res" data-v="done">Done it</button><button class="opt" data-act="res" data-v="part">Partly</button><button class="opt" data-act="res" data-v="no">Not today</button></div>'}
+ return h+'</div></div>'}
+function doneCard(){
+ var st=streak(),d=day(),ex={done:"You did what mattered. That is how edges are built.",part:"Partly is progress. Start tomorrow with the same priority.",no:"A tough day. Rest, then keep tomorrow small and clear."}[d.res||"done"];
+ return '<div class="stage"><div class="card"><div class="mark" aria-hidden="true">'+MARK+'</div><p class="kick">Today is done</p><h2>Nicely done.</h2><p class="hint">'+ex+'</p>'+(st>1?'<span class="streak">'+FLAME+st+'-day streak</span>':'')+'<button class="btn ghost" data-act="breathe">Wind down with a breath</button></div></div>'}
 function todayView(){
- var d=day(),h="",fb=focusBlocksThisWeek(),st=streak();
- $("#sub").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+(st>1?" · "+st+"-day streak":"");
- h+='<div class="stage"><div class="card"><div class="mark" aria-hidden="true">'+MARK+'</div>'+
-   '<p class="kick">Top priority today</p><p class="hint">If you only finish one thing, what is it?</p>'+
-   '<input type="text" class="prio" id="prio" maxlength="90" value="'+esc(d.prio)+'" placeholder="e.g. Finish the client proposal" aria-label="Top priority today">'+
-   '<label class="chk"><input type="checkbox" data-act="pdone" '+(d.done?"checked":"")+'> Mark it done</label></div></div>';
- if(S.exp&&S.exp.wk===weekKey())h+='<div class="banner"><b>This week\'s experiment · '+esc(TIPS[S.exp.area])+'</b><p>'+esc(S.exp.text)+'</p></div>';
- h+=dailyCard();
+ if(!S.goal)return onboardView();
+ var d=day(),st=steps(),cur=curStep(st),h="",stk=streak();
+ var n=st.filter(function(x){return x.done}).length;
+ $("#sub").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+" · "+n+" of "+st.length+" done"+(stk>1?" · "+stk+"-day streak":"");
+ if(S.exp&&(S.exp.wk===weekKey()||S.exp.wk===prevWeek(weekKey())))h+='<div class="banner"><b>Your experiment · '+esc(TIPS[S.exp.area])+'</b><p>'+esc(S.exp.text)+'</p></div>';
+ h+=cur?nextCard(st,cur):doneCard();
+ h+='<div class="card"><h2>Today\'s plan</h2><div class="steps">'+st.map(function(x){return '<button class="step'+(x.done?" ok":"")+(cur&&cur.k===x.k?" cur":"")+'" data-act="jump" data-k="'+x.k+'"><span class="tick" aria-hidden="true">'+(x.done?"✓":"")+'</span>'+x.t+'</button>'}).join("")+'</div></div>';
+ h+='<div class="card"><h2>Habits</h2><p class="hint">Tick them as you go.</p>'+S.habits.map(function(x,i){return '<label class="chk"><input type="checkbox" data-act="hab" data-h="'+i+'" '+(d.hab[x]?"checked":"")+'> '+esc(x)+'</label>'}).join("")+'</div>';
+ h+='<div class="card"><h2>Need a reset?</h2><p class="hint">A minute of slow breathing, any time.</p><div><button class="btn ghost small" data-act="breathe">Breathe</button></div></div>';
  var dots=weekDots();
- h+='<div class="card"><div class="row" style="justify-content:space-between"><h2>This week</h2>'+(st>0?'<span class="streak" aria-label="'+st+' day streak">'+FLAME+st+'</span>':'')+'</div><ul class="week">'+dots.map(function(x){return '<li class="'+(x.now?"now":"")+(x.future?" pre":"")+'"><span class="dot l'+x.lv+'">'+(x.lv>=3?"✓":"")+'</span>'+x.n+'</li>'}).join("")+'</ul><p class="note">Each day fills in as you set a priority, finish it, check in, and do your habits.</p></div>';
- h+='<div class="card"><h2>Habits</h2>';
- if(!S.habits.length||editHabits){
-  h+='<p class="hint">Choose up to three routines to track daily.</p>';
-  for(var i=0;i<3;i++)h+='<input type="text" class="hin" maxlength="40" aria-label="Habit '+(i+1)+'" value="'+esc(S.habits[i]||"")+'" placeholder="Habit '+(i+1)+(i===0?" (e.g. Morning walk)":"")+'">';
-  h+='<div><button class="btn small" data-act="savehab">Save habits</button></div>'}
- else{S.habits.forEach(function(x,i){h+='<label class="chk"><input type="checkbox" data-act="hab" data-i="'+i+'" '+(d.hab[i]?"checked":"")+'> '+esc(x)+'</label>'});h+='<div><button class="btn ghost small" data-act="edithab">Edit habits</button></div>'}
- h+='</div>';
- var en=AREAS[1],sr=AREAS[2];
- h+='<div class="card"><h2>Quick check-in</h2><p class="hint">Tap a number for each. 1 is low, 5 is high.</p>'+
-  '<div class="ah"><span class="ic" style="--c:'+en.c+'" aria-hidden="true">'+IC.energy+'</span><b>Energy right now</b></div>'+rateBtns("energy",d.energy,en)+
-  '<div class="ah" style="margin-top:8px"><span class="ic" style="--c:'+sr.c+'" aria-hidden="true">'+IC.stress+'</span><b>Stress right now</b></div>'+rateBtns("stress",d.stress,sr)+'</div>';
- h+='<div class="card"><h2>Tools</h2><div class="tools"><a class="tool" href="../../focus/">'+IC.focus+'<b>Focus block</b><span>Timed deep work'+(fb!=null?' · '+fb+' this week':'')+'</span></a><button type="button" class="tool" data-act="breathe">'+IC.stress+'<b>Breathe</b><span>One to three minutes'+(d.breaths?' · '+d.breaths+' today':'')+'</span></button></div></div>';
+ h+='<div class="card"><h2>This week</h2><ul class="week">'+dots.map(function(x){return '<li class="'+(x.now?"now":"")+'"><span class="dot l'+x.lv+'">'+(x.lv>=3?"✓":"")+'</span>'+x.n+'</li>'}).join("")+'</ul></div>';
  h+='<p class="note">Performance coaching, not treatment. Data stays on this device.</p>';
  return h}
-
 function band(a){return a<2.5?"Rebuilding week":a<3.5?"Steady week":a<4.3?"Strong week":"Peak week"}
-function scoreView(){
- var wk=weekKey();$("#sub").textContent="Week of "+new Date(wk+"T00:00:00").toLocaleDateString(undefined,{month:"long",day:"numeric"});
- var cur=S.weeks[wk]||{r:{},win:"",next:""},pv=S.weeks[prevWeek(wk)];
- if(!sdraft||sdraft.wk!==wk)sdraft={wk:wk,r:JSON.parse(JSON.stringify(cur.r||{})),win:cur.win||"",next:cur.next||""};
- var ae=avgDay(wk,"energy"),as=avgDay(wk,"stress"),hr=habitRate(wk),fb=focusBlocksThisWeek(),pr=0,pt=0;
- for(var i=0;i<7;i++){var d=new Date(wk+"T00:00:00");d.setDate(d.getDate()+i);var r=S.days[dkey(d)];if(r&&r.prio){pt++;if(r.done)pr++}}
- var facts=[];
- if(fb!=null)facts.push(fb+" focus block"+(fb===1?"":"s")+" completed");
+function expFor(area){var n=Object.keys(S.weeks).length,t=EXP[area];return t[(n+(S.expSkip||0))%t.length]}
+function startReview(wk){
+ var facts=[],fb=focusBlocksThisWeek(),ae=avgDay(wk,"energy"),hr=habitRate(wk);
+ if(fb!=null)facts.push(fb+" focus block"+(fb===1?"":"s"));
  if(ae!=null)facts.push("average energy "+ae.toFixed(1)+"/5");
- if(as!=null)facts.push("average stress "+as.toFixed(1)+"/5");
  if(hr!=null)facts.push("habits "+Math.round(hr*100)+"% done");
- if(pt)facts.push("top priority done on "+pr+" of "+pt+" day"+(pt===1?"":"s"));
- var rated=AREAS.filter(function(a){return sdraft.r[a.k]}),avg=rated.length?rated.reduce(function(n,a){return n+sdraft.r[a.k]},0)/rated.length:0;
- var h='<div class="stage"><div class="card"><div class="mark" aria-hidden="true">'+MARK+'</div><p class="kick">Your scorecard</p>'+radar(sdraft.r,pv&&pv.r)+
-  '<div class="dial"><span class="num" id="avg">'+(rated.length?avg.toFixed(1):"–")+'<small> / 5</small></span><span class="lab">'+(rated.length===AREAS.length?band(avg):rated.length?(AREAS.length-rated.length)+" to rate":"Rate the five areas")+'</span></div>'+
-  (pv?'<p class="note">Dashed line: last week</p>':'')+'</div></div>';
- if(facts.length)h+='<div class="card"><h2>What the week shows</h2><p class="hint">'+esc(facts.join(" · "))+'</p></div>';
- h+='<div class="card"><h2>Rate your week</h2>';
- AREAS.forEach(function(a){h+='<div class="area"><div class="ah"><span class="ic" style="--c:'+a.c+'" aria-hidden="true">'+IC[a.k]+'</span><span><b>'+a.n+'</b><small>'+a.q+'</small></span></div>'+rateBtns("sc-"+a.k,sdraft.r[a.k]||0,a)+'</div>'});
- h+='<label class="f" for="win">One win this week</label><input type="text" id="win" maxlength="100" value="'+esc(sdraft.win)+'">'+
-    '<label class="f" for="next">Next week, I will focus on</label><input type="text" id="next" maxlength="100" value="'+esc(sdraft.next)+'">'+
-    '<div style="margin-top:14px"><button class="btn block" data-act="savescore" '+(rated.length===AREAS.length?"":"disabled")+'>Save scorecard</button></div></div>';
- var saved=S.weeks[wk];
- if(saved){var low=AREAS.slice().sort(function(a,b){return (saved.r[a.k]||9)-(saved.r[b.k]||9)})[0],n=Object.keys(S.weeks).length,tips=EXP[low.k],tip=tips[(n-1)%tips.length];
-  h+='<div class="card"><p class="kick">Suggested experiment</p><h2>Lift your '+low.n+'</h2><p class="hint">Lowest area this week ('+saved.r[low.k]+'/5). Change one thing, not five.</p><div class="banner"><p>'+esc(tip)+'</p></div><div><button class="btn small" data-act="tryexp" data-area="'+low.k+'" data-t="'+(n-1)%tips.length+'">'+(S.exp&&S.exp.wk===wk&&S.exp.text===tip?"Added to Today":"Try this next")+'</button></div></div>'}
+ return '<div class="stage"><div class="card"><div class="mark" aria-hidden="true">'+MARK+'</div><p class="kick">Weekly review</p><h2>Two minutes to reset your week.</h2><p class="hint">Six taps and one for your win. Apex fills in what it already knows.'+(facts.length?' So far: '+esc(facts.join(", "))+'.':'')+'</p><button class="btn block" data-act="wzstart">Start review</button></div></div>'}
+function wizView(){
+ var wk=weekKey(),i=wz.i;
+ if(i<AREAS.length){
+  var a=AREAS[i],sg=suggest(a.k,wk),r=wz.r[a.k]||0;
+  $("#sub").textContent="Weekly review · "+(i+1)+" of "+(AREAS.length+1);
+  return '<div class="stage"><div class="card"><div class="mark" aria-hidden="true">'+MARK+'</div><p class="kick">Area '+(i+1)+' of '+AREAS.length+'</p><div class="ah"><span class="ic" style="--c:'+a.c+'" aria-hidden="true">'+IC[a.k]+'</span><h2>'+a.n+'</h2></div><p class="hint" style="font-size:1.05rem;color:var(--ink)">'+a.q+'</p>'+rateBtns("wz",r,a)+'<div class="ends"><span>Poor</span><span>Excellent</span></div>'+(sg?'<p class="note">Your week suggests '+sg+'.</p>':'')+'<div class="row">'+(i>0?'<button class="linkbtn" data-act="wzback">Back</button>':'')+'<button class="linkbtn" data-act="wzexit">Exit</button></div></div></div>'}
+ $("#sub").textContent="Weekly review · last step";
+ return '<div class="stage"><div class="card"><div class="mark" aria-hidden="true">'+MARK+'</div><p class="kick">Last step</p><h2>What was your biggest win?</h2><p class="hint">Tap one.</p><div class="opts2">'+WINS.map(function(w,j){return '<button class="opt" data-act="win" data-v="'+j+'">'+w+'</button>'}).join("")+'</div><div class="row"><button class="linkbtn" data-act="wzback">Back</button><button class="linkbtn" data-act="win" data-v="-1">Skip</button></div></div></div>'}
+function resultView(wk,saved){
+ var pv=S.weeks[prevWeek(wk)],rated=AREAS.filter(function(a){return saved.r[a.k]}),avg=rated.reduce(function(n,a){return n+saved.r[a.k]},0)/(rated.length||1);
+ var low=rated.slice().sort(function(a,b){return saved.r[a.k]-saved.r[b.k]})[0]||AREAS[0];
+ var h='<div class="stage"><div class="card"><div class="mark" aria-hidden="true">'+MARK+'</div><p class="kick">Your week</p>'+radar(saved.r,pv&&pv.r)+'<div class="dial"><span class="num">'+avg.toFixed(1)+'<small> / 5</small></span><span class="lab">'+band(avg)+'</span></div>'+(saved.win?'<p class="hint">Win: '+esc(saved.win)+'</p>':'')+(pv?'<p class="note">Dashed line: last week</p>':'')+'</div></div>';
+ h+='<div class="card"><p class="kick">Your plan for next week</p><h2>Lift your '+low.n+'</h2><p class="hint">Your lowest area ('+saved.r[low.k]+'/5). One small change, not five.</p><div class="banner"><p>'+esc(S.exp&&S.exp.wk===wk?S.exp.text:expFor(low.k))+'</p></div><div class="row"><button class="btn small" data-act="expnext" data-area="'+low.k+'">Another idea</button><button class="btn ghost small" data-act="redo">Redo review</button></div><p class="note">Your experiment shows on Today all week.</p></div>';
  return h}
-
-function reviewView(){
- $("#sub").textContent="Trends and your coach summary.";
+function trends(){
  var keys=Object.keys(S.weeks).sort(),h="";
- if(!keys.length)return '<div class="stage"><div class="card"><div class="mark" aria-hidden="true">'+MARK+'</div><h2>No reviews yet</h2><p class="hint">Save your first weekly scorecard to start tracking trends. Each week adds a bar here.</p></div></div>';
+ if(keys.length<2)return "";
  var last=keys.slice(-8),W=520,H=190,L=26,B=26,T=10,bw=(W-L)/last.length;
  var svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Average score for each saved week">';
  for(var v=0;v<=5;v++){var y=T+(H-T-B)*(1-v/5);svg+='<line x1="'+L+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="4" y="'+(y+4)+'">'+v+'</text>'}
  last.forEach(function(k,i){var r=S.weeks[k].r,a=AREAS.reduce(function(n,x){return n+(r[x.k]||0)},0)/(AREAS.filter(function(x){return r[x.k]}).length||1),bh=(H-T-B)*a/5,x=L+i*bw+bw*.2;
   svg+='<rect x="'+x+'" y="'+(H-B-bh)+'" width="'+bw*.6+'" height="'+bh+'" rx="8" fill="var(--accent)"><title>'+k+': '+a.toFixed(1)+'</title></rect><text x="'+(L+i*bw+bw/2)+'" y="'+(H-8)+'" text-anchor="middle">'+new Date(k+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})+'</text>'});
- svg+='</svg>';
- h+='<div class="stage"><div class="card"><div class="mark" aria-hidden="true">'+MARK+'</div><p class="kick">Average score by week</p>'+svg+'</div></div>';
- var first=S.weeks[keys[0]].r,lastR=S.weeks[keys[keys.length-1]].r;
- if(keys.length>1){h+='<div class="card"><h2>Change since your first week</h2><ul class="list">'+AREAS.map(function(a){var both=lastR[a.k]&&first[a.k],df=both?lastR[a.k]-first[a.k]:0;return '<li><span class="ah"><span class="ic" style="--c:'+a.c+'" aria-hidden="true">'+IC[a.k]+'</span><b>'+a.n+'</b></span><b style="font:800 1.2rem var(--display);color:'+(df>0?"#3fae44":df<0?"#e5484d":"var(--muted)")+'">'+(both?(df>0?"+":"")+df:"–")+'</b></li>'}).join("")+'</ul></div>'}
- h+='<div class="card"><h2>Recent wins</h2><ul class="list">'+keys.slice(-5).reverse().map(function(k){var w=S.weeks[k];return '<li><span>'+(esc(w.win)||'<small>No win noted</small>')+'<br><small>Week of '+new Date(k+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})+'</small></span></li>'}).join("")+'</ul></div>';
- h+='<div class="card"><h2>Share with your coach</h2><p class="hint">Copy a plain-text summary of this week to send by email or message.</p><div class="row"><button class="btn small" data-act="copy">Copy summary</button><button class="btn ghost small" data-act="export">Download data</button><button class="btn ghost small" data-act="reset" id="rst">Delete everything</button></div><p class="note" id="dmsg" aria-live="polite"></p></div>';
+ return '<div class="card"><h2>Your trend</h2>'+svg+'</div>'}
+function weekView(){
+ if(!S.goal)return onboardView();
+ var wk=weekKey();$("#sub").textContent="Week of "+new Date(wk+"T00:00:00").toLocaleDateString(undefined,{month:"long",day:"numeric"});
+ if(wz)return wizView();
+ var saved=S.weeks[wk];
+ return (saved?resultView(wk,saved):startReview(wk))+trends()}
+function planView(){
+ if(!S.goal)return onboardView();
+ $("#sub").textContent="Your goal, habits and data.";
+ var g=GOALS.filter(function(x){return x.k===S.goal})[0],h="";
+ if(pickGoal){return '<div class="card"><h2>Change your goal</h2><p class="hint">Apex will also reset your habits to the recommended three.</p><div class="opts2">'+goalBtns()+'</div><button class="linkbtn" data-act="goalcancel">Cancel</button></div>'}
+ h+='<div class="card"><p class="kick">Your goal</p><h2>'+g.t+'</h2><p class="hint">'+g.d+'</p><div><button class="btn ghost small" data-act="chgoal">Change goal</button></div></div>';
+ var show=allHab?ALLHAB:HAB[S.goal].concat(S.habits.filter(function(x){return HAB[S.goal].indexOf(x)<0}));
+ h+='<div class="card"><h2>Your daily habits</h2><p class="hint">Choose up to three ('+S.habits.length+' chosen). Recommended for your goal are listed first.</p><div class="opts2">'+show.map(function(x){return '<button class="opt" data-act="habpick" data-i="'+ALLHAB.indexOf(x)+'" aria-pressed="'+(S.habits.indexOf(x)>-1)+'">'+esc(x)+'</button>'}).join("")+'</div><button class="linkbtn" data-act="habmore">'+(allHab?"Show fewer":"Show more habits")+'</button></div>';
+ h+='<div class="card"><h2>Share and data</h2><p class="hint">Copy a plain-text weekly summary for your coach. Data stays in this browser.</p><div class="row"><button class="btn small" data-act="copy">Copy summary</button><button class="btn ghost small" data-act="export">Download data</button><button class="btn ghost small" data-act="reset" id="rst">Delete everything</button></div><p class="note" id="dmsg" aria-live="polite"></p></div>';
  return h}
-
 function summary(){
- var wk=weekKey(),w=S.weeks[wk]||S.weeks[Object.keys(S.weeks).sort().pop()],k=S.weeks[wk]?wk:Object.keys(S.weeks).sort().pop();
- if(!w)return"";var t="Weekly performance summary, week of "+k+"\n";
+ var ks=Object.keys(S.weeks).sort(),k=ks[ks.length-1];if(!k)return"Complete a weekly review first.";
+ var w=S.weeks[k],t="Weekly performance summary, week of "+k+"\n";
  AREAS.forEach(function(a){t+=a.n+": "+(w.r[a.k]||"-")+"/5\n"});
- if(w.win)t+="Win: "+w.win+"\n";if(w.next)t+="Next week's focus: "+w.next+"\n";
- var fb=focusBlocksThisWeek();if(fb!=null&&k===wk)t+="Focus blocks completed: "+fb+"\n";
+ if(w.win)t+="Win: "+w.win+"\n";if(w.next)t+="Lowest area: "+w.next+"\n";
+ if(S.exp)t+="Experiment: "+S.exp.text+"\n";
  return t}
-
-var DECK={today:"mind",score:"calm",review:"movement"};
+var DECK={today:"mind",week:"calm",plan:"movement"};
 function confetti(){
  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  var c=document.createElement("div");c.className="confetti";
  var cols=AREAS.map(function(a){return a.c});
- for(var i=0;i<46;i++){var p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[i%5];p.style.animationDelay=Math.random()*.4+"s";p.style.transform="rotate("+Math.random()*360+"deg)";c.appendChild(p)}
+ for(var i=0;i<46;i++){var p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[i%cols.length];p.style.animationDelay=Math.random()*.4+"s";p.style.transform="rotate("+Math.random()*360+"deg)";c.appendChild(p)}
  document.body.appendChild(c);setTimeout(function(){c.remove()},2400)}
 function render(top){
  document.documentElement.dataset.deck=DECK[tab];
- var a=$("#app"),h=tab==="today"?todayView():tab==="score"?scoreView():reviewView();
+ var a=$("#app"),h=tab==="today"?todayView():tab==="week"?weekView():planView();
  [].forEach.call(document.querySelectorAll("#tabs button"),function(b){b.dataset.tab===tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
  a.innerHTML=h;if(top){a.focus({preventScroll:true});window.scrollTo(0,0)}}
-document.addEventListener("input",function(e){
- var t=e.target;
- if(t.id==="prio"){day().prio=t.value;save()}
- if(t.id==="win"&&sdraft)sdraft.win=t.value;
- if(t.id==="next"&&sdraft)sdraft.next=t.value});
+function saveReview(winIdx){
+ var wk=weekKey(),r=wz.r,rated=AREAS.filter(function(a){return r[a.k]}),low=rated.slice().sort(function(a,b){return r[a.k]-r[b.k]})[0];
+ S.weeks[wk]={r:r,win:winIdx>=0?WINS[winIdx]:"",next:low?low.n:"",at:Date.now()};
+ S.expSkip=0;S.exp={wk:wk,area:low.k,text:expFor(low.k)};wz=null;save();render(true);confetti()}
+document.addEventListener("input",function(e){});
 document.addEventListener("change",function(e){
- var t=e.target,a=t.dataset&&t.dataset.act;
- if(a==="pdone"){day().done=t.checked;save()}
- if(a==="hab"){day().hab[t.dataset.i]=t.checked;save()}});
+ var t=e.target;if(t.dataset&&t.dataset.act==="hab"){var d=day();d.hab[S.habits[+t.dataset.h]]=t.checked;save()}});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="ownp"){var b=document.querySelector("[data-act=ownsave]");if(b)b.click()}});
 document.addEventListener("click",function(e){
- var tb=e.target.closest("#tabs button");if(tb){tab=tb.dataset.tab;render(true);return}
+ var tb=e.target.closest("#tabs button");if(tb){tab=tb.dataset.tab;pickGoal=false;render(true);return}
  var b=e.target.closest("[data-act]");if(!b||b.tagName==="INPUT")return;
- var a=b.dataset.act,v=+b.dataset.v;
- if(a==="breathe"){bOpen()}
- else if(a==="cdone"){day().card=true;save();render()}
- else if(a==="cnext"){var dd=day();dd.cardSkip=(dd.cardSkip||0)+1;dd.card=false;save();render()}
- else if(a==="energy"||a==="stress"){var d=day();d[a]=v;save();render()}
- else if(a.indexOf("sc-")===0){sdraft.r[a.slice(3)]=v;render()}
- else if(a==="savehab"){S.habits=[].map.call(document.querySelectorAll(".hin"),function(i){return i.value.trim()}).filter(Boolean);editHabits=false;save();render()}
- else if(a==="edithab"){editHabits=true;render()}
- else if(a==="savescore"){S.weeks[sdraft.wk]={r:sdraft.r,win:sdraft.win.trim(),next:sdraft.next.trim(),at:Date.now()};save();render(true);confetti()}
- else if(a==="tryexp"){S.exp={wk:weekKey(),area:b.dataset.area,text:EXP[b.dataset.area][+b.dataset.t]};save();render()}
- else if(a==="copy"){var t=summary(),m=$("#dmsg");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){m.textContent="Copied."}).catch(function(){m.textContent=t})}
- else if(a==="export"){var bl=new Blob([JSON.stringify(S,null,2)],{type:"application/json"}),u=URL.createObjectURL(bl),l=document.createElement("a");l.href=u;l.download="performance-coach-data.json";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1500);$("#dmsg").textContent="Downloaded."}
- else if(a==="reset"){if(b.dataset.arm){try{localStorage.removeItem(LS)}catch(x){}S=load();sdraft=null;tab="today";render(true)}else{b.dataset.arm="1";b.textContent="Tap again to delete";setTimeout(function(){if(b.isConnected){delete b.dataset.arm;b.textContent="Delete everything"}},3500)}}
+ var a=b.dataset.act,v=b.dataset.v,d=day();
+ if(a==="breathe")bOpen();
+ else if(a==="goal"){S.goal=v;S.habits=HAB[v].slice();pickGoal=false;S.exp=null;save();tab="today";render(true)}
+ else if(a==="chgoal"){pickGoal=true;render(true)}
+ else if(a==="goalcancel"){pickGoal=false;render(true)}
+ else if(a==="energy"||a==="stress"){d[a]=+v;save();stepSel=null;render()}
+ else if(a==="prio"){d.prio=PRIOS[+b.dataset.i].t;own=false;stepSel=null;save();render()}
+ else if(a==="prioauto"){var ps=PRIOS.filter(function(p){return p.a===S.goal}).concat(PRIOS),pick=ps[dayNum()%ps.length];d.prio=pick.t;own=false;stepSel=null;save();render()}
+ else if(a==="own"){own=true;render()}
+ else if(a==="ownsave"){var t=$("#ownp").value.trim();if(t){d.prio=t;own=false;stepSel=null;save();render()}}
+ else if(a==="skipfocus"){d.skipFocus=true;stepSel=null;save();render()}
+ else if(a==="cdone"){d.card=true;stepSel=null;save();render()}
+ else if(a==="cnext"){d.cardSkip=(d.cardSkip||0)+1;save();render()}
+ else if(a==="res"){d.res=v;d.done=v==="done";stepSel=null;save();render(true);if(v==="done")confetti()}
+ else if(a==="jump"){stepSel=b.dataset.k;render(true)}
+ else if(a==="wzstart"){wz={i:0,r:{}};render(true)}
+ else if(a==="wz"){var ar=AREAS[wz.i];wz.r[ar.k]=+v;render();setTimeout(function(){if(wz&&wz.r[ar.k]===+v&&wz.i<AREAS.length&&AREAS[wz.i]===ar){wz.i++;render(true)}},220)}
+ else if(a==="wzback"){if(wz&&wz.i>0){wz.i--;render(true)}}
+ else if(a==="wzexit"){wz=null;render(true)}
+ else if(a==="win"){saveReview(+v)}
+ else if(a==="redo"){wz={i:0,r:{}};render(true)}
+ else if(a==="expnext"){S.expSkip=(S.expSkip||0)+1;S.exp={wk:weekKey(),area:b.dataset.area,text:expFor(b.dataset.area)};save();render()}
+ else if(a==="habpick"){var h=ALLHAB[+b.dataset.i],k=S.habits.indexOf(h);if(k>-1)S.habits.splice(k,1);else{S.habits.push(h);if(S.habits.length>3)S.habits.shift()}save();render()}
+ else if(a==="habmore"){allHab=!allHab;render()}
+ else if(a==="copy"){var tx=summary(),m=$("#dmsg");(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(function(){m.textContent="Copied."}).catch(function(){m.textContent=tx})}
+ else if(a==="export"){var bl=new Blob([JSON.stringify(S,null,2)],{type:"application/json"}),u=URL.createObjectURL(bl),l=document.createElement("a");l.href=u;l.download="apex-data.json";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1500);$("#dmsg").textContent="Downloaded."}
+ else if(a==="reset"){if(b.dataset.arm){try{localStorage.removeItem(LS)}catch(x){}S=load();wz=null;tab="today";render(true)}else{b.dataset.arm="1";b.textContent="Tap again to delete";setTimeout(function(){if(b.isConnected){delete b.dataset.arm;b.textContent="Delete everything"}},3500)}}
 });
 render();
 })();

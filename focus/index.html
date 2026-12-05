@@ -192,7 +192,7 @@ function homeView(){
   h+='<div class="card"><h2>Plan your next block</h2><p class="hint">One task, and when you\'ll start it. Planning the "when" makes follow-through far more likely.</p>'+
      '<label class="f" for="task">The one thing I\'ll work on</label><input type="text" id="task" maxlength="80" value="'+esc(draft.task)+'" placeholder="e.g. Draft the intro section" autocomplete="off">'+
      '<label class="f" for="cue">When and where I\'ll start (optional)</label><input type="text" id="cue" maxlength="80" value="'+esc(draft.cue)+'" placeholder="e.g. At my desk, right after coffee" autocomplete="off">'+
-     '<label class="f">Block length</label><div class="seg" role="group" aria-label="Block length">'+[25,50,90].map(function(n){return '<button type="button" data-act="len" data-v="'+n+'" aria-pressed="'+(n===len)+'">'+n+' min</button>'}).join("")+'</div>'+
+     '<label class="f">Block length</label><div class="seg" role="group" aria-label="Block length">'+[15,25,50,90].map(function(n){return '<button type="button" data-act="len" data-v="'+n+'" aria-pressed="'+(n===len)+'">'+n+' min</button>'}).join("")+'</div>'+
      '<label class="f" style="display:flex;gap:10px;align-items:center;font-weight:500;cursor:pointer"><input type="checkbox" id="brOn" '+(g.breathe!==false?"checked":"")+' style="width:22px;height:22px;accent-color:var(--acc)"> Start with one minute of slow breathing</label>'+
      '<div style="margin-top:14px"><button class="btn block" id="go" data-act="start" '+(draft.task.trim().length<2?"disabled":"")+'>Start focus block</button></div></div>';
   h+='<p class="note">Focus Coach is performance coaching, not treatment. If trouble concentrating is persistent, it is worth talking to a health professional.</p>';
@@ -384,6 +384,7 @@ if(S.active){
   var a0=S.active;
   if(a0.phase==="run"&&elapsed(a0)>=a0.len*MIN){a0.actual=a0.len*MIN;a0.phase="reflect";save()}
   else if(a0.phase==="breathe"&&Date.now()-a0.bstart>=60000){a0.phase="run";a0.start=Date.now();a0.paused=0;a0.pauseAt=0;save()}}
+(function(){var q=new URLSearchParams(location.search),t=q.get('task'),l=+q.get('len');if(t)draft.task=t.slice(0,80);if(l>0&&l<=180)draft.len=l})();
 render();
 })();
 </script>
