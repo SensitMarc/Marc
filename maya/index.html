@@ -21,25 +21,28 @@ canvas{width:100%;height:auto;aspect-ratio:800/448;display:block;border-radius:1
 .grp{display:flex;gap:12px}
 .pad{height:56px;border:0;border-radius:14px;color:#fff;cursor:pointer;touch-action:none;display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;font-weight:600;-webkit-user-select:none;user-select:none}
 .hint{font-size:15px;line-height:1.5;color:#6b4a2b}
+#bJ2{display:none}
 @media (pointer:coarse),(max-width:700px){
-#maya-root{padding-bottom:150px}
-.row{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px max(14px,env(safe-area-inset-left)) calc(14px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-right));align-items:flex-end;flex-wrap:nowrap;pointer-events:none;background:linear-gradient(to top,rgba(255,241,214,.9),rgba(255,241,214,0))}
-.row .grp{pointer-events:auto}
-#bL,#bR{width:84px!important;height:84px;border-radius:22px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
-.grp:last-child{flex-direction:column;align-items:flex-end;gap:10px}
-#bJ{width:132px!important;height:96px;border-radius:26px;font-size:20px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
-#bS{height:44px;font-size:15px;padding:0 16px!important}
+#maya-root{padding-bottom:210px}
+.row,.grp{display:contents}
+.pad{position:fixed;z-index:20;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+#bL,#bR,#bJ,#bJ2{width:88px!important;height:80px;border-radius:22px;bottom:calc(14px + env(safe-area-inset-bottom))}
+#bL{left:max(14px,env(safe-area-inset-left))}
+#bR{right:max(14px,env(safe-area-inset-right))}
+#bJ,#bJ2{display:flex;flex-direction:column;gap:2px;font-size:16px;bottom:calc(108px + env(safe-area-inset-bottom))}
+#bJ2{left:max(14px,env(safe-area-inset-left))}
+#bJ{right:max(14px,env(safe-area-inset-right))}
+#bS{height:42px;font-size:14px;padding:0 16px!important;left:50%;transform:translateX(-50%);bottom:calc(32px + env(safe-area-inset-bottom))}
 }
 @media (max-height:520px) and (orientation:landscape){
-:root{--ch:min(calc(100vh - 24px),calc((100vw - 310px)/1.7857))}
-@supports (height:100dvh){:root{--ch:min(calc(100dvh - 24px),calc((100vw - 310px)/1.7857))}}
-#maya-root{padding:12px 0 12px;max-width:none}
+:root{--ch:min(calc(100vh - 24px),calc((100vw - 236px)/1.7857))}
+@supports (height:100dvh){:root{--ch:min(calc(100dvh - 24px),calc((100vw - 236px)/1.7857))}}
+#maya-root{padding:12px 0;max-width:none}
 canvas{height:var(--ch);width:auto;aspect-ratio:800/448;max-width:none;margin:0 auto}
 .top,.hint{display:none}
-.row{padding:0 max(12px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-right));background:none}
-#bL,#bR{width:64px!important;height:64px;border-radius:18px}
-#bJ{width:112px!important;height:84px}
-#bS{height:40px;font-size:14px}
+#bL,#bR,#bJ,#bJ2{width:92px!important;height:min(30vh,96px)}
+#bJ,#bJ2{bottom:calc(24px + min(30vh,96px) + env(safe-area-inset-bottom))}
+#bS{left:auto;transform:none;right:max(14px,env(safe-area-inset-right));top:12px;bottom:auto;height:36px;font-size:13px;padding:0 10px!important;width:92px;white-space:normal;line-height:1.05}
 }
 </style>
 </head>
@@ -49,6 +52,7 @@ canvas{height:var(--ch);width:auto;aspect-ratio:800/448;max-width:none;margin:0 
   <canvas id="maya-canvas" width="800" height="448" role="img" aria-label="Maya's Big Adventure game screen"></canvas>
   <div class="row">
     <div class="grp">
+      <button id="bJ2" class="pad" aria-label="Jump" style="background:#1f6f5c"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>Jump</button>
       <button id="bL" class="pad" aria-label="Move left" style="width:72px;background:#3b2a1a"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button id="bR" class="pad" aria-label="Move right" style="width:72px;background:#3b2a1a"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
@@ -976,6 +980,7 @@ const hold = (id, down, up) => {
 hold('bL', H.leftDown, H.leftUp);
 hold('bR', H.rightDown, H.rightUp);
 hold('bJ', H.jumpDown, H.jumpUp);
+hold('bJ2', H.jumpDown, H.jumpUp);
 $('bS').addEventListener('click', H.startClick);
 root.focus();
 </script>
