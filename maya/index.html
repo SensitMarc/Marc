@@ -21,6 +21,21 @@ canvas{width:100%;height:auto;aspect-ratio:800/448;display:block;border-radius:1
 .grp{display:flex;gap:12px}
 .pad{height:56px;border:0;border-radius:14px;color:#fff;cursor:pointer;touch-action:none;display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;font-weight:600;-webkit-user-select:none;user-select:none}
 .hint{font-size:15px;line-height:1.5;color:#6b4a2b}
+@media (pointer:coarse),(max-width:700px){
+#maya-root{padding-bottom:150px}
+.row{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px max(14px,env(safe-area-inset-left)) calc(14px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-right));align-items:flex-end;flex-wrap:nowrap;pointer-events:none;background:linear-gradient(to top,rgba(255,241,214,.9),rgba(255,241,214,0))}
+.row .grp{pointer-events:auto}
+#bL,#bR{width:84px!important;height:84px;border-radius:22px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.grp:last-child{flex-direction:column;align-items:flex-end;gap:10px}
+#bJ{width:132px!important;height:96px;border-radius:26px;font-size:20px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+#bS{height:44px;font-size:15px;padding:0 16px!important}
+}
+@media (max-height:520px) and (orientation:landscape){
+#maya-root{padding-bottom:16px}
+canvas{max-height:calc(100vh - 70px);width:auto;max-width:100%;margin:0 auto}
+.top{display:none}
+.hint{display:none}
+}
 </style>
 </head>
 <body>
