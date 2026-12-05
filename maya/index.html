@@ -35,27 +35,34 @@ canvas{width:100%;height:auto;aspect-ratio:800/448;display:block;border-radius:1
 #bS{height:42px;font-size:14px;padding:0 16px!important;left:50%;transform:translateX(-50%);bottom:calc(32px + env(safe-area-inset-bottom))}
 }
 @media (orientation:portrait) and (pointer:coarse),(orientation:portrait) and (max-width:700px){
-#maya-root{min-height:100vh;min-height:100dvh;padding:14px 14px calc(14px + env(safe-area-inset-bottom));gap:12px}
+#maya-root{min-height:100vh;min-height:100dvh;padding:14px 14px calc(14px + env(safe-area-inset-bottom));gap:14px}
 .top h1{font-size:22px}.top span{font-size:14px}
 .hint{display:none}
-.row{display:grid;flex:1;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(80px,1fr) minmax(80px,1fr);gap:12px}
+.row{display:grid;flex:1;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto;align-content:space-evenly;justify-items:center;align-items:center;row-gap:18px;column-gap:8px;padding:18px 14px;border-radius:30px;background:linear-gradient(180deg,#f9e7c4,#efd5a6);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -4px 0 rgba(140,100,50,.18),0 6px 0 #d9b98a}
 .grp{display:contents}
-#bL,#bR,#bJ,#bJ2,#bS{position:static!important;transform:none!important;width:auto!important;height:100%!important;min-height:80px}
-#bS{grid-column:1/3;grid-row:1;min-height:46px!important;font-size:16px}
-#bJ2{grid-column:1;grid-row:2}#bJ{grid-column:2;grid-row:2}
-#bL{grid-column:1;grid-row:3}#bR{grid-column:2;grid-row:3}
-#bJ,#bJ2{flex-direction:row;gap:8px;font-size:22px}
-#bL svg,#bR svg{width:44px;height:44px}
+#bL,#bR,#bJ,#bJ2,#bS{position:static!important;transform:none!important}
+#bL,#bR{grid-row:2;width:min(30vw,118px)!important;height:min(30vw,118px)!important;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a4330,#2e2014)!important;box-shadow:0 7px 0 #1c130b,0 10px 18px rgba(0,0,0,.25)}
+#bL{grid-column:1}#bR{grid-column:3}
+#bL svg,#bR svg{width:46px;height:46px}
+#bJ,#bJ2{grid-row:1;width:min(24vw,92px)!important;height:min(24vw,92px)!important;border-radius:50%;flex-direction:column;gap:0;font-size:15px;letter-spacing:.04em;background:radial-gradient(circle at 35% 30%,#2fa085,#17594a)!important;box-shadow:0 6px 0 #0f3d33,0 9px 16px rgba(0,0,0,.22)}
+#bJ2{grid-column:1}#bJ{grid-column:3}
+#bS{grid-column:2;grid-row:1;height:38px!important;padding:0 18px!important;font-size:0;white-space:nowrap;border-radius:999px;box-shadow:0 4px 0 #a82a3e}
+#bS::after{content:"Start";font-size:14px}
+.pad:active{transform:translateY(4px)!important;box-shadow:0 2px 0 rgba(0,0,0,.35)!important}
+.row::after{content:"MAYA";grid-column:2;grid-row:2;font-weight:700;font-size:13px;letter-spacing:.3em;color:#b08a55}
 }
 @media (max-height:520px) and (orientation:landscape){
-:root{--ch:min(calc(100vh - 24px),calc((100vw - 236px)/1.7857))}
+:root{--ch:min(calc(100vh - 24px),calc((100vw - 236px)/1.7857));--b:min(28vh,96px)}
 @supports (height:100dvh){:root{--ch:min(calc(100dvh - 24px),calc((100vw - 236px)/1.7857))}}
 #maya-root{padding:12px 0;max-width:none}
 canvas{height:var(--ch);width:auto;aspect-ratio:800/448;max-width:none;margin:0 auto}
 .top,.hint{display:none}
-#bL,#bR,#bJ,#bJ2{width:92px!important;height:min(30vh,96px)}
-#bJ,#bJ2{bottom:calc(24px + min(30vh,96px) + env(safe-area-inset-bottom))}
-#bS{left:auto;transform:none;right:max(14px,env(safe-area-inset-right));top:12px;bottom:auto;height:36px;font-size:13px;padding:0 10px!important;width:92px;white-space:normal;line-height:1.05}
+#bL,#bR{width:var(--b)!important;height:var(--b)!important;border-radius:50%;bottom:calc(18px + env(safe-area-inset-bottom));background:radial-gradient(circle at 35% 30%,#5a4330,#2e2014)!important;box-shadow:0 6px 0 #1c130b}
+#bL svg,#bR svg{width:40px;height:40px}
+#bJ,#bJ2{width:calc(var(--b)*.85)!important;height:calc(var(--b)*.85)!important;border-radius:50%;font-size:14px;bottom:calc(36px + var(--b) + env(safe-area-inset-bottom));background:radial-gradient(circle at 35% 30%,#2fa085,#17594a)!important;box-shadow:0 5px 0 #0f3d33}
+#bJ2{left:calc(max(14px,env(safe-area-inset-left)) + var(--b)*.075)}#bJ{right:calc(max(14px,env(safe-area-inset-right)) + var(--b)*.075)}
+#bS{left:auto;transform:none;right:max(14px,env(safe-area-inset-right));top:12px;bottom:auto;height:34px;font-size:0;padding:0 16px!important;border-radius:999px;box-shadow:0 4px 0 #a82a3e}
+#bS::after{content:"Start";font-size:13px}
 }
 </style>
 </head>
@@ -70,7 +77,7 @@ canvas{height:var(--ch);width:auto;aspect-ratio:800/448;max-width:none;margin:0 
       <button id="bR" class="pad" aria-label="Move right" style="width:72px;background:#3b2a1a"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <div class="grp">
-      <button id="bS" class="pad" style="padding:0 24px;background:#e8465f;touch-action:manipulation">Start / Restart</button>
+      <button id="bS" class="pad" aria-label="Start or restart" style="padding:0 24px;background:#e8465f;touch-action:manipulation">Start / Restart</button>
       <button id="bJ" class="pad" aria-label="Jump" style="width:120px;background:#1f6f5c"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>Jump</button>
     </div>
   </div>
