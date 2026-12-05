@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Performance Coach — Marc Dupuis</title>
-<meta name="description" content="A high performance coaching companion: daily check-in, weekly scorecard across five areas, one experiment at a time. Everything stays on your device.">
+<title>Apex — Performance Coach | Marc Dupuis</title>
+<meta name="description" content="A high performance coaching companion: daily check-in, weekly scorecard across six areas, one experiment at a time. Everything stays on your device.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
@@ -131,7 +131,7 @@ input[type=text]:focus{border-color:var(--accent)}
 <body>
 <main>
   <header>
-    <div class="toprow"><p class="brand">Performance Coach</p><a class="pill" href="../../wellness/">← Wellness Lab</a></div>
+    <div class="toprow"><p class="brand">Apex</p><a class="pill" href="../../wellness/">← Wellness Lab</a></div>
     <h1>Small edges, <span>every day.</span></h1>
     <p class="lede" id="sub"></p>
   </header>
@@ -153,13 +153,15 @@ var IC={
  energy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
  stress:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c3-6 5-6 8 0s5 6 8 0 3-3 4-3"/></svg>',
  habits:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/><path d="M8 12l3 3 5-6"/></svg>',
+ lead:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 14.5c3 0 6 1.5 6 5"/></svg>',
  progress:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>'};
 var AREAS=[
  {k:"focus",n:"Focus",c:"#4f7dff",ci:"#fff",q:"How well did I give my full attention to the work that matters?"},
  {k:"energy",n:"Energy",c:"#3fae44",ci:"#fff",q:"Sleep, movement, food and breaks: how well did I recover?"},
  {k:"stress",n:"Composure",c:"#8d73ff",ci:"#fff",q:"How well did I stay steady under pressure?"},
  {k:"habits",n:"Habits",c:"#f0a020",ci:"#2a1d03",q:"How consistent were my routines?"},
- {k:"progress",n:"Progress",c:"#ff6b4a",ci:"#2a0e07",q:"How far did I move my top goals forward?"}];
+ {k:"progress",n:"Progress",c:"#ff6b4a",ci:"#2a0e07",q:"How far did I move my top goals forward?"},
+ {k:"lead",n:"Leadership",c:"#2bc4b4",ci:"#042f2a",q:"How well did I decide, communicate and delegate?"}];
 var MARK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>';
 var FLAME='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 6 5 11a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg>';
 var EXP={
@@ -167,8 +169,9 @@ var EXP={
  energy:["Set a fixed shutdown time and a bedtime alarm, and keep both for five days.","Take a 5-minute walk after every long block.","Drink a glass of water and eat something before your hardest work."],
  stress:["Before any high-pressure moment, take five slow breaths, longer on the way out.","Write down what is worrying you for two minutes, then pick one action.","Add a 60-second reset between meetings."],
  habits:["Shrink your weakest habit to a two-minute version and attach it to something you already do.","Do your key habit at the same time every day for a week.","Track only one habit this week and skip the rest."],
+ lead:["Before your next big decision, write the choice, your reasoning and what would change your mind.","In your next conversation, ask one more question before giving your view.","Hand off one task this week with a clear outcome and a date, then do not take it back.","Give one specific piece of appreciation or feedback today."],
  progress:["Choose one outcome for the week and put its first step on tomorrow's list.","End each day by naming tomorrow's single top priority.","Cancel or shrink one commitment that isn't moving your goal."]};
-var TIPS={energy:"Energy",stress:"Composure",focus:"Focus",habits:"Habits",progress:"Progress"};
+var TIPS={energy:"Energy",stress:"Composure",focus:"Focus",habits:"Habits",progress:"Progress",lead:"Leadership"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function pad(n){return n<10?"0"+n:""+n}
 function dkey(d){d=d||new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
@@ -210,6 +213,7 @@ var CARDS={
  energy:[["Do","Stand up, roll your shoulders, and take five slow breaths."],["Do","Drink a full glass of water before your next task."],["Notice","How is your energy right now, from 1 to 5? What helped or hurt it today?"],["Do","Walk for five minutes without your phone."],["Do","Eat something with protein before your hardest work."],["Do","Set a bedtime alarm for tonight, then protect it."]],
  stress:[["Do","Breathe in for four, out for six, five times."],["Notice","Where do you feel pressure in your body right now? Soften that spot."],["Do","Write what is worrying you in one line, then one action you can take."],["Do","Before your next meeting, pause for 60 seconds and do nothing."],["Notice","What is in your control in this situation, and what is not?"],["Do","Say to yourself: I can do this one step at a time."]],
  habits:[["Do","Shrink your hardest habit to a two-minute version and do it now."],["Do","Attach one habit to something you already do every day."],["Notice","Which habit is easiest to skip, and what usually gets in the way?"],["Do","Lay out what you need for tomorrow's habit tonight."],["Do","Tick today's habits, even the small ones."],["Do","Pick one habit to protect this week and let the others slide."]],
+ lead:[["Do","Before you decide, write down the choice, your reasoning and what would change your mind."],["Do","In your next conversation, ask one more question before you give your view."],["Do","Hand off one task today with a clear outcome and a date."],["Notice","Who on your team needs a clearer expectation from you this week?"],["Do","Give one person specific, honest feedback today."],["Do","Say no to one request that does not serve your top priority."]],
  progress:[["Do","Name the one outcome that would make this week a win."],["Do","Write tomorrow's single top priority before you finish today."],["Notice","What did you move forward today, even a little?"],["Do","Cancel or shrink one commitment that is not helping your goals."],["Do","Break your biggest task into three steps and start step one."],["Do","Send the message or make the call you have been delaying."]]};
 var lastSr="";function say(t){if(t&&t!==lastSr){lastSr=t;document.getElementById("sr").textContent=t}}
 function dayNum(){var d=new Date();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
@@ -313,14 +317,14 @@ function scoreView(){
  if(pt)facts.push("top priority done on "+pr+" of "+pt+" day"+(pt===1?"":"s"));
  var rated=AREAS.filter(function(a){return sdraft.r[a.k]}),avg=rated.length?rated.reduce(function(n,a){return n+sdraft.r[a.k]},0)/rated.length:0;
  var h='<div class="stage"><div class="card"><div class="mark" aria-hidden="true">'+MARK+'</div><p class="kick">Your scorecard</p>'+radar(sdraft.r,pv&&pv.r)+
-  '<div class="dial"><span class="num" id="avg">'+(rated.length?avg.toFixed(1):"–")+'<small> / 5</small></span><span class="lab">'+(rated.length===5?band(avg):rated.length?(5-rated.length)+" to rate":"Rate the five areas")+'</span></div>'+
+  '<div class="dial"><span class="num" id="avg">'+(rated.length?avg.toFixed(1):"–")+'<small> / 5</small></span><span class="lab">'+(rated.length===AREAS.length?band(avg):rated.length?(AREAS.length-rated.length)+" to rate":"Rate the five areas")+'</span></div>'+
   (pv?'<p class="note">Dashed line: last week</p>':'')+'</div></div>';
  if(facts.length)h+='<div class="card"><h2>What the week shows</h2><p class="hint">'+esc(facts.join(" · "))+'</p></div>';
  h+='<div class="card"><h2>Rate your week</h2>';
  AREAS.forEach(function(a){h+='<div class="area"><div class="ah"><span class="ic" style="--c:'+a.c+'" aria-hidden="true">'+IC[a.k]+'</span><span><b>'+a.n+'</b><small>'+a.q+'</small></span></div>'+rateBtns("sc-"+a.k,sdraft.r[a.k]||0,a)+'</div>'});
  h+='<label class="f" for="win">One win this week</label><input type="text" id="win" maxlength="100" value="'+esc(sdraft.win)+'">'+
     '<label class="f" for="next">Next week, I will focus on</label><input type="text" id="next" maxlength="100" value="'+esc(sdraft.next)+'">'+
-    '<div style="margin-top:14px"><button class="btn block" data-act="savescore" '+(rated.length===5?"":"disabled")+'>Save scorecard</button></div></div>';
+    '<div style="margin-top:14px"><button class="btn block" data-act="savescore" '+(rated.length===AREAS.length?"":"disabled")+'>Save scorecard</button></div></div>';
  var saved=S.weeks[wk];
  if(saved){var low=AREAS.slice().sort(function(a,b){return (saved.r[a.k]||9)-(saved.r[b.k]||9)})[0],n=Object.keys(S.weeks).length,tips=EXP[low.k],tip=tips[(n-1)%tips.length];
   h+='<div class="card"><p class="kick">Suggested experiment</p><h2>Lift your '+low.n+'</h2><p class="hint">Lowest area this week ('+saved.r[low.k]+'/5). Change one thing, not five.</p><div class="banner"><p>'+esc(tip)+'</p></div><div><button class="btn small" data-act="tryexp" data-area="'+low.k+'" data-t="'+(n-1)%tips.length+'">'+(S.exp&&S.exp.wk===wk&&S.exp.text===tip?"Added to Today":"Try this next")+'</button></div></div>'}
@@ -333,12 +337,12 @@ function reviewView(){
  var last=keys.slice(-8),W=520,H=190,L=26,B=26,T=10,bw=(W-L)/last.length;
  var svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Average score for each saved week">';
  for(var v=0;v<=5;v++){var y=T+(H-T-B)*(1-v/5);svg+='<line x1="'+L+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="4" y="'+(y+4)+'">'+v+'</text>'}
- last.forEach(function(k,i){var r=S.weeks[k].r,a=AREAS.reduce(function(n,x){return n+(r[x.k]||0)},0)/AREAS.length,bh=(H-T-B)*a/5,x=L+i*bw+bw*.2;
+ last.forEach(function(k,i){var r=S.weeks[k].r,a=AREAS.reduce(function(n,x){return n+(r[x.k]||0)},0)/(AREAS.filter(function(x){return r[x.k]}).length||1),bh=(H-T-B)*a/5,x=L+i*bw+bw*.2;
   svg+='<rect x="'+x+'" y="'+(H-B-bh)+'" width="'+bw*.6+'" height="'+bh+'" rx="8" fill="var(--accent)"><title>'+k+': '+a.toFixed(1)+'</title></rect><text x="'+(L+i*bw+bw/2)+'" y="'+(H-8)+'" text-anchor="middle">'+new Date(k+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})+'</text>'});
  svg+='</svg>';
  h+='<div class="stage"><div class="card"><div class="mark" aria-hidden="true">'+MARK+'</div><p class="kick">Average score by week</p>'+svg+'</div></div>';
  var first=S.weeks[keys[0]].r,lastR=S.weeks[keys[keys.length-1]].r;
- if(keys.length>1){h+='<div class="card"><h2>Change since your first week</h2><ul class="list">'+AREAS.map(function(a){var df=(lastR[a.k]||0)-(first[a.k]||0);return '<li><span class="ah"><span class="ic" style="--c:'+a.c+'" aria-hidden="true">'+IC[a.k]+'</span><b>'+a.n+'</b></span><b style="font:800 1.2rem var(--display);color:'+(df>0?"#3fae44":df<0?"#e5484d":"var(--muted)")+'">'+(df>0?"+":"")+df+'</b></li>'}).join("")+'</ul></div>'}
+ if(keys.length>1){h+='<div class="card"><h2>Change since your first week</h2><ul class="list">'+AREAS.map(function(a){var both=lastR[a.k]&&first[a.k],df=both?lastR[a.k]-first[a.k]:0;return '<li><span class="ah"><span class="ic" style="--c:'+a.c+'" aria-hidden="true">'+IC[a.k]+'</span><b>'+a.n+'</b></span><b style="font:800 1.2rem var(--display);color:'+(df>0?"#3fae44":df<0?"#e5484d":"var(--muted)")+'">'+(both?(df>0?"+":"")+df:"–")+'</b></li>'}).join("")+'</ul></div>'}
  h+='<div class="card"><h2>Recent wins</h2><ul class="list">'+keys.slice(-5).reverse().map(function(k){var w=S.weeks[k];return '<li><span>'+(esc(w.win)||'<small>No win noted</small>')+'<br><small>Week of '+new Date(k+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})+'</small></span></li>'}).join("")+'</ul></div>';
  h+='<div class="card"><h2>Share with your coach</h2><p class="hint">Copy a plain-text summary of this week to send by email or message.</p><div class="row"><button class="btn small" data-act="copy">Copy summary</button><button class="btn ghost small" data-act="export">Download data</button><button class="btn ghost small" data-act="reset" id="rst">Delete everything</button></div><p class="note" id="dmsg" aria-live="polite"></p></div>';
  return h}
